@@ -1,19 +1,31 @@
 # -*- coding: utf-8 -*-
+r"""
+Dynamical system to which the Method of Multiple Scales (MMS) is applied.
+
+The system is made of :math:`N` coupled oscillators of coordinates :math:`x_i(t)`, :math:`i = 0, \dots, N-1`,
+and natural frequencies :math:`\omega_i`:
+
+.. math::
+    \ddot{x}_i + \omega_i^2 x_i = f_i(\boldsymbol{x}, \dot{\boldsymbol{x}}, \ddot{\boldsymbol{x}}, t),
+
+where :math:`f_i` contains weak linear terms, couplings, nonlinear terms and the forcing
+:math:`F f_{F,i} \cos(\omega t)` (direct for :math:`f_{F,i} = 1`, parametric otherwise). See :ref:`dyn_sys`.
+
+The equations can also be written in complex form, with the complex coordinates :math:`z_i` such that
+:math:`x_i = z_i + \bar{z}_i` and :math:`\dot{x}_i = \textrm{j} \omega_i (z_i - \bar{z}_i)`
+(:meth:`DynamicalSystem.complex_form`, see :ref:`dyn_sys_complex`).
+
+Typical use::
+
+    dyn = DynamicalSystem(t, x, Eq, omega0, F=F)
 """
-Started on Tue Feb 15 17:25:59 2022
 
-@author: Vincent MAHE
+#%% Imports
+from typing import TYPE_CHECKING, Union
 
-Analyse systems of coupled nonlinear equations using the Method of Multiple Scales (MMS).
-This sub-module defines the dynamical system.
-"""
+from sympy import Expr, Function, I, Symbol, sympify
 
-#%% Imports and initialisation
-from sympy import sympify, Symbol, Function, Expr, I
-from typing import Union, TYPE_CHECKING
-
-
-#%% Classes and functions
+#%% Forcing class
 class Forcing:
     r"""
     Define the forcing on the system as
@@ -35,6 +47,8 @@ class Forcing:
         self.F       = F
         self.fF = fF
 
+
+#%% Dynamical system class
 class DynamicalSystem:
     r"""
     The dynamical system studied. 
@@ -154,5 +168,4 @@ class DynamicalSystem:
             self.z.append(zi)
             self.sub_z += [(xi.diff(self.t, 2), 2*I*omegai*zi.diff(self.t) + omegai**2*(zi - zi.conjugate())),
                            (xi.diff(self.t)   , I*omegai*(zi - zi.conjugate())),
-                           (xi                , zi + zi.conjugate())] 
-            
+                           (xi                , zi + zi.conjugate())]

@@ -1,23 +1,41 @@
 # -*- coding: utf-8 -*-
+r"""
+Steady state of the modulation equations of the Method of Multiple Scales (MMS), and its stability.
+
+At steady state, the amplitudes :math:`a_i` and the phases :math:`\beta_i` are constant: the modulation
+equations :math:`\dot{a}_i = 0`, :math:`a_i \dot{\beta}_i = 0` become algebraic. In :class:`SteadyState`, the
+amplitudes and phases are symbols (``coord.a``, ``coord.beta``). See :ref:`steady_state` and :ref:`stability`.
+
+Results
+-------
+* Forced response (``sol_forced``): phase, detuning :math:`\sigma(a)`, amplitude :math:`a^2(\sigma)` when it can
+  be solved, forcing amplitude :math:`F(a)`.
+* Backbone curve (``sol_BBC``): free response without damping, frequency :math:`\omega(a)` and maximum
+  displacement.
+* Limit cycles (``sol_LC``): amplitude, frequency and maximum displacement of the free, self-sustained
+  oscillations.
+* Stability of the forced response (``sol_forced.stab``): Jacobian of the modulation equations in polar or
+  Cartesian coordinates, eigenvalues, bifurcation curves and trace curves.
+
+Typical use::
+
+    ss = SteadyState(mms)
+    ss.solve_forced(solve_dof=0)
+    ss.solve_BBC(solve_dof=0, c=c)
+    ss.stability_analysis_forced(coord="cartesian", eigenvalues=True, bifurcation_curves=True)
 """
-Started on Tue Feb 15 17:25:59 2022
 
-@author: Vincent MAHE
+#%% Imports
+from typing import TYPE_CHECKING, Union
 
-Analyse systems of coupled nonlinear equations using the Method of Multiple Scales (MMS).
-This sub-module defines the steady state system from the multiple scales one, and contains the functions for steady state analysis.
-"""
-
-#%% Imports and initialisation
-from sympy import (Rational, symbols, Symbol, Matrix, Expr, solve, 
-                   cos, sin, srepr, sympify, simplify, 
-                   zeros, det, trace, eye, sqrt, pi)
+from sympy import (Expr, Matrix, Rational, Symbol, cos, det, eye, pi, simplify, sin, solve, sqrt, srepr,
+                   symbols, sympify, trace, zeros)
 from sympy.simplify.fu import TR10
-from .. import sympy_functions as sfun
-from .mms import cartesian_to_polar, SolHarmonics
-from typing import Union, TYPE_CHECKING
 
-#%% Classes and functions
+from .. import sympy_functions as sfun
+from .mms import SolHarmonics, cartesian_to_polar
+
+#%% Containers of the substitutions, forcing, coordinates, solutions and stability
 class SubstitutionsSS:
     """
     Substitutions used in the steady state evaluations.
@@ -212,6 +230,8 @@ class Stability:
     def __init__(self):
         pass  
 
+
+#%% Steady state class
 class SteadyState:
     r"""
     Steady state analysis of the multiple scales system.

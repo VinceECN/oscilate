@@ -1,23 +1,41 @@
 # -*- coding: utf-8 -*-
+r"""
+Method of Multiple Scales (MMS) applied to the complex form of the equations (first-order, complex).
+
+The complex coordinates :math:`z_i`, with :math:`x_i = z_i + \bar{z}_i`, are expanded as asymptotic series in
+:math:`\epsilon`, and the first-order equations are solved order by order. The solutions are then transformed
+back to the oscillator coordinates :math:`x_i`. As :math:`z_i` embeds :math:`x_i` and :math:`\dot{x}_i`, the
+results at higher orders differ from those of the oscillator form: at second order, the amplitude :math:`a_i`
+is that of :math:`z_i`, not of :math:`x_i`. See :ref:`mms_complex`.
+
+Workflow of :meth:`MultipleScalesComplex.apply_MMS`
+---------------------------------------------------
+1. :meth:`~MultipleScalesComplex.system_t0`: equations at each order, written with :math:`t_0` only.
+2. :meth:`~MultipleScalesComplex.sol_order_0`: leading-order solutions.
+3. :meth:`~MultipleScalesComplex.secular_analysis`: secular conditions and higher-order solutions.
+4. :meth:`~oscilate.MMS.mms.MultipleScalesSystem.apply_MMS_shared`: polar coordinates, modulation equations,
+   reconstitution.
+5. :meth:`~MultipleScalesComplex.sol_xO`, :meth:`~MultipleScalesComplex.sol_z_complex`,
+   :meth:`~MultipleScalesComplex.sol_z_polar`: solutions in :math:`x` and :math:`z`.
+6. :meth:`~oscilate.MMS.mms.MultipleScalesSystem.sol_x_polar` and
+   :meth:`~oscilate.MMS.mms.MultipleScalesSystem.sol_x_harmonics`: solution in polar form, and its harmonics.
+
+Typical use::
+
+    dyn.complex_form()
+    mms = MultipleScalesComplex(dyn, eps, Ne, omega_ref, sub_scaling)
+    mms.apply_MMS()
 """
-Created on Mon Apr 20 19:41:59 2026
 
-@author: Vincent MAHE
-
-Analyse systems of coupled nonlinear equations using the Method of Multiple Scales (MMS).
-This sub-module defines the multiple scales system from the dynamical one with a complex form, i.e. 1st order complex differential equations.
-It also carries out the MMS derivations, still in complex form, and ends up transforming back to the oscillator form.
-"""
-
-#%% Imports and initialisation
-from sympy import (exp, I, Rational, 
-                   symbols, Symbol, Function, Expr, sympify, 
-                   solve, dsolve, sympify)
-from .. import sympy_functions as sfun
-from .mms import MultipleScalesSystem, ForcingMMS, chain_rule_dfdt
+#%% Imports
 from typing import TYPE_CHECKING
 
-#%% Classes and functions
+from sympy import Expr, Function, I, Rational, Symbol, dsolve, exp, solve, symbols, sympify
+
+from .. import sympy_functions as sfun
+from .mms import ForcingMMS, MultipleScalesSystem, chain_rule_dfdt
+
+#%% Coordinates container
 class CoordMMSComplex:
     """
     The coordinates used in the MMS.
@@ -42,6 +60,8 @@ class CoordMMSComplex:
             self.A.append( Function(r'A_{}'.format(ix), complex=True)(*mms.tS[1:]) ) 
             self.B.append( [Symbol(r'B_{{{},{}}}'.format(ix, pm), real=True) for pm in ["+","-"]] ) 
 
+
+#%% Multiple scales complex class
 class MultipleScalesComplex(MultipleScalesSystem):
     r"""
     The multiple scales system in complex form, i.e. 1st order complex differential equations.
@@ -612,5 +632,3 @@ class MultipleScalesComplex(MultipleScalesSystem):
                     .subs(sub_t_back).subs(sub_sigma)
                     .simplify().expand() ) 
             self.sol.z.append( z_ix.collect(exp(I*self.omega*self.t)) )
-
-    

@@ -1,23 +1,39 @@
 # -*- coding: utf-8 -*-
+r"""
+Numerical evaluation and figures of the results of the Method of Multiple Scales (MMS).
+
+The symbolic results of :class:`~oscilate.MMS.mms.MultipleScalesSystem` and
+:class:`~oscilate.MMS.steady_state.SteadyState` are evaluated for numerical values of the parameters (`param`,
+a list of (symbol, value) tuples), after the scaling is undone (:func:`~oscilate.MMS.mms.rescale`). Each class
+evaluates one kind of curve at construction, and plots it with its ``plot`` method(s):
+
+* :class:`BackboneCurve`: frequency and maximum displacement of the free response;
+* :class:`FrequencyResponseCurve`: forced response as a function of the frequency, with its stability and the
+  bifurcation curves;
+* :class:`AmplitudeResponseCurve`: forced response as a function of the forcing amplitude;
+* :class:`TransientResponse`: transient response (phase portrait and time series);
+* :class:`LimitCycle`: limit cycle (phase portrait and time series).
+
+The ``evaluate_*`` functions do the evaluations used by these classes.
+
+Typical use::
+
+    FRC = FrequencyResponseCurve(mms, ss, dyn, param)
+    FRC.plot(ss=ss)
 """
-Started on Tue Feb 15 17:25:59 2022
 
-@author: Vincent MAHE
+#%% Imports
+from typing import TYPE_CHECKING, Union
 
-Analyse systems of coupled nonlinear equations using the Method of Multiple Scales (MMS).
-This sub-module evaluates the symbolic expressions for given numerical parameters and allows to plot the resulting numerical results.
-"""
-
-#%% Imports and initialisation
-from .. import sympy_functions as sfun
-import numpy as np
 import matplotlib.pyplot as plt
-from .mms import rescale
-from sympy.physics.vector.printing import vlatex
-from typing import Union, TYPE_CHECKING
+import numpy as np
 from numpy import ndarray
+from sympy.physics.vector.printing import vlatex
 
-#%% Classes and functions
+from .. import sympy_functions as sfun
+from .mms import rescale
+
+#%% Backbone curve class
 class BackboneCurve:
     """
     Evaluate the backbone curve for given numerical parameters. This transforms the sympy expressions to numpy arrays. They can then be plotted.
@@ -116,6 +132,8 @@ class BackboneCurve:
         # Return
         return fig
 
+
+#%% Frequency response curve class
 class FrequencyResponseCurve:
     """
     Evaluate the frequency response curves (FRC) and bifurcation curves (if computed) for given numerical parameters. This transforms the sympy expressions to numpy arrays. They can then be plotted.
@@ -265,6 +283,8 @@ class FrequencyResponseCurve:
         # Return
         return fig1, fig2
 
+
+#%% Amplitude response curve class
 class AmplitudeResponseCurve:
     """
     Evaluate the amplitude response curves (ARC) for given numerical parameters. 
@@ -392,7 +412,9 @@ class AmplitudeResponseCurve:
         
         # Return
         return fig1, fig2
-    
+
+
+#%% Transient response class
 class TransientResponse:
     """
     Evaluate the transient response for given numerical parameters. 
@@ -517,8 +539,9 @@ class TransientResponse:
 
         # Return
         return fig
-    
 
+
+#%% Limit cycle class
 class LimitCycle:
     """
     Evaluate the limit cycle for given numerical parameters. 
@@ -643,6 +666,8 @@ class LimitCycle:
         # Return
         return fig
 
+
+#%% Evaluation of the steady-state results
 def evaluate_omegaMMS(mms, param):
     r"""
     Evaluate the frequency around which a solution is sought.
@@ -788,6 +813,8 @@ def evaluate_F_ARC(mms, ss, param):
         F = [sfun.sympy_to_numpy(rescale(mms.eps**mms.forcing.f_order * Fi, mms), param) for Fi in ss.sol_forced.F]
     return F
 
+
+#%% Evaluation of the transient response
 def evaluate_transient_slow_time(mms, param):
     r"""
     Evaluate the slow time transient response.
@@ -840,6 +867,8 @@ def evaluate_transient_trajectory(mms, param):
 
     return x, dxdt
 
+
+#%% Evaluation of the limit cycles
 def evaluate_LC(mms, ss, param):
     r"""
     Evaluate the limit cycle solution.

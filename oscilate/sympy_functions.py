@@ -1,18 +1,21 @@
 # -*- coding: utf-8 -*-
-"""
-Started on Wed Apr  9 13:39:41 2025
+r"""
+Sympy helpers used by the Method of Multiple Scales and its analyses.
 
-@author: Vincent MAHE
-
-Sympy functions useful to the use of MMS functions.
+* Substitutions: :func:`sub_deep` (repeated substitutions, until the expression no longer changes).
+* Polynomials: :func:`solve_poly2` (roots of a polynomial of degree 2), :func:`polynomial_terms`,
+  :func:`check_solvability`, :func:`get_exponent`.
+* Block-diagonal matrices: :func:`get_block_diagonal_indices`, :func:`is_block_diagonal`.
+* Conversion to numpy: :func:`sympy_to_numpy`.
 """
 
 #%% Imports
 import copy
-from sympy import sqrt, solve, lambdify
 import warnings
 
-#%% Functions
+from sympy import lambdify, solve, sqrt
+
+#%% Substitutions
 def sub_deep(expr, sub):
     r"""
     Performs deep substitutions of an expression. 
@@ -43,6 +46,8 @@ def sub_deep(expr, sub):
     
     return expr_sub
 
+
+#%% Polynomials
 def solve_poly2(poly, x):
     r"""
     Finds the roots of a polynomial of degree 2. 
@@ -205,6 +210,8 @@ def get_exponent(expr, x):
     else:
         return float('inf')  # Handle unexpected expressions
 
+
+#%% Block-diagonal matrices
 def get_block_diagonal_indices(matrix, block_sizes):
     r"""
     Generate a list of :math:`(i, j)` indices for all elements in the diagonal blocks of a block-diagonal matrix.
@@ -272,6 +279,8 @@ def is_block_diagonal(matrix, block_sizes):
 
     return True
 
+
+#%% Conversion to numpy
 def sympy_to_numpy(expr_sy, param):
     """
     Transform a sympy expression into a numpy array.

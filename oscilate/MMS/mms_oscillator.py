@@ -1,24 +1,35 @@
 # -*- coding: utf-8 -*-
+r"""
+Method of Multiple Scales (MMS) applied to the oscillator form of the equations (second-order, real).
+
+The coordinates are expanded as :math:`x_i = \sum_{n} \epsilon^{\lambda_0 + n} x_{i,n}(t_0, t_1, \dots)`, with
+:math:`\lambda_0` the order of the leading term (`eps_pow_0`), and the time derivatives are expanded with the
+chain rule over the time scales. See :ref:`mms`.
+
+Workflow of :meth:`MultipleScalesOscillator.apply_MMS`
+------------------------------------------------------
+1. :meth:`~MultipleScalesOscillator.system_t0`: equations at each order, written with :math:`t_0` only.
+2. :meth:`~MultipleScalesOscillator.sol_order_0`: leading-order solutions.
+3. :meth:`~MultipleScalesOscillator.secular_analysis`: secular conditions and higher-order solutions.
+4. :meth:`~oscilate.MMS.mms.MultipleScalesSystem.apply_MMS_shared`: polar coordinates, modulation equations,
+   reconstitution.
+5. :meth:`~oscilate.MMS.mms.MultipleScalesSystem.sol_x_polar`: solution in polar form.
+
+Typical use::
+
+    mms = MultipleScalesOscillator(dyn, eps, Ne, omega_ref, sub_scaling)
+    mms.apply_MMS()
 """
-Started on Tue Feb 15 17:25:59 2022
 
-@author: Vincent MAHE
-
-Analyse systems of coupled nonlinear equations using the Method of Multiple Scales (MMS).
-This sub-module defines the multiple scales system from the dynamical one with an oscillator form, i.e. 2nd order real differential equations.
-It also carries out the MMS derivations, still in oscillator form.
-"""
-
-#%% Imports and initialisation
-from sympy import (exp, I, conjugate, Rational, 
-                   symbols, Symbol, Function, Expr, sympify, 
-                   solve, dsolve, sympify)
-from .. import sympy_functions as sfun
-from .mms import (MultipleScalesSystem, ForcingMMS, 
-                  chain_rule_dfdt, chain_rule_d2fdt2)
+#%% Imports
 from typing import TYPE_CHECKING
 
-#%% Classes and functions
+from sympy import Expr, Function, I, Rational, Symbol, conjugate, dsolve, exp, solve, symbols, sympify
+
+from .. import sympy_functions as sfun
+from .mms import ForcingMMS, MultipleScalesSystem, chain_rule_d2fdt2, chain_rule_dfdt
+
+#%% Coordinates container
 class CoordMMSOscillator:
     """
     The coordinates used in the MMS.
@@ -43,6 +54,8 @@ class CoordMMSOscillator:
             self.A.append( Function(r'A_{}'.format(ix), complex=True)(*mms.tS[1:]) ) 
             self.B.append( symbols(r'B_{}'.format(ix), real=True) ) 
 
+
+#%% Multiple scales oscillator class
 class MultipleScalesOscillator(MultipleScalesSystem):
     r"""
     The multiple scales system in oscillator form, i.e. 2nd order differential equations.
@@ -545,7 +558,3 @@ class MultipleScalesOscillator(MultipleScalesSystem):
         
         # Update the list of substitutions from the x to their expression
         self.sub.sub_xO.append( (self.xO[ix][io], self.sol.xO[ix][io]) )
-        
-        
-    
-    

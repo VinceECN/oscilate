@@ -1,22 +1,46 @@
 # -*- coding: utf-8 -*-
+r"""
+Base class of the Method of Multiple Scales (MMS), shared by its oscillator and complex forms.
+
+The MMS seeks the response of the :class:`~oscilate.MMS.dyn_sys.DynamicalSystem` as an asymptotic series in the
+small parameter :math:`\epsilon`, truncated at the order :math:`N_e`, with the time scales
+:math:`t_n = \epsilon^n t`, :math:`n = 0, \dots, N_e`. Secular terms are removed at each order, which gives the
+modulation equations of the amplitudes and phases. See :ref:`mms`.
+
+Notations
+---------
+* :math:`\omega_{\textrm{ref}}`: reference frequency; :math:`\omega_{\textrm{MMS}} = r_{\textrm{MMS}}
+  \omega_{\textrm{ref}}`: frequency around which the MMS is applied; :math:`\omega = \omega_{\textrm{MMS}} +
+  \epsilon \sigma`: response frequency, with the detuning :math:`\sigma`.
+* :math:`\omega_i \approx r_i \omega_{\textrm{ref}}`: internal resonances (`ratio_omega_osc`), with the
+  detunings :math:`\delta_i`.
+* :math:`A_i`: complex amplitudes; :math:`a_i`, :math:`\beta_i`: polar amplitudes and (autonomous) phases.
+  They are functions of the slow times in ``coord.a``, ``coord.beta``, and of :math:`t` after reconstitution
+  in ``coord.at``, ``coord.betat``, used by the modulation equations ``sol.fa`` (:math:`\dot{a}_i`) and
+  ``sol.fbeta`` (:math:`a_i \dot{\beta}_i`).
+* Solutions per order in ``sol.xO[dof][order]``, rewritten in polar form in ``sol.xO_polar`` and ``sol.x``.
+
+Workflow
+--------
+1. :func:`scale_parameters`: scaling of the small parameters by :math:`\epsilon`.
+2. :class:`MultipleScalesSystem` (through its subclasses
+   :class:`~oscilate.MMS.mms_oscillator.MultipleScalesOscillator` and
+   :class:`~oscilate.MMS.mms_complex.MultipleScalesComplex`): time scales and frequencies.
+3. ``apply_MMS`` (in the subclasses): equations at each order, secular conditions, then the shared steps of
+   :meth:`MultipleScalesSystem.apply_MMS_shared` (polar coordinates, modulation equations, reconstitution)
+   and the polar form of the solution (:meth:`MultipleScalesSystem.sol_x_polar`).
+4. :meth:`MultipleScalesSystem.solve_transient`: transient response, optional.
 """
-Started on Tue Feb 15 17:25:59 2022
 
-@author: Vincent MAHE
-
-Analyse systems of coupled nonlinear equations using the Method of Multiple Scales (MMS).
-This sub-module defines the multiple scales system from the dynamical one, and allows to apply the MMS.
-"""
-
-#%% Imports and initialisation
-from sympy import (exp, I, re, im, Rational, sqrt,
-                   symbols, Symbol, Function, Expr, sympify, simplify, 
-                   solve, dsolve, cos, sin, tan, atan, sympify, Mod)
-from sympy.simplify.fu import TR5, TR8, TR10
+#%% Imports
 import itertools
-from typing import Union, TYPE_CHECKING
+from typing import TYPE_CHECKING, Union
 
-#%% Classes and functions
+from sympy import (Expr, Function, I, Mod, Rational, Symbol, atan, cos, dsolve, exp, im, re, simplify, sin,
+                   solve, sqrt, symbols, sympify, tan)
+from sympy.simplify.fu import TR5, TR8, TR10
+
+#%% Scaling of the parameters
 def scale_parameters(param, scaling, eps):
     r"""
     Scale parameters with the scaling parameter :math:`\epsilon`.
@@ -62,7 +86,9 @@ def scale_parameters(param, scaling, eps):
         sub_scaling[1].append( (param_scaled[ii], p / eps**pow_p) )
         
     return param_scaled, sub_scaling
-            
+
+
+#%% Containers of the substitutions, forcing and solutions
 class SubstitutionsMMS:
     """
     Substitutions used in the MMS.
@@ -200,6 +226,8 @@ class SolHarmonics:
         self.ah             = ah
         self.betah          = betah
 
+
+#%% Multiple scales system class
 class MultipleScalesSystem:
     r"""
     The multiple scales system.
@@ -812,6 +840,8 @@ class MultipleScalesSystem:
         """
         self.sol_transient.x = self.sol.x[self.sol_transient.solve_dof].subs(self.sub.sub_psi).simplify() # Adding .subs(self.sub.sub_solve) would result in too complex expressions
 
+
+#%% Time derivatives with the multiple time scales
 def chain_rule_dfdt(f, tS, eps):
     r"""
     Apply the chain rule to express first order time derivatives in terms of the time scales' derivatives.
@@ -875,6 +905,8 @@ def chain_rule_d2fdt2(f, tS, eps):
     
     return d2fdt2
 
+
+#%% Polar coordinates and harmonics
 def cartesian_to_polar(y, sub_polar, sub_phase=None):
     r"""
     Rewrites an expression or a matrix `y` from cartesian to polar coordinates.
@@ -938,6 +970,8 @@ def get_harmonics(x, omega, t):
 
     return harmonics
 
+
+#%% Rescaling
 def rescale(expr, mms):
     r"""
     Rescales a scaled expression.
