@@ -2,9 +2,17 @@
 r"""
 Steady state of the modulation equations of the Method of Multiple Scales (MMS), and its stability.
 
-At steady state, the amplitudes :math:`a_i` and the phases :math:`\beta_i` are constant: the modulation
-equations :math:`\dot{a}_i = 0`, :math:`a_i \dot{\beta}_i = 0` become algebraic. In :class:`SteadyState`, the
-amplitudes and phases are symbols (``coord.a``, ``coord.beta``). See :ref:`steady_state` and :ref:`stability`.
+At steady state, the amplitudes :math:`a_i` and the phases :math:`\beta_i` are constant, so the modulation
+equations become the algebraic system
+
+.. math::
+    \begin{cases}
+    \dot{a}_i & = 0, \\
+    a_i \dot{\beta}_i & = 0.
+    \end{cases}
+
+In :class:`SteadyState`, the amplitudes and phases are symbols (``coord.a``, ``coord.beta``). See
+:ref:`steady_state` and :ref:`stability`.
 
 Results
 -------

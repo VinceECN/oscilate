@@ -5,8 +5,12 @@ Method of Multiple Scales (MMS) applied to the complex form of the equations (fi
 The complex coordinates :math:`z_i`, with :math:`x_i = z_i + \bar{z}_i`, are expanded as asymptotic series in
 :math:`\epsilon`, and the first-order equations are solved order by order. The solutions are then transformed
 back to the oscillator coordinates :math:`x_i`. As :math:`z_i` embeds :math:`x_i` and :math:`\dot{x}_i`, the
-results at higher orders differ from those of the oscillator form: at second order, the amplitude :math:`a_i`
-is that of :math:`z_i`, not of :math:`x_i`. See :ref:`mms_complex`.
+method differs from the oscillator form in how the higher-order solutions are accounted for: in the equation
+of :math:`z_i`, only the terms in :math:`e^{+\textrm{j} \omega_{i,0} t_0}` are secular, so the higher-order
+solutions can contribute to the oscillations of :math:`x_i` at :math:`\omega_{i,0}`, and their homogeneous
+parts are set to zero, so that the amplitude :math:`A_i` captures all the oscillations of :math:`z_i` in
+:math:`e^{+\textrm{j} \omega_{i,0} t_0}`. The results at higher orders therefore differ from those of the
+oscillator form, and :math:`a_i` is the amplitude of :math:`z_i`, not of :math:`x_i`. See :ref:`mms_complex`.
 
 Workflow of :meth:`MultipleScalesComplex.apply_MMS`
 ---------------------------------------------------
