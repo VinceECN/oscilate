@@ -1,4 +1,13 @@
 OSCILATE
 Copyright 2025 Vincent Mahé
 
-This product includes software developed by Vincent Mahé (https://github.com/VinceECN/OSCILATE).
+This product includes software developed by Vincent Mahé (https://github.com/VinceECN/oscilate).
+
+Acknowledgements
+----------------
+
+Logo
+    The green snake from the logo, inspired from sympy's logo, was designed by Lilou Frayssé.
+
+Use of artificial intelligence
+    oscilate started being written in 2024 from existing codes developed by the author starting from 2020. AI was used sparsely between 2024 and 2026 to generate package metadata files, make architecture choices, edit the architecture diagram. Few coding developments were done by AI until version 1.0.7 (i.e. until dec. 2026). Starting from that version, AI was used as a coding assistant to develop code according to precise requests, generate tests, reorganise the documentation. 
