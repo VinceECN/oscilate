@@ -22,6 +22,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Python 3.10 or later is required.
 - `ipython` is no longer listed as a dependency (it is installed with `ipykernel`).
 - `requirements.txt` is saved in UTF-8 (it was UTF-16).
+- The logo reads "oscilate", and its text is converted to paths (displayed the same without its fonts).
 - Documentation: module docstrings (notations, workflow), numpy-style docstrings completed (types, defaults,
   stored results), architecture diagram with the new class names.
 - **Breaking:** classes renamed in PascalCase (acronyms in capitals): `Dynamical_system` -> `DynamicalSystem`,

@@ -9,5 +9,7 @@ Acknowledgements
 Logo
     The green snake from the logo, inspired from sympy's logo, was designed by Lilou Frayssé.
 
+    The logo's font was built from IT Slurvia demo (https://www.1001fonts.com/it-slurvia-demo-font.html#license), which accepts non-commercial use. 
+
 Use of artificial intelligence
     oscilate started being written in 2024 from existing codes developed by the author starting from 2020. AI was used sparsely between 2024 and 2026 to generate package metadata files, make architecture choices, edit the architecture diagram. Few coding developments were done by AI until version 1.0.7 (i.e. until dec. 2026). Starting from that version, AI was used as a coding assistant to develop code according to precise requests, generate tests, reorganise the documentation. 
