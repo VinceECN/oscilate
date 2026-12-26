@@ -39,7 +39,7 @@ is the vector containing all the oscillators' coordinates (:math:`^\intercal` de
     
     - Modulated by any function (constant, linear, or nonlinear) to model parametric forcing (e.g., :math:`x_i(t) F \cos(\omega t)`).
 
-Internal resonance relations among oscillators can be specified in a second step by expressing the :math:`\omega_i` as a function of a reference frequency. See :class:`~oscilate.MMS.dyn_sys.Dynamical_system`. Detuning can also be introduced during this step.
+Internal resonance relations among oscillators can be specified in a second step by expressing the :math:`\omega_i` as a function of a reference frequency. See :class:`~oscilate.MMS.dyn_sys.DynamicalSystem`. Detuning can also be introduced during this step.
 
 .. figure:: /_static/coupled_NL_oscillators.svg
    :alt: Nonlinear system.
@@ -94,4 +94,4 @@ is the vector of complex coordinates, and functions :math:`g_i` are related to :
 .. math::
     g_i(\boldsymbol{z}, \bar{\boldsymbol{z}}, \dot{\boldsymbol{z}}, t) = - \frac{\textrm{j}}{2\omega_i} f_i(\boldsymbol{x}, \dot{\boldsymbol{x}}, \ddot{\boldsymbol{x}}, t).
 
-The dynamical system is transformed from oscillator to complex form using :meth:`~oscilate.MMS.dyn_sys.Dynamical_system.complex_form`.
+The dynamical system is transformed from oscillator to complex form using :meth:`~oscilate.MMS.dyn_sys.DynamicalSystem.complex_form`.

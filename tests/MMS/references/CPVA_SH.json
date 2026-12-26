@@ -81,19 +81,19 @@
   "srepr": "Mul(Rational(1, 2), Abs(Pow(Add(Mul(Integer(16), Pow(Symbol('\\\\sigma', real=True), Integer(2))), Mul(Integer(-1), Integer(16), Pow(Symbol('\\\\Lambda_m', real=True, positive=True), Integer(-1)), Symbol('\\\\sigma', real=True), Pow(Symbol('a_0', positive=True), Integer(2)), Symbol('c_c', real=True, positive=True), Pow(Symbol('n_p', real=True, positive=True), Integer(-1))), Mul(Integer(16), Pow(Symbol('\\\\Lambda_m', real=True, positive=True), Integer(-1)), Symbol('\\\\sigma', real=True), Pow(Symbol('a_0', positive=True), Integer(2)), Symbol('c_p', real=True), Pow(Symbol('n_p', real=True, positive=True), Integer(-1))), Mul(Integer(16), Pow(Symbol('\\\\Lambda_m', real=True, positive=True), Integer(-2)), Pow(Symbol('\\\\tilde{b}', commutative=True, complex=True, extended_negative=False, extended_nonnegative=True, extended_nonpositive=False, extended_nonzero=True, extended_positive=True, extended_real=True, finite=True, hermitian=True, imaginary=False, infinite=False, negative=False, nonnegative=True, nonpositive=False, nonzero=True, positive=True, real=True, zero=False), Integer(2))), Mul(Integer(4), Pow(Symbol('\\\\Lambda_m', real=True, positive=True), Integer(-2)), Pow(Symbol('a_0', positive=True), Integer(4)), Pow(Symbol('c_c', real=True, positive=True), Integer(2)), Pow(Symbol('n_p', real=True, positive=True), Integer(-2))), Mul(Integer(-1), Integer(8), Pow(Symbol('\\\\Lambda_m', real=True, positive=True), Integer(-2)), Pow(Symbol('a_0', positive=True), Integer(4)), Symbol('c_c', real=True, positive=True), Symbol('c_p', real=True), Pow(Symbol('n_p', real=True, positive=True), Integer(-2))), Mul(Integer(4), Pow(Symbol('\\\\Lambda_m', real=True, positive=True), Integer(-2)), Pow(Symbol('a_0', positive=True), Integer(4)), Pow(Symbol('c_p', real=True), Integer(2)), Pow(Symbol('n_p', real=True, positive=True), Integer(-2)))), Rational(1, 2))))",
   "str": "Abs(sqrt(16*\\sigma**2 - 16*\\sigma*a_0**2*c_c/(\\Lambda_m*n_p) + 16*\\sigma*a_0**2*c_p/(\\Lambda_m*n_p) + 16*\\tilde{b}**2/\\Lambda_m**2 + 4*a_0**4*c_c**2/(\\Lambda_m**2*n_p**2) - 8*a_0**4*c_c*c_p/(\\Lambda_m**2*n_p**2) + 4*a_0**4*c_p**2/(\\Lambda_m**2*n_p**2)))/2"
  },
- "ss.sol_bbc.sigma": {
+ "ss.sol_BBC.sigma": {
   "srepr": "Mul(Pow(Symbol('a_0', positive=True), Integer(2)), Add(Mul(Rational(1, 2), Pow(Symbol('\\\\Lambda_m', real=True, positive=True), Integer(-1)), Symbol('c_c', real=True, positive=True), Pow(Symbol('n_p', real=True, positive=True), Integer(-1))), Mul(Integer(-1), Rational(1, 2), Pow(Symbol('\\\\Lambda_m', real=True, positive=True), Integer(-1)), Symbol('c_p', real=True), Pow(Symbol('n_p', real=True, positive=True), Integer(-1)))))",
   "str": "a_0**2*(c_c/(2*\\Lambda_m*n_p) - c_p/(2*\\Lambda_m*n_p))"
  },
- "ss.sol_bbc.omega": {
+ "ss.sol_BBC.omega": {
   "srepr": "Add(Mul(Symbol('\\\\epsilon', real=True, positive=True), Pow(Symbol('a_0', positive=True), Integer(2)), Add(Mul(Rational(1, 2), Pow(Symbol('\\\\Lambda_m', real=True, positive=True), Integer(-1)), Symbol('c_c', real=True, positive=True), Pow(Symbol('n_p', real=True, positive=True), Integer(-1))), Mul(Integer(-1), Rational(1, 2), Pow(Symbol('\\\\Lambda_m', real=True, positive=True), Integer(-1)), Symbol('c_p', real=True), Pow(Symbol('n_p', real=True, positive=True), Integer(-1))))), Mul(Integer(2), Symbol('n_p', real=True, positive=True)))",
   "str": "\\epsilon*a_0**2*(c_c/(2*\\Lambda_m*n_p) - c_p/(2*\\Lambda_m*n_p)) + 2*n_p"
  },
- "ss.sol_bbc.x": {
+ "ss.sol_BBC.x": {
   "srepr": "Mul(Symbol('a_0', positive=True), sin(Add(Mul(Rational(1, 2), Symbol('\\\\omega', real=True), Symbol('t')), Mul(Rational(1, 4), pi))))",
   "str": "a_0*sin(\\omega*t/2 + pi/4)"
  },
- "ss.sol_bbc.xmax": {
+ "ss.sol_BBC.xmax": {
   "srepr": "Symbol('a_0', positive=True)",
   "str": "a_0"
  },

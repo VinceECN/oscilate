@@ -87,15 +87,15 @@ Solver
 ~~~~~~
 The :py:mod:`oscilate.MMS` module embeds 5 main classes:
 
-- :py:class:`oscilate.MMS.dyn_sys.Dynamical_system` : the dynamical system considered
+- :py:class:`oscilate.MMS.dyn_sys.DynamicalSystem` : the dynamical system considered
 
-- :py:class:`oscilate.MMS.mms.Multiple_scales_system` : the system obtained after applying the MMS to the dynamical system
+- :py:class:`oscilate.MMS.mms.MultipleScalesSystem` : the system obtained after applying the MMS to the dynamical system
 
-- :py:class:`oscilate.MMS.mms_oscillator.Multiple_scales_oscillator` : a sub-class of :py:class:`oscilate.MMS.mms.Multiple_scales_system` to treat the system's equations in oscillator form (classical approach)
+- :py:class:`oscilate.MMS.mms_oscillator.MultipleScalesOscillator` : a sub-class of :py:class:`oscilate.MMS.mms.MultipleScalesSystem` to treat the system's equations in oscillator form (classical approach)
 
-- :py:class:`oscilate.MMS.mms_complex.Multiple_scales_complex` : a sub-class of :py:class:`oscilate.MMS.mms.Multiple_scales_system` to treat the system's equations in complex form (alternative approach)
+- :py:class:`oscilate.MMS.mms_complex.MultipleScalesComplex` : a sub-class of :py:class:`oscilate.MMS.mms.MultipleScalesSystem` to treat the system's equations in complex form (alternative approach)
 
-- :py:class:`oscilate.MMS.steady_state.Steady_state` : the MMS results evaluated at steady state and (if computed) the system's response and its stability. 
+- :py:class:`oscilate.MMS.steady_state.SteadyState` : the MMS results evaluated at steady state and (if computed) the system's response and its stability. 
 
 These classes are described in details in the :doc:`Modules <modules>` section of the `documentation <https://vinceecn.github.io/oscilate/>`_.
 A visual description of their interconnection with other classes is provided in :doc:`architecture`.

@@ -100,11 +100,11 @@ def test_backbone_curve(duffing):
     Backbone curve omega(a), against the closed form; the plot returns a figure.
     """
     system = duffing("oscillator", 1)
-    bbc = MMS.visualisation.Backbone_curve(system.mms, system.ss, system.dyn, _duffing_parameters(system))
+    BBC = MMS.visualisation.BackboneCurve(system.mms, system.ss, system.dyn, _duffing_parameters(system))
     reference = OMEGA0 + 3*STIFFNESS_NL*AMPLITUDES**2/(8*OMEGA0)
-    _assert_close_where_defined(bbc.omega, reference)
-    assert bbc.omegaMMS == pytest.approx(OMEGA0)
-    assert isinstance(bbc.plot(), Figure)
+    _assert_close_where_defined(BBC.omega, reference)
+    assert BBC.omegaMMS == pytest.approx(OMEGA0)
+    assert isinstance(BBC.plot(), Figure)
 
 
 def test_frequency_response_curve(duffing, duffing_stability):
@@ -115,8 +115,8 @@ def test_frequency_response_curve(duffing, duffing_stability):
     system = duffing("oscillator", 1)
     ss     = duffing_stability("oscillator", 1, "polar")   # forced response with its bifurcation curves
     param  = _duffing_parameters(system)
-    bbc = MMS.visualisation.Backbone_curve(system.mms, system.ss, system.dyn, param)
-    frc = MMS.visualisation.Frequency_response_curve(system.mms, ss, system.dyn, param)
+    BBC = MMS.visualisation.BackboneCurve(system.mms, system.ss, system.dyn, param)
+    frc = MMS.visualisation.FrequencyResponseCurve(system.mms, ss, system.dyn, param)
 
     backbone = OMEGA0 + 3*STIFFNESS_NL*AMPLITUDES**2/(8*OMEGA0)
     with np.errstate(invalid="ignore"):
@@ -126,7 +126,7 @@ def test_frequency_response_curve(duffing, duffing_stability):
     _assert_close_where_defined(frc.omega[1], backbone + radical_frc)
     _assert_close_where_defined(frc.omega_bif[0], 2*backbone - OMEGA0 - radical_bif)
     _assert_close_where_defined(frc.omega_bif[1], 2*backbone - OMEGA0 + radical_bif)
-    figures = frc.plot(ss=ss, bbc=bbc)
+    figures = frc.plot(ss=ss, BBC=BBC)
     assert len(figures) == 2
     assert all(isinstance(figure, Figure) for figure in figures)
 
@@ -138,7 +138,7 @@ def test_amplitude_response_curve(duffing):
     """
     system = duffing("oscillator", 1)
     param  = _duffing_parameters(system, with_forcing=False) + [(system.mms.omega, OMEGA_ARC)]
-    arc    = MMS.visualisation.Amplitude_response_curve(system.mms, system.ss, system.dyn, param)
+    arc    = MMS.visualisation.AmplitudeResponseCurve(system.mms, system.ss, system.dyn, param)
 
     sigma = OMEGA_ARC - OMEGA0
     reference = np.sqrt(OMEGA0**2*DAMPING**2*AMPLITUDES**2
@@ -155,7 +155,7 @@ def test_limit_cycle(van_der_pol):
     Limit cycle of amplitude 2 over one period 2 pi / omega0: x reaches +/- 2; the plots return figures.
     """
     param = [(van_der_pol.omega0, OMEGA0), (van_der_pol.mu_unscaled, MU)]
-    lc = MMS.visualisation.Limit_cycle(van_der_pol.mms, van_der_pol.ss, param)
+    lc = MMS.visualisation.LimitCycle(van_der_pol.mms, van_der_pol.ss, param)
     assert lc.a == pytest.approx(2.0)
     assert lc.t[-1] == pytest.approx(2*np.pi/OMEGA0)
     assert np.max(np.abs(lc.x)) == pytest.approx(2.0, rel=1e-4)
@@ -172,7 +172,7 @@ def test_transient_response(van_der_pol):
     beta_initial = list(transient.IC["beta"].values())[0]
     param = [(van_der_pol.omega0, OMEGA0), (van_der_pol.mu_unscaled, MU), (van_der_pol.mms.t, TIMES),
              (a_initial, A_INITIAL), (beta_initial, 0.0)]
-    response = MMS.visualisation.Transient_response(van_der_pol.mms, param)
+    response = MMS.visualisation.TransientResponse(van_der_pol.mms, param)
 
     reference = 2/np.sqrt(1 + (4/A_INITIAL**2 - 1)*np.exp(-MU*TIMES))
     _assert_close_where_defined(response.a, reference)

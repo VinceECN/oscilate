@@ -61,4 +61,7 @@ include = ["oscilate*"]
 testpaths = ["tests"]
 pythonpath = ["."]
 addopts = "--import-mode=importlib"
-markers = ["slow: slow test (several minutes), run with --runslow"]
+markers = [
+    "slow: slow test, run with --runslow",
+    "examples: test of the examples (examples/), run with --examples",
+]

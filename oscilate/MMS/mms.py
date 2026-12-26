@@ -63,7 +63,7 @@ def scale_parameters(param, scaling, eps):
         
     return param_scaled, sub_scaling
             
-class Substitutions_MMS:
+class SubstitutionsMMS:
     """
     Substitutions used in the MMS.
     """
@@ -92,7 +92,7 @@ class Substitutions_MMS:
         self.sub_omega        = sub_omega
         self.sub_sigma        = sub_sigma
         
-class Forcing_MMS:
+class ForcingMMS:
     r"""
     Define the forcing on the system as
     
@@ -118,7 +118,7 @@ class Forcing_MMS:
         self.fF      = fF
         self.forcing_term = forcing_term
         
-class Sol_MMS:
+class SolMMS:
     """
     Solutions obtained when applying the MMS.
     """             
@@ -142,7 +142,7 @@ class Sol_MMS:
         pass
 
 
-class Sol_transient:
+class SolTransient:
     """
     Solutions obtained when applying the MMS and solving for the transient response.
     """             
@@ -160,7 +160,7 @@ class Sol_transient:
     def __init__(self):
         pass
 
-class Sol_harmonics:
+class SolHarmonics:
     """
     Harmonic decomposition of the solution.
 
@@ -200,14 +200,14 @@ class Sol_harmonics:
         self.ah             = ah
         self.betah          = betah
 
-class Multiple_scales_system:
+class MultipleScalesSystem:
     r"""
     The multiple scales system.
     See :ref:`mms` for a detailed description of the dynamical system.
 
     Parameters
     ----------
-    dynamical_system : Dynamical_system
+    dynamical_system : DynamicalSystem
         The dynamical system.
 
     eps : sympy.Symbol
@@ -288,9 +288,9 @@ class Multiple_scales_system:
         ratio_omegaMMS:  Union[int, Rational]
         ratio_omega_osc: list[Union[int, Rational]]
         sigma:           Symbol
-        sol:             Sol_MMS
-        sol_transient:   Sol_transient
-        sub:             Substitutions_MMS
+        sol:             SolMMS
+        sol_transient:   SolTransient
+        sub:             SubstitutionsMMS
         t:               Symbol
         tS:              list[Symbol]
     
@@ -301,7 +301,7 @@ class Multiple_scales_system:
              ):
         """
         Transform the dynamical system introducing multiple time scales and frequency relations. 
-        For a complete transformation, asymptotic series must also be introduced. This is done in the children classes :class:`~oscilate.MMS.mms_oscillator.Multiple_scales_oscillator` and :class:`~oscilate.MMS.mms_complex.Multiple_scales_complex`, which make use of an oscillator or complex form of the equations, respectively.
+        For a complete transformation, asymptotic series must also be introduced. This is done in the children classes :class:`~oscilate.MMS.mms_oscillator.MultipleScalesOscillator` and :class:`~oscilate.MMS.mms_complex.MultipleScalesComplex`, which make use of an oscillator or complex form of the equations, respectively.
         """
         
         # Information
@@ -331,7 +331,7 @@ class Multiple_scales_system:
         self.tS, sub_t = self.time_scales()
         
         # Substitutions
-        self.sub = Substitutions_MMS(sub_t, sub_scaling, sub_omega, sub_sigma)
+        self.sub = SubstitutionsMMS(sub_t, sub_scaling, sub_omega, sub_sigma)
         
         # Oscillators' frequencies (internal resonances and detuning)
         self.omegas          = dynamical_system.omegas
@@ -344,8 +344,8 @@ class Multiple_scales_system:
         self.oscillators_frequencies()        
         
         # Solutions
-        self.sol           = Sol_MMS()
-        self.sol_transient = Sol_transient()
+        self.sol           = SolMMS()
+        self.sol_transient = SolTransient()
         
         
     def time_scales(self):
@@ -415,7 +415,7 @@ class Multiple_scales_system:
         r"""
         Apply the MMS. 
         This method contains the operations that are common to the oscillator and complex form. These include a change of phase variables to make the system autonomous, a separation of solvability conditions into real and imaginary parts, and their reconstitution, resulting in the modulation equations.
-        See :meth:`~oscilate.MMS.mms_oscillator.Multiple_scales_oscillator.apply_MMS` or :meth:`~oscilate.MMS.mms_complex.Multiple_scales_complex.apply_MMS` for details.
+        See :meth:`~oscilate.MMS.mms_oscillator.MultipleScalesOscillator.apply_MMS` or :meth:`~oscilate.MMS.mms_complex.MultipleScalesComplex.apply_MMS` for details.
         """
         
         # Change the phase coordinates for autonomous purposes
@@ -475,7 +475,7 @@ class Multiple_scales_system:
         
         Notes
         -----
-        Derive the modulation equations of the polar coordinates system (defined in :meth:`~oscilate.MMS.mms.Multiple_scales_system.polar_coordinates` and :meth:`~oscilate.MMS.mms.Multiple_scales_system.autonomous_phases`) from the secular conditions. 
+        Derive the modulation equations of the polar coordinates system (defined in :meth:`~oscilate.MMS.mms.MultipleScalesSystem.polar_coordinates` and :meth:`~oscilate.MMS.mms.MultipleScalesSystem.autonomous_phases`) from the secular conditions. 
         For oscillator :math:`i` and at order :math:`j`, these are defined as
         
         .. math::
@@ -674,9 +674,9 @@ class Multiple_scales_system:
 
         # Harmonics extraction
         for ix in range(self.ndof):
-            self.sol.x_harmonics.append( Sol_harmonics(self.sol.x[ix], self.omega, self.t) )
+            self.sol.x_harmonics.append( SolHarmonics(self.sol.x[ix], self.omega, self.t) )
 
-    def solve_transient(self, solve_dof=None, IC=dict()):
+    def solve_transient(self, solve_dof=None, IC=None):
         r"""
         Solve the transient response of an oscillator.
 
@@ -686,12 +686,13 @@ class Multiple_scales_system:
             The oscillator to solve for. 
             If `None`, no oscillator is solved for.
             Default is `None`.
-        IC: dict(), optional
-            See :meth:`~oscilate.MMS.mms.Multiple_scales_system.solve_slow_time`.
+        IC: dict or None, optional
+            See :meth:`~oscilate.MMS.mms.MultipleScalesSystem.solve_slow_time`.
+            Default is `None`.
             
         Notes
         -----
-        Find the transient solution for a given oscillator with the other oscillators' amplitude set to 0. Setting the other oscillators' amplitude to zero is done using the method :meth:`~oscilate.MMS.mms.Multiple_scales_system.substitution_solve_dof`.
+        Find the transient solution for a given oscillator with the other oscillators' amplitude set to 0. Setting the other oscillators' amplitude to zero is done using the method :meth:`~oscilate.MMS.mms.MultipleScalesSystem.substitution_solve_dof`.
         """
 
         # Conditions for not solving the forced response
@@ -734,16 +735,16 @@ class Multiple_scales_system:
                 
         self.sub.sub_solve = sub_solve   
 
-    def solve_slow_time(self, IC):
+    def solve_slow_time(self, IC=None):
         r"""
         Compute the slow time evolution of the amplitude and phase of an oscillator.
 
         Parameters
         ----------
-        IC: dict(), optional
+        IC: dict or None, optional
             Initial conditions on :math:`a` and :math:`\beta`, given as a `dict` with keys `a` and `beta`.
             The values associated to these keys are `dict` of the form :math:`\{\dot{a}(0), a_{\text{IC}} \}` and :math:`\{\dot{\beta}(0), \beta_{\text{IC}} \}`
-            Default is an empty `dict`, subsequently filled with some symbols for the :math:`a_{\text{IC}}` and :math:`\beta_{\text{IC}}`.
+            Default is `None`, i.e. symbols :math:`a_{\text{IC}}` and :math:`\beta_{\text{IC}}` are used.
         """
 
         # Construct the equations to solve
@@ -753,6 +754,7 @@ class Multiple_scales_system:
 
         # Get the initial conditions
         if not IC:
+            IC = dict()
             ai    = symbols(r"a_i", real=True, positive=True) # Initial amplitude
             betai = symbols(r"\beta_i", real=True)            # Initial phase
             IC["a"]    = {self.coord.at[solve_dof].subs(self.t,0) : ai}         # Initial condition on a
@@ -810,7 +812,7 @@ class Multiple_scales_system:
         """
         self.sol_transient.x = self.sol.x[self.sol_transient.solve_dof].subs(self.sub.sub_psi).simplify() # Adding .subs(self.sub.sub_solve) would result in too complex expressions
 
-def Chain_rule_dfdt(f, tS, eps):
+def chain_rule_dfdt(f, tS, eps):
     r"""
     Apply the chain rule to express first order time derivatives in terms of the time scales' derivatives.
     
@@ -841,7 +843,7 @@ def Chain_rule_dfdt(f, tS, eps):
     
     return dfdt
 
-def Chain_rule_d2fdt2(f, tS, eps):
+def chain_rule_d2fdt2(f, tS, eps):
     r"""
     Apply the chain rule to express second order time derivatives in terms of the time scales' derivatives.
 
@@ -944,7 +946,7 @@ def rescale(expr, mms):
     ----------
     expr: sympy.Expr
         An unscaled expression, i.e. an expression appearing at some order of :math:`\epsilon`.
-    mms: Multiple_scales_system
+    mms: MultipleScalesSystem
         The mms system, containing substitutions to scale an expression.
 
     Returns

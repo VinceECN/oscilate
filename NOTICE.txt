@@ -1,4 +1,4 @@
-OSCILATE
+oscilate
 Copyright 2025 Vincent Mahé
 
 This product includes software developed by Vincent Mahé (https://github.com/VinceECN/oscilate).

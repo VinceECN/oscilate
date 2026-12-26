@@ -79,11 +79,11 @@ Solver
 
 The ``MMS`` module contains 5 main classes:
 
-- ``Dynamical_system``: the dynamical system considered.
-- ``Multiple_scales_system``: the system obtained after applying the MMS to the dynamical system.
-- ``Multiple_scales_oscillator`` : a sub-class of ``Multiple_scales_system`` to treat the system's equations in oscillator form (classical approach)
-- ``Multiple_scales_complex`` : a sub-class of ``Multiple_scales_system`` to treat the system's equations in complex form (alternative approach)  
-- ``Steady_state``: the MMS results evaluated at steady state and (if computed) the system's response and its stability.
+- ``DynamicalSystem``: the dynamical system considered.
+- ``MultipleScalesSystem``: the system obtained after applying the MMS to the dynamical system.
+- ``MultipleScalesOscillator`` : a sub-class of ``MultipleScalesSystem`` to treat the system's equations in oscillator form (classical approach)
+- ``MultipleScalesComplex`` : a sub-class of ``MultipleScalesSystem`` to treat the system's equations in complex form (alternative approach)  
+- ``SteadyState``: the MMS results evaluated at steady state and (if computed) the system's response and its stability.
 
 These classes are described in detail in the `documentation <https://vinceecn.github.io/oscilate/>`_. A visual description of their interconnection with other classes is provided in the Main module architecture section.
 

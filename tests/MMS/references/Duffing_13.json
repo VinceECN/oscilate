@@ -29,19 +29,19 @@
    "str": "a_1*sin(\\beta_1)*sin(\\omega*t) + a_1*cos(\\beta_1)*cos(\\omega*t)"
   }
  ],
- "ss.sol_bbc.sigma": {
+ "ss.sol_BBC.sigma": {
   "srepr": "Add(Symbol('\\\\tilde{\\\\sigma_1}', commutative=True, complex=True, extended_real=True, finite=True, hermitian=True, imaginary=False, infinite=False, real=True), Mul(Rational(1, 8), Pow(Symbol('\\\\omega_0', real=True, positive=True), Integer(-1)), Symbol('\\\\tilde{\\\\alpha_{8}}', commutative=True, complex=True, extended_real=True, finite=True, hermitian=True, imaginary=False, infinite=False, real=True), Pow(Symbol('a_1', positive=True), Integer(2))))",
   "str": "\\tilde{\\sigma_1} + \\tilde{\\alpha_{8}}*a_1**2/(8*\\omega_0)"
  },
- "ss.sol_bbc.omega": {
+ "ss.sol_BBC.omega": {
   "srepr": "Add(Mul(Symbol('\\\\epsilon', real=True, positive=True), Add(Symbol('\\\\tilde{\\\\sigma_1}', commutative=True, complex=True, extended_real=True, finite=True, hermitian=True, imaginary=False, infinite=False, real=True), Mul(Rational(1, 8), Pow(Symbol('\\\\omega_0', real=True, positive=True), Integer(-1)), Symbol('\\\\tilde{\\\\alpha_{8}}', commutative=True, complex=True, extended_real=True, finite=True, hermitian=True, imaginary=False, infinite=False, real=True), Pow(Symbol('a_1', positive=True), Integer(2))))), Mul(Integer(3), Symbol('\\\\omega_0', real=True, positive=True)))",
   "str": "\\epsilon*(\\tilde{\\sigma_1} + \\tilde{\\alpha_{8}}*a_1**2/(8*\\omega_0)) + 3*\\omega_0"
  },
- "ss.sol_bbc.x": {
+ "ss.sol_BBC.x": {
   "srepr": "Mul(Symbol('a_1', positive=True), sin(Mul(Symbol('\\\\omega', real=True), Symbol('t'))))",
   "str": "a_1*sin(\\omega*t)"
  },
- "ss.sol_bbc.xmax": {
+ "ss.sol_BBC.xmax": {
   "srepr": "Symbol('a_1', positive=True)",
   "str": "a_1"
  },

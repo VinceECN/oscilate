@@ -29,19 +29,19 @@
    "str": "-B_0**2*\\epsilon**2*\\tilde{\\alpha_1}*sin(\\omega*t)**2/(3*\\omega_0**2) - B_0**2*\\epsilon**2*\\tilde{\\alpha_1}/(3*\\omega_0**2) + 2*B_0*\\epsilon**2*\\tilde{\\alpha_1}*a_0*sin(\\beta_0)*sin(\\omega*t/2)/(3*\\omega_0**2) + 2*B_0*\\epsilon**2*\\tilde{\\alpha_1}*a_0*sin(\\beta_0)*sin(3*\\omega*t/2)/(5*\\omega_0**2) - 2*B_0*\\epsilon**2*\\tilde{\\alpha_1}*a_0*cos(\\beta_0)*cos(\\omega*t/2)/(3*\\omega_0**2) + 2*B_0*\\epsilon**2*\\tilde{\\alpha_1}*a_0*cos(\\beta_0)*cos(3*\\omega*t/2)/(5*\\omega_0**2) - \\epsilon**2*\\tilde{\\alpha_1}*a_0**2/(8*\\omega_0**2) + \\epsilon*a_1*sin(\\beta_1)*sin(\\omega*t) + \\epsilon*a_1*cos(\\beta_1)*cos(\\omega*t)"
   }
  ],
- "ss.sol_bbc.sigma": {
+ "ss.sol_BBC.sigma": {
   "srepr": "Integer(0)",
   "str": "0"
  },
- "ss.sol_bbc.omega": {
+ "ss.sol_BBC.omega": {
   "srepr": "Mul(Integer(2), Symbol('\\\\omega_0', real=True, positive=True))",
   "str": "2*\\omega_0"
  },
- "ss.sol_bbc.x": {
+ "ss.sol_BBC.x": {
   "srepr": "Add(Mul(Rational(1, 16), Pow(Symbol('\\\\epsilon', real=True, positive=True), Integer(2)), Pow(Symbol('\\\\omega_0', real=True, positive=True), Integer(-2)), Symbol('\\\\tilde{\\\\alpha_0}', commutative=True, complex=True, extended_real=True, finite=True, hermitian=True, imaginary=False, infinite=False, real=True), Symbol('a_0', positive=True), Symbol('a_1', positive=True), cos(Add(Symbol('\\\\beta_1', real=True), Mul(Integer(-1), Rational(3, 2), Symbol('\\\\omega', real=True), Symbol('t')), Mul(Rational(1, 4), pi)))), Mul(Symbol('\\\\epsilon', real=True, positive=True), Symbol('a_0', positive=True), sin(Add(Mul(Rational(1, 2), Symbol('\\\\omega', real=True), Symbol('t')), Mul(Rational(1, 4), pi)))))",
   "str": "\\epsilon**2*\\tilde{\\alpha_0}*a_0*a_1*cos(\\beta_1 - 3*\\omega*t/2 + pi/4)/(16*\\omega_0**2) + \\epsilon*a_0*sin(\\omega*t/2 + pi/4)"
  },
- "ss.sol_bbc.xmax": {
+ "ss.sol_BBC.xmax": {
   "srepr": "Add(Mul(Rational(1, 16), Pow(Symbol('\\\\epsilon', real=True, positive=True), Integer(2)), Pow(Symbol('\\\\omega_0', real=True, positive=True), Integer(-2)), Symbol('\\\\tilde{\\\\alpha_0}', commutative=True, complex=True, extended_real=True, finite=True, hermitian=True, imaginary=False, infinite=False, real=True), Symbol('a_0', positive=True), Symbol('a_1', positive=True), cos(Add(Symbol('\\\\beta_1', real=True), Mul(Integer(-1), Float('0.5', precision=53), pi)))), Mul(Symbol('\\\\epsilon', real=True, positive=True), Symbol('a_0', positive=True)))",
   "str": "\\epsilon**2*\\tilde{\\alpha_0}*a_0*a_1*cos(\\beta_1 - 0.5*pi)/(16*\\omega_0**2) + \\epsilon*a_0"
  },

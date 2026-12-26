@@ -14,12 +14,12 @@ from sympy import (exp, I, conjugate, Rational,
                    symbols, Symbol, Function, Expr, sympify, 
                    solve, dsolve, sympify)
 from .. import sympy_functions as sfun
-from .mms import (Multiple_scales_system, Forcing_MMS, 
-                  Chain_rule_dfdt, Chain_rule_d2fdt2)
+from .mms import (MultipleScalesSystem, ForcingMMS, 
+                  chain_rule_dfdt, chain_rule_d2fdt2)
 from typing import TYPE_CHECKING
 
 #%% Classes and functions
-class Coord_MMS_oscillator:
+class CoordMMSOscillator:
     """
     The coordinates used in the MMS.
     """      
@@ -43,18 +43,18 @@ class Coord_MMS_oscillator:
             self.A.append( Function(r'A_{}'.format(ix), complex=True)(*mms.tS[1:]) ) 
             self.B.append( symbols(r'B_{}'.format(ix), real=True) ) 
 
-class Multiple_scales_oscillator(Multiple_scales_system):
+class MultipleScalesOscillator(MultipleScalesSystem):
     r"""
     The multiple scales system in oscillator form, i.e. 2nd order differential equations.
-    See the parent class :class:`~oscilate.MMS.mms.Multiple_scales_system` for a description of the input parameters.
+    See the parent class :class:`~oscilate.MMS.mms.MultipleScalesSystem` for a description of the input parameters.
     """
 
     # Class-level annotations for pyreverse
     if TYPE_CHECKING:
-        coord   : Coord_MMS_oscillator
+        coord   : CoordMMSOscillator
         EqO     : list[list[Expr]]
         EqO_t0  : list[list[Expr]]
-        forcing : Forcing_MMS
+        forcing : ForcingMMS
         xO      : list[list[Function]]
         xO_t0   : list[list[Function]]
 
@@ -73,7 +73,7 @@ class Multiple_scales_oscillator(Multiple_scales_system):
         print('   Oscillator form (2nd order differential equations)')
 
         # Coordinates
-        self.coord = Coord_MMS_oscillator(self)
+        self.coord = CoordMMSOscillator(self)
         self.polar_coordinates()
         
         # Asymptotic series of x
@@ -134,8 +134,8 @@ class Multiple_scales_oscillator(Multiple_scales_system):
                 xO[ix].append(Function(xO_t[io].name, real=True)(*self.tS))
                 
                 # Substitutions from xO(t) and its time derivatives to xO(*tS) and its time scales derivatives
-                sub_xO_t.extend( [(xO_t[io].diff(self.t,2), Chain_rule_d2fdt2(xO[ix][io], self.tS, self.eps)), 
-                                  (xO_t[io].diff(self.t,1), Chain_rule_dfdt  (xO[ix][io], self.tS, self.eps)), 
+                sub_xO_t.extend( [(xO_t[io].diff(self.t,2), chain_rule_d2fdt2(xO[ix][io], self.tS, self.eps)), 
+                                  (xO_t[io].diff(self.t,1), chain_rule_dfdt  (xO[ix][io], self.tS, self.eps)), 
                                   (xO_t[io]               , xO[ix][io])] )
             
             # Substitutions from x to xO(t)
@@ -149,7 +149,7 @@ class Multiple_scales_oscillator(Multiple_scales_system):
 
         Parameters
         ----------
-        dynamical_system : Dynamical_system
+        dynamical_system : DynamicalSystem
             The dynamical system.
 
         Notes
@@ -214,7 +214,7 @@ class Multiple_scales_oscillator(Multiple_scales_system):
                                  exp(-I*((omega*self.t).expand().subs(sub_t).doit())) ) 
                                 )
         
-        forcing = Forcing_MMS(F, f_order, fF, forcing_term)
+        forcing = ForcingMMS(F, f_order, fF, forcing_term)
     
         return forcing
     
@@ -230,7 +230,7 @@ class Multiple_scales_oscillator(Multiple_scales_system):
 
         Parameters
         ----------
-        dynamical_system : Dynamical_system
+        dynamical_system : DynamicalSystem
             The dynamical system.
         """
     
@@ -276,18 +276,18 @@ class Multiple_scales_oscillator(Multiple_scales_system):
         ----------
         orders_polar : str, int or list of int, optional
             The orders at which the solutions will be rewritten in polar form.
-            See :meth:`~oscilate.MMS.mms.Multiple_scales_system.sol_x_polar`.
+            See :meth:`~oscilate.MMS.mms.MultipleScalesSystem.sol_x_polar`.
         
         Notes
         -----
         The application of the MMS is operated by successively calling the following methods.
 
-        #. :meth:`~oscilate.MMS.mms_oscillator.Multiple_scales_oscillator.system_t0`: An equivalent system is written in terms of the fast time scale :math:`t_0`. 
+        #. :meth:`~oscilate.MMS.mms_oscillator.MultipleScalesOscillator.system_t0`: An equivalent system is written in terms of the fast time scale :math:`t_0`. 
            This introduces the temporary unknowns :math:`\tilde{x}_{i,j}(t_0)` and allows the use of :func:`~sympy.solvers.ode.dsolve`.
 
-        #. :meth:`~oscilate.MMS.mms_oscillator.Multiple_scales_oscillator.sol_order_0`: Leading order solutions :math:`x_{i,0}(\boldsymbol{t})` are defined.
+        #. :meth:`~oscilate.MMS.mms_oscillator.MultipleScalesOscillator.sol_order_0`: Leading order solutions :math:`x_{i,0}(\boldsymbol{t})` are defined.
 
-        #. :meth:`~oscilate.MMS.mms_oscillator.Multiple_scales_oscillator.secular_analysis`: The leading order solutions are introduced in the equations and the secular terms at each order are identified. 
+        #. :meth:`~oscilate.MMS.mms_oscillator.MultipleScalesOscillator.secular_analysis`: The leading order solutions are introduced in the equations and the secular terms at each order are identified. 
            Cancelling those secular terms is a condition for bounded solutions. 
            It leads to a system of complex modulation equations governing the slow time evolution of the complex amplitude of the homogeneous leading order solutions. 
            Each equation takes the form 
@@ -297,11 +297,11 @@ class Multiple_scales_oscillator(Multiple_scales_system):
 
            After cancelling the secular terms the higher order equations are solved successively to express the higher order solutions :math:`x_{i,j}(\boldsymbol{t}),\; j>0` in terms of the leading order ones.
 
-        #. :meth:`~oscilate.MMS.mms.Multiple_scales_system.apply_MMS_shared`: The functions that are shared among various MMS forms (oscillator and complex). This calls
+        #. :meth:`~oscilate.MMS.mms.MultipleScalesSystem.apply_MMS_shared`: The functions that are shared among various MMS forms (oscillator and complex). This calls
 
-            #.  :meth:`~oscilate.MMS.mms.Multiple_scales_system.autonomous_phases`: The phase coordinates are changed from :math:`\phi_i(\boldsymbol{t}_s)` to :math:`\beta_i(\boldsymbol{t}_s)` to eliminate the slow time :math:`t_1` from the secular terms. This will be used afterwards to obtain an autonomous system.
+            #.  :meth:`~oscilate.MMS.mms.MultipleScalesSystem.autonomous_phases`: The phase coordinates are changed from :math:`\phi_i(\boldsymbol{t}_s)` to :math:`\beta_i(\boldsymbol{t}_s)` to eliminate the slow time :math:`t_1` from the secular terms. This will be used afterwards to obtain an autonomous system.
 
-            #.  :meth:`~oscilate.MMS.mms.Multiple_scales_system.modulation_equations`: The secular conditions are split into real and imaginary parts, polar coordinates are used and the autonomous phases are introduced, resulting in an autonomous system of modulation equations on polar coordinates. Equations come by two, one representing the amplitude modulation while the other represents the phase's, such that
+            #.  :meth:`~oscilate.MMS.mms.MultipleScalesSystem.modulation_equations`: The secular conditions are split into real and imaginary parts, polar coordinates are used and the autonomous phases are introduced, resulting in an autonomous system of modulation equations on polar coordinates. Equations come by two, one representing the amplitude modulation while the other represents the phase's, such that
             
                 .. math::
                     \begin{cases}
@@ -311,7 +311,7 @@ class Multiple_scales_oscillator(Multiple_scales_system):
                     
                 This is the key result of the MMS. 
 
-            #.  :meth:`~oscilate.MMS.mms.Multiple_scales_system.reconstitution`: The modulations on each time scale are now combined to reintroduce the physical time, resulting in a system of the form
+            #.  :meth:`~oscilate.MMS.mms.MultipleScalesSystem.reconstitution`: The modulations on each time scale are now combined to reintroduce the physical time, resulting in a system of the form
 
                 .. math::
                     \begin{cases}
@@ -321,7 +321,7 @@ class Multiple_scales_oscillator(Multiple_scales_system):
 
                 This is known as the reconstitution method.
 
-        #. :meth:`~oscilate.MMS.mms.Multiple_scales_system.sol_x_polar`: The leading and higher order solutions are rewritten in terms of polar coordinates using :math:`\cos` and :math:`\sin` functions.
+        #. :meth:`~oscilate.MMS.mms.MultipleScalesSystem.sol_x_polar`: The leading and higher order solutions are rewritten in terms of polar coordinates using :math:`\cos` and :math:`\sin` functions.
         """
         
         # Write a temporary equivalent system depending only on t0

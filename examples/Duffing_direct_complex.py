@@ -14,7 +14,7 @@ x            = Function(r'x', real=True)(t)
 
 # Dynamical system
 Eq = x.diff(t,2) + omega0**2*x + gamma*x**3 + c*x.diff(t)
-dyn = MMS.Dynamical_system(t, x, Eq, omega0, F=F)
+dyn = MMS.DynamicalSystem(t, x, Eq, omega0, F=F)
 dyn.complex_form() # Construct the complex form of the system
 
 # Initialisation of the MMS sytem
@@ -28,22 +28,22 @@ scaling        = (1    , Ne, Ne)
 param_scaled, sub_scaling = MMS.scale_parameters(param_to_scale, scaling, eps)
 
 # Complex form of the MMS
-mms = MMS.Multiple_scales_complex(dyn, eps, Ne, omega_ref, sub_scaling)
+mms = MMS.MultipleScalesComplex(dyn, eps, Ne, omega_ref, sub_scaling)
 mms.apply_MMS(orders_polar="all") # Application of the MMS
-ss = MMS.Steady_state(mms) # Steady state analysis
-ss.solve_bbc(solve_dof=0, c=param_scaled[-1]) # Backbone curve computation
+ss = MMS.SteadyState(mms) # Steady state analysis
+ss.solve_BBC(solve_dof=0, c=param_scaled[-1]) # Backbone curve computation
 
 # Oscillator form of the MMS
-mms_o = MMS.Multiple_scales_oscillator(dyn, eps, Ne, omega_ref, sub_scaling)
+mms_o = MMS.MultipleScalesOscillator(dyn, eps, Ne, omega_ref, sub_scaling)
 mms_o.apply_MMS(orders_polar="all") # Application of the MMS
-ss_o = MMS.Steady_state(mms_o) # Steady state analysis
-ss_o.solve_bbc(solve_dof=0, c=param_scaled[-1]) # Backbone curve computation
+ss_o = MMS.SteadyState(mms_o) # Steady state analysis
+ss_o.solve_BBC(solve_dof=0, c=param_scaled[-1]) # Backbone curve computation
 
 # Oscillator form of the MMS - order 1 
-mms_o1 = MMS.Multiple_scales_oscillator(dyn, eps, 1, omega_ref, sub_scaling)
+mms_o1 = MMS.MultipleScalesOscillator(dyn, eps, 1, omega_ref, sub_scaling)
 mms_o1.apply_MMS(orders_polar="all") # Application of the MMS
-ss_o1 = MMS.Steady_state(mms_o1) # Steady state analysis
-ss_o1.solve_bbc(solve_dof=0, c=param_scaled[-1]) # Backbone curve computation
+ss_o1 = MMS.SteadyState(mms_o1) # Steady state analysis
+ss_o1.solve_BBC(solve_dof=0, c=param_scaled[-1]) # Backbone curve computation
 
 # Plot the steady state results
 # -----------------------------
@@ -56,9 +56,9 @@ param = [(omega0, 1),
 
 # Frequency response
 param_FRC = param + [(dyn.forcing.F, 1e-2)]
-BBC    = MMS.visualisation.Backbone_curve(mms, ss, dyn, param_FRC)
-BBC_o  = MMS.visualisation.Backbone_curve(mms_o, ss_o, dyn, param_FRC)
-BBC_o1 = MMS.visualisation.Backbone_curve(mms_o1, ss_o1, dyn, param_FRC)
+BBC    = MMS.visualisation.BackboneCurve(mms, ss, dyn, param_FRC)
+BBC_o  = MMS.visualisation.BackboneCurve(mms_o, ss_o, dyn, param_FRC)
+BBC_o1 = MMS.visualisation.BackboneCurve(mms_o1, ss_o1, dyn, param_FRC)
 
 # Plot
 import matplotlib.pyplot as plt

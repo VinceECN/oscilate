@@ -35,7 +35,7 @@ class Forcing:
         self.F       = F
         self.fF = fF
 
-class Dynamical_system:
+class DynamicalSystem:
     r"""
     The dynamical system studied. 
     See :ref:`dyn_sys` for a detailed description of the dynamical system.

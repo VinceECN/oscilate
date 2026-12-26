@@ -124,13 +124,13 @@ def _omega_of_xmax(system, X):
     """
 
     # Maximum displacement on the backbone curve, to first order
-    xmax = system.ss.sol_bbc.xmax.subs(system.mms.omega, system.ss.sol_bbc.omega)
+    xmax = system.ss.sol_BBC.xmax.subs(system.mms.omega, system.ss.sol_BBC.omega)
     xmax = expand(series(xmax, system.eps, 0, 2).removeO())
     k_a3 = xmax.coeff(system.eps)
 
     # Inversion a(X), and backbone curve omega(X)
     a_of_X = X - system.eps*k_a3.subs(system.a, X)
-    omega  = system.ss.sol_bbc.omega.subs(system.a, a_of_X)
+    omega  = system.ss.sol_BBC.omega.subs(system.a, a_of_X)
     return series(omega, system.eps, 0, 3).removeO()
 
 
@@ -219,7 +219,7 @@ def test_duffing_backbone_first_order(duffing, form):
     """
     system = duffing(form, NE_FIRST_ORDER)
     reference = system.omega0 + system.eps*3*system.gamma/(8*system.omega0)*system.a**2
-    assert _is_zero(system.ss.sol_bbc.omega - reference)
+    assert _is_zero(system.ss.sol_BBC.omega - reference)
 
 
 def test_duffing_backbone_second_order(duffing):
@@ -231,7 +231,7 @@ def test_duffing_backbone_second_order(duffing):
     gamma, omega0, eps, a = system.gamma, system.omega0, system.eps, system.a
     reference = (omega0 + eps*3*gamma/(8*omega0)*a**2
                  - eps**2*15*gamma**2/(256*omega0**3)*a**4)
-    assert _is_zero(system.ss.sol_bbc.omega - reference)
+    assert _is_zero(system.ss.sol_BBC.omega - reference)
 
 
 @pytest.mark.parametrize("form", FORMS)
@@ -240,7 +240,7 @@ def test_duffing_backbone_second_order_xmax(duffing, form):
     Second-order backbone curve of the Duffing oscillator in terms of the maximum displacement X, against the
     expansion of the exact period. Both forms must agree, although they give different omega(a).
     """
-    system = duffing(form, NE_SECOND_ORDER)
+    system = duffing(form, NE_SECOND_ORDER, polar=True)   # all the orders in polar form, for x_max
     gamma, omega0, eps = system.gamma, system.omega0, system.eps
     X = Symbol("X", positive=True)
     reference = (omega0 + eps*3*gamma/(8*omega0)*X**2

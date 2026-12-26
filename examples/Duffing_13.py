@@ -19,7 +19,7 @@ x1 = Function(r'x_1', real=True)(t)
 Eq0 = x0.diff(t,2) + omega0**2*x0 + 2*mu0*x0.diff(t) + sum([alphas[ii]   * x0**(3-ii)*x1**ii for ii in range(4)])
 Eq1 = x1.diff(t,2) + omega1**2*x1 + 2*ma0*x1.diff(t) + sum([alphas[4+ii] * x0**(3-ii)*x1**ii for ii in range(4)])
 fF  = [Gam0, Gam1]
-dyn = MMS.Dynamical_system(t, [x0, x1], [Eq0, Eq1], [omega0,omega1], fF=fF, F=F)
+dyn = MMS.DynamicalSystem(t, [x0, x1], [Eq0, Eq1], [omega0,omega1], fF=fF, F=F)
 
 # Initialisation of the MMS sytem
 eps            = symbols(r"\epsilon", real=True, positive=True) # Small parameter epsilon
@@ -36,13 +36,13 @@ scaling        = (*[1]*len(alphas), 1, 1,   1,   1)
 param_scaled, sub_scaling = MMS.scale_parameters(param_to_scale, scaling, eps)
 
 kwargs_mms = dict(ratio_omegaMMS=ratio_omegaMMS, ratio_omega_osc=ratio_omega_osc, detunings=detunings)
-mms = MMS.Multiple_scales_oscillator(dyn, eps, Ne, omega_ref, sub_scaling, **kwargs_mms)
+mms = MMS.MultipleScalesOscillator(dyn, eps, Ne, omega_ref, sub_scaling, **kwargs_mms)
 
 # Application of the MMS
 mms.apply_MMS()
 
 # Evaluation at steady state
-ss = MMS.Steady_state(mms)
-ss.solve_bbc(solve_dof=1, c=param_scaled[9:11])
+ss = MMS.SteadyState(mms)
+ss.solve_BBC(solve_dof=1, c=param_scaled[9:11])
 
 # %%

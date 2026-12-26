@@ -48,7 +48,7 @@ def test_single_oscillator_stored_as_lists(duffing_symbols):
     """
     s   = duffing_symbols
     Eq  = s.x.diff(s.t, 2) + s.omega0**2*s.x
-    dyn = MMS.Dynamical_system(s.t, s.x, Eq, s.omega0, F=s.F)
+    dyn = MMS.DynamicalSystem(s.t, s.x, Eq, s.omega0, F=s.F)
     assert dyn.ndof == 1
     assert dyn.x == [s.x]
     assert dyn.Eq == [Eq]
@@ -67,7 +67,7 @@ def test_two_oscillators_and_forcing_coefficients(duffing_symbols):
     x1     = Function("x_1", real=True)(s.t)
     omega1 = symbols(r"\omega_1", positive=True)
     Eqs    = [s.x.diff(s.t, 2) + s.omega0**2*s.x, x1.diff(s.t, 2) + omega1**2*x1]
-    dyn    = MMS.Dynamical_system(s.t, [s.x, x1], Eqs, [s.omega0, omega1], F=s.F, fF=[2, x1])
+    dyn    = MMS.DynamicalSystem(s.t, [s.x, x1], Eqs, [s.omega0, omega1], F=s.F, fF=[2, x1])
     assert dyn.ndof == 2
     assert dyn.omegas == [s.omega0, omega1]
     assert dyn.forcing.fF == [2, x1]
@@ -79,7 +79,7 @@ def test_unforced_system(duffing_symbols):
     Without forcing, F is the sympy zero.
     """
     s   = duffing_symbols
-    dyn = MMS.Dynamical_system(s.t, s.x, s.x.diff(s.t, 2) + s.omega0**2*s.x, s.omega0)
+    dyn = MMS.DynamicalSystem(s.t, s.x, s.x.diff(s.t, 2) + s.omega0**2*s.x, s.omega0)
     assert dyn.forcing.F == 0
 
 
@@ -90,7 +90,7 @@ def test_complex_form_of_the_duffing_oscillator(duffing_symbols):
     """
     s   = duffing_symbols
     Eq  = s.x.diff(s.t, 2) + s.omega0**2*s.x + s.gamma*s.x**3 + s.c*s.x.diff(s.t)
-    dyn = MMS.Dynamical_system(s.t, s.x, Eq, s.omega0, F=s.F)
+    dyn = MMS.DynamicalSystem(s.t, s.x, Eq, s.omega0, F=s.F)
     dyn.complex_form()
 
     z = dyn.z[0]
@@ -107,7 +107,7 @@ def test_complex_coordinates_reproduce_x_and_its_derivative(duffing_symbols):
     linear oscillator): differentiating x = z + conj(z) gives the substitution of x'.
     """
     s   = duffing_symbols
-    dyn = MMS.Dynamical_system(s.t, s.x, s.x.diff(s.t, 2) + s.omega0**2*s.x, s.omega0)
+    dyn = MMS.DynamicalSystem(s.t, s.x, s.x.diff(s.t, 2) + s.omega0**2*s.x, s.omega0)
     dyn.complex_form()
 
     z = dyn.z[0]

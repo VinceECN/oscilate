@@ -48,7 +48,7 @@ Eq1 = ddz1 + nP**2*z1 - f1
 Eq2 = ddz2 + nP**2*z2 - f2
 
 kwargs_dyn = dict(F=T1, fF=[fF1, fF2])
-dyn = MMS.Dynamical_system(t, [z1, z2], [Eq1, Eq2], [nP, nP], **kwargs_dyn)
+dyn = MMS.DynamicalSystem(t, [z1, z2], [Eq1, Eq2], [nP, nP], **kwargs_dyn)
 
 # Initialisation of the MMS sytem
 eps            = symbols(r"\epsilon", real=True, positive=True) # Small parameter epsilon
@@ -60,14 +60,14 @@ param_to_scale = (mu, alpha3, x4, b, T1)
 scaling        = (1 , 1,      1,  1, 1)
 param_scaled, sub_scaling = MMS.scale_parameters(param_to_scale, scaling, eps)
 
-mms = MMS.Multiple_scales_oscillator(dyn, eps, Ne, omega_ref, sub_scaling,
+mms = MMS.MultipleScalesOscillator(dyn, eps, Ne, omega_ref, sub_scaling,
                                      ratio_omegaMMS=ratio_omegaMMS)
 
 # Application of the MMS
 mms.apply_MMS()
 
 # Evaluation at steady state
-ss = MMS.Steady_state(mms)
+ss = MMS.SteadyState(mms)
 
 # Substitute parameters
 cc = symbols(r"c_c", real=True, positive=True)
@@ -94,7 +94,7 @@ ss.sol.fbeta = [fbeta_ix.subs(sub_param+sub_nt).simplify().expand().collect(coll
 # Solve the evolution equations for a given dof
 solve_dof = 0 # dof to solve for
 ss.solve_forced(solve_dof=solve_dof)
-ss.solve_bbc(solve_dof=solve_dof, c=param_scaled[-2])
+ss.solve_BBC(solve_dof=solve_dof, c=param_scaled[-2])
 
 # Stability analysis 
 kwargs_stab = dict(coord="cartesian", rewrite_polar=False, eigenvalues=True, bifurcation_curves=True, 

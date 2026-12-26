@@ -14,7 +14,7 @@ x         = Function(r'x', real=True)(t)
 
 # Dynamical system
 Eq = x.diff(t,2) + omega0**2*x + mu*(x**2 - 1 )*x.diff(t) 
-dyn = MMS.dyn_sys.Dynamical_system(t, x, Eq, omega0, F=0)
+dyn = MMS.dyn_sys.DynamicalSystem(t, x, Eq, omega0, F=0)
 
 # Initialisation of the MMS sytem
 eps            = symbols(r"\epsilon", real=True, positive=True) # Small parameter epsilon
@@ -31,7 +31,7 @@ scaling        = (1 , 1     )
 param_scaled, sub_scaling = MMS.scale_parameters(param_to_scale, scaling, eps)
 
 kwargs_mms = dict(ratio_omegaMMS=ratio_omegaMMS, ratio_omega_osc=[1], detunings=detunings)
-mms = MMS.Multiple_scales_oscillator(dyn, eps, Ne, omega_ref, sub_scaling, **kwargs_mms)
+mms = MMS.MultipleScalesOscillator(dyn, eps, Ne, omega_ref, sub_scaling, **kwargs_mms)
 
 # Application of the MMS
 mms.apply_MMS(orders_polar="all")
@@ -41,13 +41,13 @@ solve_dof = 0
 mms.solve_transient(solve_dof=solve_dof)
 
 # Evaluation at steady state
-ss = MMS.Steady_state(mms)
+ss = MMS.SteadyState(mms)
 
 # Steady state analysis - amplitude and frequency
 ss.solve_LC(solve_dof=solve_dof)
 
 # Steady state analysis - Stability analysis
-J   = ss.Jacobian_polar() # Jacobian of the slow time system (in polar coordinates)
+J   = ss.jacobian_polar() # Jacobian of the slow time system (in polar coordinates)
 JSS = J.applyfunc(lambda expr: expr.subs(ss.sub.sub_solve_LC).subs(ss.sub.sub_scaling_back)) # Jacobian evaluated on the steady state solution
 eigvals = list(JSS.eigenvals().keys())                    # Eigenvalues
 eigvecs = list([item[2][0] for item in JSS.eigenvects()]) # Eigenvectors
@@ -62,7 +62,7 @@ param = [(sigma0, 1-omega0),
          (mu, 0.3)]
 
 # Limit cycle
-LC = MMS.visualisation.Limit_cycle(mms, ss, param)
+LC = MMS.visualisation.LimitCycle(mms, ss, param)
 fig = LC.plot_PP(c="k")
 ax = fig.get_axes()[0]
 
@@ -70,7 +70,7 @@ ax = fig.get_axes()[0]
 param_IC = [(list(mms.sol_transient.IC["a"].values())[0], 0.5),
             (list(mms.sol_transient.IC["beta"].values())[0], 0)]
 param_transient = param + [(mms.t, np.linspace(0, 60, 10000))] + param_IC
-TR_in = MMS.visualisation.Transient_response(mms, param_transient)
+TR_in = MMS.visualisation.TransientResponse(mms, param_transient)
 ax.plot(TR_in.x, TR_in.dxdt, c="tab:blue")
 ax.plot(TR_in.x[0], TR_in.dxdt[0], marker="o", mfc="tab:blue", mec="none", ms=4)
 
@@ -78,7 +78,7 @@ ax.plot(TR_in.x[0], TR_in.dxdt[0], marker="o", mfc="tab:blue", mec="none", ms=4)
 param_IC = [(list(mms.sol_transient.IC["a"].values())[0], 3.5),
             (list(mms.sol_transient.IC["beta"].values())[0], 0)]
 param_transient = param + [(mms.t, np.linspace(0, 60, 10000))] + param_IC
-TR_ex = MMS.visualisation.Transient_response(mms, param_transient)
+TR_ex = MMS.visualisation.TransientResponse(mms, param_transient)
 ax.plot(TR_ex.x, TR_ex.dxdt, c="tab:red")
 ax.plot(TR_ex.x[0], TR_ex.dxdt[0], marker="o", mfc="tab:red", mec="none", ms=4)
 

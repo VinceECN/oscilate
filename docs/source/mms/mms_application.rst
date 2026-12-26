@@ -24,14 +24,14 @@ while :math:`t_1, \; t_2,\; \cdots,\; t_{N_e}` are slow times, associated to amp
     \dfrac{\textrm{d}^2(\bullet)}{\textrm{d}t^2} & = \sum_{j=0}^{N_e}\sum_{i=0}^{N_e} \epsilon^{i+j} \dfrac{\partial}{\partial t_j}\dfrac{\partial(\bullet)}{\partial t_i} + \mathcal{O}(\epsilon^{N_e+1}).
     \end{aligned}
 
-The introduction of asymptotic series and time scales are performed using :meth:`~oscilate.MMS.mms_oscillator.Multiple_scales_oscillator.asymptotic_series` and :meth:`~oscilate.MMS.mms.Multiple_scales_system.time_scales`.
+The introduction of asymptotic series and time scales are performed using :meth:`~oscilate.MMS.mms_oscillator.MultipleScalesOscillator.asymptotic_series` and :meth:`~oscilate.MMS.mms.MultipleScalesSystem.time_scales`.
 
 Scaling
 ~~~~~~~
 
 The construction of the MMS system requires a scaling of the parameters. Most scalings are already passed to the MMS through the `sub_scaling` parameter. 
 However, the natural frequencies also need to be scaled as they can contain both a leading order term and a detuning term.
-Natural frequencies :math:`\omega_i` are defined as a function of the reference frequency :math:`\omega_{\textrm{ref}}` through the `ratio_omega_osc` optional parameter, which is then used in :meth:`~oscilate.MMS.mms.Multiple_scales_system.oscillators_frequencies`.
+Natural frequencies :math:`\omega_i` are defined as a function of the reference frequency :math:`\omega_{\textrm{ref}}` through the `ratio_omega_osc` optional parameter, which is then used in :meth:`~oscilate.MMS.mms.MultipleScalesSystem.oscillators_frequencies`.
 This allows to define internal resonance relations among the oscillators. 
 If these internal resonances are not perfect, detunings can be introduced through the `detunings` optional parameter, which needs to be scaled and part of the `sub_scaling` parameter.
 
@@ -45,7 +45,7 @@ where :math:`r_i` stands for ``ratio_omega_osc[i]``.
 The multiple scales system
 ~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-Introducing the asymptotic series, the time scales and the scaled parameters in the initial dynamical system (see :class:`~oscilate.MMS.dyn_sys.Dynamical_system`) results in :math:`N_e+1` dynamical systems, each one appearing at different orders of :math:`\epsilon`.
+Introducing the asymptotic series, the time scales and the scaled parameters in the initial dynamical system (see :class:`~oscilate.MMS.dyn_sys.DynamicalSystem`) results in :math:`N_e+1` dynamical systems, each one appearing at different orders of :math:`\epsilon`.
 Denoting time scales derivatives as
 
 .. math::
@@ -99,9 +99,9 @@ Consider oscillator :math:`i` at order :math:`j`:
 
 Function :math:`f_{i}^{(j)}` tends to get increasingly complex as the order increases because the initial equations generate more high order terms than low order ones.
 
-This operation is performed using :meth:`~oscilate.MMS.mms_oscillator.Multiple_scales_oscillator.compute_EqO`.
+This operation is performed using :meth:`~oscilate.MMS.mms_oscillator.MultipleScalesOscillator.compute_EqO`.
 
-Note that internal resonance relations can be given through the `ratio_omega_osc` optional parameter, which is then used in :meth:`~oscilate.MMS.mms.Multiple_scales_system.oscillators_frequencies`.
+Note that internal resonance relations can be given through the `ratio_omega_osc` optional parameter, which is then used in :meth:`~oscilate.MMS.mms.MultipleScalesSystem.oscillators_frequencies`.
 
 Frequency of interest
 ~~~~~~~~~~~~~~~~~~~~~
@@ -164,7 +164,7 @@ In the following it will be convenient to use the notations
     \boldsymbol{B}^\intercal & = [B_0, B_1, \cdots, B_{N-1}].
     \end{split}
 
-The leading order solutions are defined in :meth:`~oscilate.MMS.mms_oscillator.Multiple_scales_oscillator.sol_order_0`.
+The leading order solutions are defined in :meth:`~oscilate.MMS.mms_oscillator.MultipleScalesOscillator.sol_order_0`.
 
 Higher order solutions
 ^^^^^^^^^^^^^^^^^^^^^^
@@ -201,9 +201,9 @@ This process is repeated successively at each order, i.e. the computed solutions
 secular terms are cancelled and the next higher order solutions are computed. 
 
 
-The secular terms are identified in :meth:`~oscilate.MMS.mms_oscillator.Multiple_scales_oscillator.secular_analysis` and the leading order solutions are computed in :meth:`~oscilate.MMS.mms_oscillator.Multiple_scales_oscillator.sol_higher_order`. 
-Note that :meth:`~oscilate.MMS.mms_oscillator.Multiple_scales_oscillator.sol_higher_order` is applied on equations with only :math:`t_0` as the independent variable so as to allow the use of :func:`~sympy.solvers.ode.dsolve`. 
-This is enforced using :meth:`~oscilate.MMS.mms_oscillator.Multiple_scales_oscillator.system_t0`, which temporarily ignores the dependency of :math:`\boldsymbol{A}(\boldsymbol{t}_s)` on the slow time scales.
+The secular terms are identified in :meth:`~oscilate.MMS.mms_oscillator.MultipleScalesOscillator.secular_analysis` and the leading order solutions are computed in :meth:`~oscilate.MMS.mms_oscillator.MultipleScalesOscillator.sol_higher_order`. 
+Note that :meth:`~oscilate.MMS.mms_oscillator.MultipleScalesOscillator.sol_higher_order` is applied on equations with only :math:`t_0` as the independent variable so as to allow the use of :func:`~sympy.solvers.ode.dsolve`. 
+This is enforced using :meth:`~oscilate.MMS.mms_oscillator.MultipleScalesOscillator.system_t0`, which temporarily ignores the dependency of :math:`\boldsymbol{A}(\boldsymbol{t}_s)` on the slow time scales.
 
 Secular analysis
 ^^^^^^^^^^^^^^^^
@@ -234,7 +234,7 @@ This process can be done successively at each order to obtain the system of comp
     \end{cases}
 
 :math:`f_{A_i}^{(j)}(\boldsymbol{A}, t_1)` are functions governing the modulation of :math:`A_i` with respect to the slow time :math:`t_j`. 
-Note the dependency of :math:`f_{A_i}^{(j)}` on :math:`t_1` due to the possible presence of forcing. The complex modulation equations are derived in :meth:`~oscilate.MMS.mms_oscillator.Multiple_scales_oscillator.secular_analysis`.
+Note the dependency of :math:`f_{A_i}^{(j)}` on :math:`t_1` due to the possible presence of forcing. The complex modulation equations are derived in :meth:`~oscilate.MMS.mms_oscillator.MultipleScalesOscillator.secular_analysis`.
 
 The above system of :math:`1^\textrm{st}` order PDE can theoretically be solved to obtain the complex amplitudes :math:`\boldsymbol{A}`. 
 However, this approach is not the prefered one as 
@@ -304,7 +304,7 @@ The modulation functions on polar coordinates are therefore defined as
 The modulation equations system on the polar coordinates involves only real variables, but functions :math:`\hat{f}_{a_i}^{(j)}` and :math:`\hat{f}_{\phi_i}^{(j)}` are
 still nonautonomous due to the explicit dependency on :math:`t_1`. 
 
-The polar coordinates are introduced in :meth:`~oscilate.MMS.mms.Multiple_scales_system.polar_coordinates`. The real modulation equations are only computed for the autonomous system, as described below. 
+The polar coordinates are introduced in :meth:`~oscilate.MMS.mms.MultipleScalesSystem.polar_coordinates`. The real modulation equations are only computed for the autonomous system, as described below. 
 
 Autonomous phase coordinates
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
@@ -372,9 +372,9 @@ The above system is the key result of the application of the MMS as it governs t
 It can be solved numerically or analytically, if analytical solutions exist, though it is generally not the case. An analytical resolution is shown in :ref:`example_VdP`.
 The modulation system can also be rewritten in a more compact form as discussed in the following.
 
-The autonomous phase coordinates are introduced in :meth:`~oscilate.MMS.mms.Multiple_scales_system.autonomous_phases` and the modulation equations are computed in :meth:`~oscilate.MMS.mms.Multiple_scales_system.modulation_equations`.
+The autonomous phase coordinates are introduced in :meth:`~oscilate.MMS.mms.MultipleScalesSystem.autonomous_phases` and the modulation equations are computed in :meth:`~oscilate.MMS.mms.MultipleScalesSystem.modulation_equations`.
 
-All solutions previously computed using the complex amplitudes :math:`\boldsymbol{A}(\boldsymbol{t}_s)` can be rewritten in terms of the polar coordinates :math:`\boldsymbol{a}(\boldsymbol{t}_s),\; \boldsymbol{\beta}(\boldsymbol{t}_s)` using :meth:`~oscilate.MMS.mms.Multiple_scales_system.sol_x_polar`. 
+All solutions previously computed using the complex amplitudes :math:`\boldsymbol{A}(\boldsymbol{t}_s)` can be rewritten in terms of the polar coordinates :math:`\boldsymbol{a}(\boldsymbol{t}_s),\; \boldsymbol{\beta}(\boldsymbol{t}_s)` using :meth:`~oscilate.MMS.mms.MultipleScalesSystem.sol_x_polar`. 
 
 Reconstituted equations
 ^^^^^^^^^^^^^^^^^^^^^^^
@@ -408,7 +408,7 @@ where
 The MMS system then obtained represents a nonlinear autonomous system of :math:`2N` coupled :math:`1^{\textrm{st}}` order PDEs, with the physical time :math:`t` as the independent variable. 
 Like the time scales-dependent modulation equations, they can be solved numerically or analytically, if analytical solutions exist. 
 
-These physical time-dependent modulation equations are also computed in :meth:`~oscilate.MMS.mms.Multiple_scales_system.modulation_equations`.
+These physical time-dependent modulation equations are also computed in :meth:`~oscilate.MMS.mms.MultipleScalesSystem.modulation_equations`.
 
 Note that after reintroduction of the physical time, the leading order, homogeneous solution for oscillator :math:`i` takes the form 
 
@@ -491,7 +491,7 @@ In the following it will be convenient to use the notations
     \boldsymbol{B}^\intercal & = [\boldsymbol{B}_+^\intercal, \boldsymbol{B}_-^\intercal].
     \end{split}
 
-The leading order solutions are defined in :meth:`~oscilate.MMS.mms_complex.Multiple_scales_complex.sol_order_0`.
+The leading order solutions are defined in :meth:`~oscilate.MMS.mms_complex.MultipleScalesComplex.sol_order_0`.
 
 Higher order solutions
 ^^^^^^^^^^^^^^^^^^^^^^
@@ -550,7 +550,7 @@ There is a choice left for the higher order homogeneous solutions. With the pres
 As with the oscillator form, the process described above is repeated successively at each order, i.e. the computed solutions are introduced in the next higher order system of equations, 
 secular terms are cancelled and the next higher order solutions are computed. 
 
-The secular terms are identified in :meth:`~oscilate.MMS.mms_complex.Multiple_scales_complex.secular_analysis` and the leading order solutions are computed in :meth:`~oscilate.MMS.mms_complex.Multiple_scales_complex.sol_higher_order`. 
+The secular terms are identified in :meth:`~oscilate.MMS.mms_complex.MultipleScalesComplex.secular_analysis` and the leading order solutions are computed in :meth:`~oscilate.MMS.mms_complex.MultipleScalesComplex.sol_higher_order`. 
 
 Secular analysis and modulation equations
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
@@ -566,7 +566,7 @@ The secular analysis is carried out in the same way as with the oscillator form.
 
 with a structure similar to that of the oscillator form. From there on, the derivation of modulation equations is unchanged. Still, one must keep in mind that these modulation equations will govern the amplitude and phase evolution of the complex coordinates, only indirectly that of the oscillators' motion. 
 
-The complex modulation equations are derived in :meth:`~oscilate.MMS.mms_complex.Multiple_scales_complex.secular_analysis`.
+The complex modulation equations are derived in :meth:`~oscilate.MMS.mms_complex.MultipleScalesComplex.secular_analysis`.
 
 
 Reconstruction of the oscillators' motion
@@ -579,5 +579,5 @@ The oscillators' motion is simply reconstructed at each order from the definitio
 
 At this stage, the complex form approach branches back with the oscillator form one. 
 
-The oscillators' motion is retrieved using :meth:`~oscilate.MMS.mms_complex.Multiple_scales_complex.sol_xO`.
+The oscillators' motion is retrieved using :meth:`~oscilate.MMS.mms_complex.MultipleScalesComplex.sol_xO`.
 

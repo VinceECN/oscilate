@@ -59,8 +59,8 @@ The processus described above is not always feasible. The blocking points are ty
 
 These difficulties become more pronounced when the system involves several oscillators, in which case the amplitudes and phases may only be **computed numerically**.
 
-To facilitate the derivation of an analytical solution, it is possible to consider the **backbone curve** (bbc) of the forced solution rather than the forced solution itself. 
-This bbc is computed in the absence of damping and forcing, therefore simplifying the system. Typically, this reduces the number of phase terms appearing. 
+To facilitate the derivation of an analytical solution, it is possible to consider the **backbone curve** (BBC) of the forced solution rather than the forced solution itself. 
+This BBC is computed in the absence of damping and forcing, therefore simplifying the system. Typically, this reduces the number of phase terms appearing. 
 The solving procedure is then the same as that described previously.
 
 Stability analysis

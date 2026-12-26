@@ -6,10 +6,10 @@ Tests of the multiple scales system (:mod:`oscilate.MMS.mms`): what is shared by
 
   - :func:`scale_parameters`: :math:`p = \epsilon^\lambda \tilde{p}` and back;
   - time scales :math:`t_j = \epsilon^j t`;
-  - chain rule (:func:`Chain_rule_dfdt`, :func:`Chain_rule_d2fdt2`): compared to the derivative of
+  - chain rule (:func:`chain_rule_dfdt`, :func:`chain_rule_d2fdt2`): compared to the derivative of
     :math:`f(t, \epsilon t, \epsilon^2 t)` computed directly by sympy;
   - frequencies of the oscillators in terms of the reference frequency (:meth:`oscillators_frequencies`);
-  - harmonics (:func:`get_harmonics`, :class:`Sol_harmonics`), :func:`cartesian_to_polar`, :func:`rescale`.
+  - harmonics (:func:`get_harmonics`, :class:`SolHarmonics`), :func:`cartesian_to_polar`, :func:`rescale`.
 
 * **Modulation equations** (independent references, Nayfeh and Mook, *Nonlinear Oscillations*, 1979): the
   first-order results of the damped, forced Duffing oscillator (Section 4.1), with :math:`\omega = \omega_0 +
@@ -47,7 +47,7 @@ import pytest
 from sympy import Function, I, Rational, cos, exp, expand, simplify, sin, sqrt, symbols
 
 from oscilate import MMS
-from oscilate.MMS.mms import (Chain_rule_d2fdt2, Chain_rule_dfdt, Sol_harmonics, cartesian_to_polar,
+from oscilate.MMS.mms import (chain_rule_d2fdt2, chain_rule_dfdt, SolHarmonics, cartesian_to_polar,
                               get_harmonics, rescale)
 
 #%% Parameters of the tests
@@ -183,8 +183,8 @@ def test_chain_rule(duffing_symbols):
 
     on_time = {tS[0]: s.t, tS[1]: s.eps*s.t, tS[2]: s.eps**2*s.t}
     direct  = f(s.t, s.eps*s.t, s.eps**2*s.t)
-    dfdt    = Chain_rule_dfdt(f(*tS), list(tS), s.eps).subs(on_time)
-    d2fdt2  = Chain_rule_d2fdt2(f(*tS), list(tS), s.eps).subs(on_time)
+    dfdt    = chain_rule_dfdt(f(*tS), list(tS), s.eps).subs(on_time)
+    d2fdt2  = chain_rule_d2fdt2(f(*tS), list(tS), s.eps).subs(on_time)
     assert _is_zero(dfdt - direct.diff(s.t))
     assert _is_zero(d2fdt2 - direct.diff(s.t, 2))
 
@@ -200,8 +200,8 @@ def test_oscillators_frequencies(duffing_symbols):
     xs     = [Function(f"x_{ix}", real=True)(s.t) for ix in range(3)]
     omegas = [s.omega0, 3*s.omega0, s.omega0/2]
     Eqs    = [xi.diff(s.t, 2) + omegai**2*xi for xi, omegai in zip(xs, omegas)]
-    dyn    = MMS.Dynamical_system(s.t, xs, Eqs, omegas)
-    mms    = MMS.Multiple_scales_oscillator(dyn, s.eps, 1, s.omega0, [[], []], detunings=[0, s.eps*delta, 0])
+    dyn    = MMS.DynamicalSystem(s.t, xs, Eqs, omegas)
+    mms    = MMS.MultipleScalesOscillator(dyn, s.eps, 1, s.omega0, [[], []], detunings=[0, s.eps*delta, 0])
 
     assert mms.ratio_omega_osc == [1, 3, Rational(1, 2)]
     assert mms.omegas_O0 == [s.omega0, 3*s.omega0, s.omega0/2]
@@ -266,7 +266,7 @@ def test_polar_solution_first_order(duffing):
     """
     x = a cos(omega t - beta) + eps gamma a^3 cos(3 (omega t - beta)) / (32 omega0^2) (Nayfeh), oscillator form.
     """
-    system = duffing("oscillator", NE_FIRST_ORDER)
+    system = duffing("oscillator", NE_FIRST_ORDER, polar=True)
     a, beta  = system.a_t, system.beta_t
     phase    = system.mms.omega*system.t - beta
     reference = a*cos(phase) + system.eps*system.gamma*a**3/(32*system.omega0**2)*cos(3*phase)
@@ -280,7 +280,7 @@ def test_polar_solution_matches_the_complex_solution(duffing, form, Ne):
     The solution rewritten in polar form equals the complex solution transformed independently, at a numerical
     point; the latter is real.
     """
-    system = duffing(form, Ne)
+    system = duffing(form, Ne, polar=True)
     point  = NUMERICAL_POINT
     values = _numerical_values(system)
 
@@ -344,7 +344,7 @@ def test_harmonics_of_a_signal(duffing_symbols):
     x     = 2*cos(omega*s.t) + 3*sin(3*omega*s.t) - 4*cos(3*omega*s.t)
     assert get_harmonics(x, omega, s.t) == {1, 3}
 
-    harmonics  = Sol_harmonics(x, omega, s.t)
+    harmonics  = SolHarmonics(x, omega, s.t)
     amplitudes = dict(zip(harmonics.harmonics, harmonics.ah))
     assert amplitudes == {1: 2, 3: 5}
 
@@ -366,7 +366,7 @@ def test_rescale_backbone_curve(duffing):
     The backbone curve rescaled with the unscaled parameters: omega = omega0 + 3 gamma a^2 / (8 omega0), no eps.
     """
     system = duffing("oscillator", NE_FIRST_ORDER)
-    omega  = rescale(system.ss.sol_bbc.omega, system.mms)
+    omega  = rescale(system.ss.sol_BBC.omega, system.mms)
     reference = system.omega0 + 3*system.unscaled.gamma*system.a**2/(8*system.omega0)
     assert system.eps not in omega.free_symbols
     assert _is_zero(omega - reference)
@@ -396,3 +396,14 @@ def test_van_der_pol_transient_phase_and_frequency(van_der_pol):
     assert _is_zero(transient.beta - (beta_initial + eps*van_der_pol.sigma*t))
     assert _is_zero(transient.psi - (van_der_pol.omega0*t - beta_initial))
     assert _is_zero(transient.omega - van_der_pol.omega0)
+
+
+def test_transient_initial_conditions_are_not_shared(van_der_pol):
+    """
+    Two transient computations without initial conditions get their own dict of initial conditions: the default
+    value of `IC` is not a dict shared by all the calls (a mutable default would be filled by the first call and
+    reused by the next ones).
+    """
+    mms = copy.deepcopy(van_der_pol.mms)
+    mms.solve_transient(solve_dof=0)
+    assert mms.sol_transient.IC is not van_der_pol.mms.sol_transient.IC

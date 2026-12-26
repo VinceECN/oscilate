@@ -5,17 +5,19 @@ Regression tests: the systems of the examples, compared with reference results.
 Each builder below repeats the symbolic part of one script of ``examples/`` (same equations, parameters, scaling
 and calls), and the numerical curves it plots (same numerical values). The results are collected in a dictionary
 (name -> sympy expression, list, matrix or numpy array) and compared with the reference results stored in
-``tests/MMS/references/<example>.json``, which were computed with oscilate 1.0.7, whose examples were checked by
-the author.
+``tests/MMS/references/<example>.json``. The references were computed from the examples checked by the
+author; the results must not depend on the version of oscilate.
 
 Expressions are compared numerically: they must contain parameters of the same names, and give the same value
 at two points where each parameter takes a value drawn from its name. This accepts an expression written in
 another form, but not another result.
 
-* ``python -m pytest --update-references`` rewrites the references from the current code (to do only when a
-  change of result is wanted, then check the differences with git);
-* ``python -m pytest --runslow`` also runs the slow systems (several minutes each), and the example scripts
-  themselves.
+These tests take from ten seconds to several minutes each (about 45 min in all), so they only run with the
+option ``--examples``:
+
+* ``python -m pytest --examples`` runs them, and the example scripts themselves;
+* ``python -m pytest --examples --update-references -k test_example_results`` rewrites the references from the
+  current code (to do only when a change of result is wanted, then check the differences with git).
 """
 
 #%% Imports
@@ -59,7 +61,7 @@ def _collect_ss(ss, prefix="ss"):
 
     Parameters
     ----------
-    ss : Steady_state
+    ss : SteadyState
         The steady state.
     prefix : str, optional
         Prefix of the keys.
@@ -73,7 +75,7 @@ def _collect_ss(ss, prefix="ss"):
     results = {}
     _collect(results, f"{prefix}.sol", ss.sol, ["fa", "fbeta", "x", "fp", "fq"])
     _collect(results, f"{prefix}.sol_forced", ss.sol_forced, ["fa", "fbeta", "sigma", "a2", "F"])
-    _collect(results, f"{prefix}.sol_bbc", ss.sol_bbc, ["sigma", "omega", "x", "xmax"])
+    _collect(results, f"{prefix}.sol_BBC", ss.sol_BBC, ["sigma", "omega", "x", "xmax"])
     _collect(results, f"{prefix}.sol_LC", ss.sol_LC, ["a", "sigma", "omega", "x", "xmax"])
     if hasattr(ss.sol_forced, "stab"):
         _collect(results, f"{prefix}.sol_forced.stab", ss.sol_forced.stab,
@@ -123,11 +125,11 @@ def _scaled_mms(dyn, eps, Ne, omega_ref, param_to_scale, scaling, mms_class=None
     -------
     param_scaled : list
         Scaled parameters.
-    mms : Multiple_scales_system
+    mms : MultipleScalesSystem
         The MMS, applied.
     """
     param_scaled, sub_scaling = MMS.scale_parameters(param_to_scale, scaling, eps)
-    mms_class = mms_class or MMS.Multiple_scales_oscillator
+    mms_class = mms_class or MMS.MultipleScalesOscillator
     mms = mms_class(dyn, eps, Ne, omega_ref, sub_scaling, **kwargs_mms)
     if orders_polar is None:
         mms.apply_MMS()
@@ -183,11 +185,11 @@ def _build_duffing_family(Ne, ratio_omegaMMS, scaling, fF=1, orders_polar="all",
     omega0, F, c, gamma, t, x, eps = _duffing_parameters()
     Eq  = x.diff(t, 2) + omega0**2*x + gamma*x**3 + c*x.diff(t)
     fF  = fF if not callable(fF) else fF(x)
-    dyn = MMS.Dynamical_system(t, x, Eq, omega0, fF=fF, F=F)
+    dyn = MMS.DynamicalSystem(t, x, Eq, omega0, fF=fF, F=F)
     param_scaled, mms = _scaled_mms(dyn, eps, Ne, omega0, (gamma, F, c), scaling, orders_polar=orders_polar,
                                     ratio_omegaMMS=ratio_omegaMMS)
-    ss = MMS.Steady_state(mms)
-    ss.solve_bbc(solve_dof=0, c=param_scaled[-1])
+    ss = MMS.SteadyState(mms)
+    ss.solve_BBC(solve_dof=0, c=param_scaled[-1])
     ss.solve_forced(solve_dof=0)
     if stability:
         ss.stability_analysis_forced(coord="polar", eigenvalues=True, bifurcation_curves=True)
@@ -196,11 +198,11 @@ def _build_duffing_family(Ne, ratio_omegaMMS, scaling, fF=1, orders_polar="all",
     # Numerical curves
     param = [(omega0, 1), (c, 1e-2), (gamma, 0.2), (ss.coord.a[0], np.linspace(1e-10, a_max, 1000))]
     param_FRC = param + [(dyn.forcing.F, F_value)]
-    BBC = MMS.visualisation.Backbone_curve(mms, ss, dyn, param_FRC)
-    FRC = MMS.visualisation.Frequency_response_curve(mms, ss, dyn, param_FRC, bif=bif)
+    BBC = MMS.visualisation.BackboneCurve(mms, ss, dyn, param_FRC)
+    FRC = MMS.visualisation.FrequencyResponseCurve(mms, ss, dyn, param_FRC, bif=bif)
     _collect_frc(results, BBC, FRC)
     if omega_ARC is not None:
-        ARC = MMS.visualisation.Amplitude_response_curve(mms, ss, dyn, param + [(mms.omega, omega_ARC)])
+        ARC = MMS.visualisation.AmplitudeResponseCurve(mms, ss, dyn, param + [(mms.omega, omega_ARC)])
         _collect_curves(results, "ARC", ARC, ["F", "phase"])
     return results
 
@@ -232,20 +234,20 @@ def build_duffing_direct_complex():
     """ ``examples/Duffing_direct_complex.py``: backbone curves at order 5, complex and oscillator forms. """
     omega0, F, c, gamma, t, x, eps = _duffing_parameters()
     Eq  = x.diff(t, 2) + omega0**2*x + gamma*x**3 + c*x.diff(t)
-    dyn = MMS.Dynamical_system(t, x, Eq, omega0, F=F)
+    dyn = MMS.DynamicalSystem(t, x, Eq, omega0, F=F)
     dyn.complex_form()
     results = {}
-    for name, mms_class, Ne in [("complex", MMS.Multiple_scales_complex, 5),
-                                ("oscillator", MMS.Multiple_scales_oscillator, 5),
-                                ("oscillator_Ne1", MMS.Multiple_scales_oscillator, 1)]:
+    for name, mms_class, Ne in [("complex", MMS.MultipleScalesComplex, 5),
+                                ("oscillator", MMS.MultipleScalesOscillator, 5),
+                                ("oscillator_Ne1", MMS.MultipleScalesOscillator, 1)]:
         param_scaled, mms = _scaled_mms(dyn, eps, Ne, omega0, (gamma, F, c), (1, 5, 5), mms_class=mms_class,
                                         orders_polar="all")
-        ss = MMS.Steady_state(mms)
-        ss.solve_bbc(solve_dof=0, c=param_scaled[-1])
+        ss = MMS.SteadyState(mms)
+        ss.solve_BBC(solve_dof=0, c=param_scaled[-1])
         results.update(_collect_ss(ss, prefix=f"ss_{name}"))
         param = [(omega0, 1), (gamma, 0.5), (ss.coord.a[0], np.linspace(1e-10, 1.6, 1000)),
                  (dyn.forcing.F, 1e-2)]
-        BBC = MMS.visualisation.Backbone_curve(mms, ss, dyn, param)
+        BBC = MMS.visualisation.BackboneCurve(mms, ss, dyn, param)
         _collect_curves(results, f"BBC_{name}", BBC, ["omega", "xmax"])
     return results
 
@@ -255,21 +257,21 @@ def build_oscillator_odd_nl():
     omega0, F, c, gamma, t, x, eps = _duffing_parameters()
     gamma3, gamma5, gamma7 = symbols(r'\gamma_3, \gamma_5, \gamma_7', real=True)
     Eq  = x.diff(t, 2) + omega0**2*x + gamma3*x**3 + gamma5*x**5 + gamma7*x**7 + c*x.diff(t)
-    dyn = MMS.Dynamical_system(t, x, Eq, omega0, F=F)
+    dyn = MMS.DynamicalSystem(t, x, Eq, omega0, F=F)
     param_scaled, mms = _scaled_mms(dyn, eps, 3, omega0, (gamma3, gamma5, gamma7, F, c), (1, 1, 1, 3, 3),
                                     orders_polar=0)
-    ss = MMS.Steady_state(mms)
+    ss = MMS.SteadyState(mms)
     ss.solve_forced(solve_dof=0)
-    ss.solve_bbc(solve_dof=0, c=param_scaled[-1])
+    ss.solve_BBC(solve_dof=0, c=param_scaled[-1])
     ss.stability_analysis_forced(coord="polar", eigenvalues=True, bifurcation_curves=True)
     results = _collect_ss(ss)
     param = [(omega0, 1), (c, 1e-2), (gamma3, 0.2), (gamma5, -0.3), (gamma7, 0.12),
              (ss.coord.a[0], np.linspace(1e-10, 2, 1000))]
     param_FRC = param + [(dyn.forcing.F, 1.4e-2)]
-    BBC = MMS.visualisation.Backbone_curve(mms, ss, dyn, param_FRC)
-    FRC = MMS.visualisation.Frequency_response_curve(mms, ss, dyn, param_FRC)
+    BBC = MMS.visualisation.BackboneCurve(mms, ss, dyn, param_FRC)
+    FRC = MMS.visualisation.FrequencyResponseCurve(mms, ss, dyn, param_FRC)
     _collect_frc(results, BBC, FRC)
-    ARC = MMS.visualisation.Amplitude_response_curve(mms, ss, dyn, param + [(mms.omega, 1.02)])
+    ARC = MMS.visualisation.AmplitudeResponseCurve(mms, ss, dyn, param + [(mms.omega, 1.02)])
     _collect_curves(results, "ARC", ARC, ["F", "phase"])
     return results
 
@@ -278,20 +280,20 @@ def build_rayleigh_parametric():
     """ ``examples/Rayleigh_parametric.py``: Rayleigh oscillator with parametric forcing. """
     omega0, F, c, gamma, t, x, eps = _duffing_parameters()
     Eq  = x.diff(t, 2) + omega0**2*x + gamma*x.diff(t)**3 - c*x.diff(t)
-    dyn = MMS.Dynamical_system(t, x, Eq, omega0, fF=-2*x, F=F)
+    dyn = MMS.DynamicalSystem(t, x, Eq, omega0, fF=-2*x, F=F)
     param_scaled, mms = _scaled_mms(dyn, eps, 1, omega0, (gamma, F, c), (1, 1, 1), orders_polar="all",
                                     ratio_omegaMMS=2)
-    ss = MMS.Steady_state(mms)
-    ss.solve_bbc(solve_dof=0, c=param_scaled[-1])
+    ss = MMS.SteadyState(mms)
+    ss.solve_BBC(solve_dof=0, c=param_scaled[-1])
     ss.solve_forced(solve_dof=0)
     ss.stability_analysis_forced(coord="polar", eigenvalues=True)
     results = _collect_ss(ss)
     param = [(omega0, 1), (c, 1e-1), (gamma, 1e-1), (ss.coord.a[0], np.linspace(1e-10, 2, 1000))]
     param_FRC = param + [(dyn.forcing.F, 1e-1)]
-    BBC = MMS.visualisation.Backbone_curve(mms, ss, dyn, param_FRC)
-    FRC = MMS.visualisation.Frequency_response_curve(mms, ss, dyn, param_FRC, bif=False)
+    BBC = MMS.visualisation.BackboneCurve(mms, ss, dyn, param_FRC)
+    FRC = MMS.visualisation.FrequencyResponseCurve(mms, ss, dyn, param_FRC, bif=False)
     _collect_frc(results, BBC, FRC)
-    ARC = MMS.visualisation.Amplitude_response_curve(mms, ss, dyn, param + [(mms.omega, 2.02)])
+    ARC = MMS.visualisation.AmplitudeResponseCurve(mms, ss, dyn, param + [(mms.omega, 2.02)])
     _collect_curves(results, "ARC", ARC, ["F", "phase"])
     return results
 
@@ -305,13 +307,13 @@ def build_van_der_pol():
     eps       = symbols(r"\epsilon", real=True, positive=True)
     sigma0    = symbols(r"\sigma_0", real=True)
     Eq  = x.diff(t, 2) + omega0**2*x + mu*(x**2 - 1)*x.diff(t)
-    dyn = MMS.dyn_sys.Dynamical_system(t, x, Eq, omega0, F=0)
+    dyn = MMS.dyn_sys.DynamicalSystem(t, x, Eq, omega0, F=0)
     param_scaled, mms = _scaled_mms(dyn, eps, 2, sympify(1), (mu, sigma0), (1, 1), orders_polar="all",
                                     ratio_omegaMMS=1, ratio_omega_osc=[1], detunings=[sigma0])
     mms.solve_transient(solve_dof=0)
-    ss = MMS.Steady_state(mms)
+    ss = MMS.SteadyState(mms)
     ss.solve_LC(solve_dof=0)
-    J   = ss.Jacobian_polar()
+    J   = ss.jacobian_polar()
     JSS = J.applyfunc(lambda expr: expr.subs(ss.sub.sub_solve_LC).subs(ss.sub.sub_scaling_back))
     results = _collect_ss(ss)
     _collect(results, "mms.sol_transient", mms.sol_transient, ["a", "beta", "psi", "omega", "x"])
@@ -320,12 +322,12 @@ def build_van_der_pol():
 
     # Numerical curves: limit cycle and transient responses from inside and outside
     param = [(sigma0, 1 - 0.8), (mu, 0.3)]
-    LC = MMS.visualisation.Limit_cycle(mms, ss, param)
+    LC = MMS.visualisation.LimitCycle(mms, ss, param)
     _collect_curves(results, "LC", LC, ["a", "x", "dxdt"])
     IC = [list(mms.sol_transient.IC["a"].values())[0], list(mms.sol_transient.IC["beta"].values())[0]]
     for name, a_init in [("TR_in", 0.5), ("TR_ex", 3.5)]:
         param_transient = param + [(mms.t, np.linspace(0, 60, 10000)), (IC[0], a_init), (IC[1], 0)]
-        TR = MMS.visualisation.Transient_response(mms, param_transient)
+        TR = MMS.visualisation.TransientResponse(mms, param_transient)
         _collect_curves(results, name, TR, ["a", "psi", "x", "dxdt"])
     return results
 
@@ -340,11 +342,11 @@ def build_duffing_11_direct():
     eps = symbols(r"\epsilon", real=True, positive=True)
     Eq0 = x0.diff(t, 2) + omega0**2*x0 + gamma0*x0**3 + gamma01*x0*x1**2 + c0*x0.diff(t)
     Eq1 = x1.diff(t, 2) + omega0**2*x1 + gamma1*x1**3 + gamma01*x0**2*x1 + c1*x1.diff(t)
-    dyn = MMS.Dynamical_system(t, [x0, x1], [Eq0, Eq1], [omega0, omega0], fF=[0, 1], F=F)
+    dyn = MMS.DynamicalSystem(t, [x0, x1], [Eq0, Eq1], [omega0, omega0], fF=[0, 1], F=F)
     param_scaled, mms = _scaled_mms(dyn, eps, 1, omega0, (gamma0, gamma1, gamma01, F, c0, c1), (1,)*6,
                                     ratio_omegaMMS=1)
-    ss = MMS.Steady_state(mms)
-    ss.solve_bbc(solve_dof=1, c=param_scaled[-2:])
+    ss = MMS.SteadyState(mms)
+    ss.solve_BBC(solve_dof=1, c=param_scaled[-2:])
     ss.solve_forced(solve_dof=1)
     ss.stability_analysis_forced(coord="cartesian", eigenvalues=False, rewrite_polar=True)
     results = _collect_ss(ss)
@@ -358,7 +360,7 @@ def build_duffing_11_direct():
     a02_sol       = solve(fbeta_free[0], ss.coord.a[0]**2)[1]
     results["Dbeta_sol"] = solve(fa_free[0], Dbeta)
     results["a02_sol"]   = a02_sol
-    results["sig_bbc"]   = solve(fbeta_free[1].subs(ss.coord.a[0]**2, a02_sol), mms.sigma)[0].subs(chi**2, 1)
+    results["sig_BBC"]   = solve(fbeta_free[1].subs(ss.coord.a[0]**2, a02_sol), mms.sigma)[0].subs(chi**2, 1)
     return results
 
 
@@ -374,11 +376,11 @@ def build_duffing_13():
     sigma1 = symbols(r"\sigma_1", real=True)
     Eq0 = x0.diff(t, 2) + omega0**2*x0 + 2*mu0*x0.diff(t) + sum([alphas[ii]*x0**(3-ii)*x1**ii for ii in range(4)])
     Eq1 = x1.diff(t, 2) + omega1**2*x1 + 2*ma0*x1.diff(t) + sum([alphas[4+ii]*x0**(3-ii)*x1**ii for ii in range(4)])
-    dyn = MMS.Dynamical_system(t, [x0, x1], [Eq0, Eq1], [omega0, omega1], fF=[Gam0, Gam1], F=F)
+    dyn = MMS.DynamicalSystem(t, [x0, x1], [Eq0, Eq1], [omega0, omega1], fF=[Gam0, Gam1], F=F)
     param_scaled, mms = _scaled_mms(dyn, eps, 1, omega0, (*alphas, F, mu0, ma0, sigma1), (1,)*12,
                                     ratio_omegaMMS=3, ratio_omega_osc=[1, 3], detunings=[0, sigma1])
-    ss = MMS.Steady_state(mms)
-    ss.solve_bbc(solve_dof=1, c=param_scaled[9:11])
+    ss = MMS.SteadyState(mms)
+    ss.solve_BBC(solve_dof=1, c=param_scaled[9:11])
     return _collect_ss(ss)
 
 
@@ -394,12 +396,12 @@ def build_quadratic_12():
     sigma1 = symbols(r"\sigma_1", real=True)
     Eq0 = x0.diff(t, 2) + omega0**2*x0 + 2*mu0*x0.diff(t) + alpha0*x0*x1
     Eq1 = x1.diff(t, 2) + omega1**2*x1 + 2*ma0*x1.diff(t) + alpha1*x0**2
-    dyn = MMS.Dynamical_system(t, [x0, x1], [Eq0, Eq1], [omega0, omega1], fF=[eta0, eta1], F=F)
+    dyn = MMS.DynamicalSystem(t, [x0, x1], [Eq0, Eq1], [omega0, omega1], fF=[eta0, eta1], F=F)
     param_scaled, mms = _scaled_mms(dyn, eps, 1, omega0, (F, eta0, eta1, mu0, ma0, sigma1, alpha0, alpha1),
                                     (0, 1, 2, 1, 1, 1, 0, 0), orders_polar="all", ratio_omegaMMS=2,
                                     ratio_omega_osc=[1, 2], detunings=[0, sigma1], eps_pow_0=1)
-    ss = MMS.Steady_state(mms)
-    ss.solve_bbc(solve_dof=0, c=param_scaled[3:5])
+    ss = MMS.SteadyState(mms)
+    ss.solve_BBC(solve_dof=0, c=param_scaled[3:5])
     results = _collect_ss(ss)
 
     # Coupled forced solution, computed by hand in the example
@@ -452,9 +454,9 @@ def build_cpva_sh():
     fF2 = -Lm**-1 * (Lc + Lm*dz2 - Rational(1, 2)*nt**2*(1+nt**2)*(z1**2 + z2**2))
     Eq1 = ddz1 + nP**2*z1 - f1
     Eq2 = ddz2 + nP**2*z2 - f2
-    dyn = MMS.Dynamical_system(t, [z1, z2], [Eq1, Eq2], [nP, nP], F=T1, fF=[fF1, fF2])
+    dyn = MMS.DynamicalSystem(t, [z1, z2], [Eq1, Eq2], [nP, nP], F=T1, fF=[fF1, fF2])
     param_scaled, mms = _scaled_mms(dyn, eps, 1, nP, (mu, alpha3, x4, b, T1), (1,)*5, ratio_omegaMMS=2)
-    ss = MMS.Steady_state(mms)
+    ss = MMS.SteadyState(mms)
 
     # Parameters of the example
     cc     = symbols(r"c_c", real=True, positive=True)
@@ -474,26 +476,26 @@ def build_cpva_sh():
     ss.sol.fa    = [fa_ix.subs(sub_param+sub_nt).simplify().expand().collect(collect_f) for fa_ix in ss.sol.fa]
     ss.sol.fbeta = [fb_ix.subs(sub_param+sub_nt).simplify().expand().collect(collect_f) for fb_ix in ss.sol.fbeta]
     ss.solve_forced(solve_dof=0)
-    ss.solve_bbc(solve_dof=0, c=param_scaled[-2])
+    ss.solve_BBC(solve_dof=0, c=param_scaled[-2])
     ss.stability_analysis_forced(coord="cartesian", rewrite_polar=False, eigenvalues=True, bifurcation_curves=True,
                                  analyse_blocks=True, kwargs_bif=dict(var_a=True, var_sig=True, solver=solve))
     return _collect_ss(ss)
 
 
-#: Systems of the examples: name -> (builder, slow). The slow ones (several minutes) run with ``--runslow``.
+#: Systems of the examples: name -> builder.
 SYSTEMS = {
-    "Duffing_direct":         (build_duffing_direct,         False),
-    "Duffing_parametric":     (build_duffing_parametric,     False),
-    "Duffing_subharmonic":    (build_duffing_subharmonic,    False),
-    "Duffing_superharmonic":  (build_duffing_superharmonic,  False),
-    "Rayleigh_parametric":    (build_rayleigh_parametric,    False),
-    "Van_der_Pol":            (build_van_der_pol,            False),
-    "Duffing_11_direct":      (build_duffing_11_direct,      False),
-    "Duffing_13":             (build_duffing_13,             False),
-    "quadratic_12":           (build_quadratic_12,           False),
-    "CPVA_SH":                (build_cpva_sh,                True),
-    "Oscillator_odd_NL":      (build_oscillator_odd_nl,      True),
-    "Duffing_direct_complex": (build_duffing_direct_complex, True),
+    "Duffing_direct":         build_duffing_direct,
+    "Duffing_parametric":     build_duffing_parametric,
+    "Duffing_subharmonic":    build_duffing_subharmonic,
+    "Duffing_superharmonic":  build_duffing_superharmonic,
+    "Rayleigh_parametric":    build_rayleigh_parametric,
+    "Van_der_Pol":            build_van_der_pol,
+    "Duffing_11_direct":      build_duffing_11_direct,
+    "Duffing_13":             build_duffing_13,
+    "quadratic_12":           build_quadratic_12,
+    "CPVA_SH":                build_cpva_sh,
+    "Oscillator_odd_NL":      build_oscillator_odd_nl,
+    "Duffing_direct_complex": build_duffing_direct_complex,
 }
 
 
@@ -633,24 +635,19 @@ def _short(value, length=200):
 
 
 #%% Tests
-def _params():
-    """ One test per system; the slow ones are marked. """
-    return [pytest.param(name, marks=[pytest.mark.slow] if slow else [], id=name)
-            for name, (_, slow) in SYSTEMS.items()]
-
-
-@pytest.mark.parametrize("name", _params())
+@pytest.mark.examples
+@pytest.mark.parametrize("name", list(SYSTEMS))
 def test_example_results(name, request):
     """
     The results of the system of an example equal the reference results.
     """
     file    = REFERENCES / f"{name}.json"
-    results = {key: to_json(value) for key, value in SYSTEMS[name][0]().items()}
+    results = {key: to_json(value) for key, value in SYSTEMS[name]().items()}
     if request.config.getoption("--update-references"):
         REFERENCES.mkdir(exist_ok=True)
         file.write_text(json.dumps(results, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
         pytest.skip(f"reference results written in {file.name}")
-    assert file.exists(), f"no reference results: run python -m pytest --update-references -k {name}"
+    assert file.exists(), f"no reference results: run python -m pytest --examples --update-references -k {name}"
     references = json.loads(file.read_text(encoding="utf-8"))
     differences  = [f"{key}: missing" for key in references if key not in results]
     differences += [f"{key}: new result" for key in results if key not in references]
@@ -659,7 +656,7 @@ def test_example_results(name, request):
     assert not differences, "\n".join(differences)
 
 
-@pytest.mark.slow
+@pytest.mark.examples
 @pytest.mark.parametrize("script", sorted(path.name for path in EXAMPLES.glob("*.py")))
 def test_example_runs(script, monkeypatch):
     """

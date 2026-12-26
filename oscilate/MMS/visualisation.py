@@ -18,17 +18,17 @@ from typing import Union, TYPE_CHECKING
 from numpy import ndarray
 
 #%% Classes and functions
-class Backbone_curve:
+class BackboneCurve:
     """
     Evaluate the backbone curve for given numerical parameters. This transforms the sympy expressions to numpy arrays. They can then be plotted.
 
     Parameters
     ----------
-    mms : Multiple_scales_system
+    mms : MultipleScalesSystem
         The MMS object.
-    ss : Steady_state
+    ss : SteadyState
         The MMS results evaluated at steady state.
-    dyn : Dynamical_system
+    dyn : DynamicalSystem
         The initial dynamical system.
     param : list[tuple]
         A list whose values are tuples with 2 elements:
@@ -54,7 +54,7 @@ class Backbone_curve:
         # Construct a dictionary of substitutions
         param_dic = {}
         for ii in range(len(param)):
-            if param[ii][0] == ss.coord.a[ss.sol_bbc.solve_dof]:
+            if param[ii][0] == ss.coord.a[ss.sol_BBC.solve_dof]:
                 param_dic["a"] = param[ii]
             elif param[ii][0] == dyn.forcing.F:
                 param_dic["F"] = param[ii]
@@ -64,12 +64,12 @@ class Backbone_curve:
         # Initialisation
         self.a        = param_dic["a"][1]
         self.param    = param_dic
-        self.omegaMMS = numpise_omegaMMS(mms, param_dic)
+        self.omegaMMS = evaluate_omegaMMS(mms, param_dic)
 
-        # Evaluation of the bbc
-        self.omega = numpise_omega_bbc(mms, ss, param_dic)
-        if ss.sol_bbc.xmax != None:
-            self.xmax = numpise_xmax_bbc(mms, ss, param_dic)
+        # Evaluation of the BBC
+        self.omega = evaluate_omega_BBC(mms, ss, param_dic)
+        if ss.sol_BBC.xmax != None:
+            self.xmax = evaluate_xmax_BBC(mms, ss, param_dic)
     
     def plot(self, **kwargs):
         r"""
@@ -77,7 +77,7 @@ class Backbone_curve:
 
         Parameters
         ----------
-        ss : Steady_state, optional
+        ss : SteadyState, optional
             Steady state object. Used to name the axis labels.
         
         Returns
@@ -86,7 +86,7 @@ class Backbone_curve:
             The amplitude plot :math:`a(\omega)`.
         """
 
-        # Extract the bbc data
+        # Extract the BBC data
         a        = self.__dict__.get("a",        np.full(10, np.nan))
         omega    = self.__dict__.get("omega",    np.full_like(a, np.nan))
         omegaMMS = self.__dict__.get("omegaMMS", np.nan)
@@ -116,17 +116,17 @@ class Backbone_curve:
         # Return
         return fig
 
-class Frequency_response_curve:
+class FrequencyResponseCurve:
     """
     Evaluate the frequency response curves (FRC) and bifurcation curves (if computed) for given numerical parameters. This transforms the sympy expressions to numpy arrays. They can then be plotted.
 
     Parameters
     ----------
-    mms : Multiple_scales_system
+    mms : MultipleScalesSystem
         The MMS object.
-    ss : Steady_state
+    ss : SteadyState
         The MMS results evaluated at steady state.
-    dyn : Dynamical_system
+    dyn : DynamicalSystem
         The initial dynamical system.
     param : list[tuple]
         A list whose values are tuples with 2 elements:
@@ -168,34 +168,34 @@ class Frequency_response_curve:
         # Initialisation
         self.a        = param_dic["a"][1]
         self.param    = param_dic
-        self.omegaMMS = numpise_omegaMMS(mms, param_dic)
+        self.omegaMMS = evaluate_omegaMMS(mms, param_dic)
 
         # Evaluation of the FRC
-        self.omega = numpise_omega_FRC(mms, ss, param_dic)
+        self.omega = evaluate_omega_FRC(mms, ss, param_dic)
         self.phase = []
         for omegai in self.omega:
-            self.phase.append(numpise_phase(mms, ss, dyn, param_dic, omegai, self.param["F"][1]))
+            self.phase.append(evaluate_phase(mms, ss, dyn, param_dic, omegai, self.param["F"][1]))
 
         if bif:
-            self.omega_bif = numpise_omega_bif(mms, ss, param_dic)
+            self.omega_bif = evaluate_omega_bif(mms, ss, param_dic)
             if isinstance(self.omega_bif, np.ndarray):
-                self.phase_bif = numpise_phase(mms, ss, dyn, param_dic, self.omega_bif, self.param["F"][1])
+                self.phase_bif = evaluate_phase(mms, ss, dyn, param_dic, self.omega_bif, self.param["F"][1])
             elif isinstance(self.omega_bif, list):
                 self.phase_bif = []
                 for omegai in self.omega_bif:
-                    self.phase_bif.append(numpise_phase(mms, ss, dyn, param_dic, omegai, self.param["F"][1]))
+                    self.phase_bif.append(evaluate_phase(mms, ss, dyn, param_dic, omegai, self.param["F"][1]))
     
-    def plot(self, bbc=None, **kwargs):
+    def plot(self, BBC=None, **kwargs):
         r"""
         Plots the frequency response curves (FRC), both frequency-amplitude and frequency-phase.
         Also includes the stability information if computed, and the backbone curve if given.
 
         Parameters
         ----------
-        bbc : Backbone_curve, optional
+        BBC : BackboneCurve, optional
             The evaluated backbone curve. 
             Default is None.
-        ss : Steady_state, optional
+        ss : SteadyState, optional
             Steady state object. Used to name the axis labels.
         
         Returns
@@ -215,11 +215,11 @@ class Frequency_response_curve:
         phase_bif = self.__dict__.get("phase_bif",  [np.full_like(a, np.nan)])
 
         # Extract the backbone curve data if any
-        if bbc != None:
-            a_bbc     = bbc.__dict__.get("a"    ,  np.full_like(a, np.nan))
-            omega_bbc = bbc.__dict__.get("omega",  np.full_like(a, np.nan))
-            if not isinstance(omega_bbc, np.ndarray):
-                omega_bbc = np.full_like(a_bbc, omega_bbc)
+        if BBC != None:
+            a_BBC     = BBC.__dict__.get("a"    ,  np.full_like(a, np.nan))
+            omega_BBC = BBC.__dict__.get("omega",  np.full_like(a, np.nan))
+            if not isinstance(omega_BBC, np.ndarray):
+                omega_BBC = np.full_like(a_BBC, omega_BBC)
         
         # Extract the keyword arguments
         fig_param  = kwargs.get("fig_param", dict())
@@ -237,8 +237,8 @@ class Frequency_response_curve:
 
         # FRC - amplitude 
         fig1, ax = plt.subplots(**fig_param)
-        if bbc != None: 
-            ax.plot(omega_bbc, a_bbc, c="tab:grey", lw=0.7)
+        if BBC != None: 
+            ax.plot(omega_BBC, a_BBC, c="tab:grey", lw=0.7)
         ax.axvline(omegaMMS, c="k")
         [ax.plot(omegai, a, c="tab:blue") for omegai in omega]
         [ax.plot(omegai, a, c="tab:red", lw=0.7) for omegai in omega_bif]
@@ -248,7 +248,7 @@ class Frequency_response_curve:
         ax.set_ylabel(r"${}$".format(amp_name))
         ax.margins(y=0)
 
-        if bbc == None:
+        if BBC == None:
             ax.set_ylim(0, 1.2*np.max(a))
         
         # FRC - phase
@@ -265,7 +265,7 @@ class Frequency_response_curve:
         # Return
         return fig1, fig2
 
-class Amplitude_response_curve:
+class AmplitudeResponseCurve:
     """
     Evaluate the amplitude response curves (ARC) for given numerical parameters. 
     'Amplitude' refers to the forcing amplitude.
@@ -274,11 +274,11 @@ class Amplitude_response_curve:
 
     Parameters
     ----------
-    mms : Multiple_scales_system
+    mms : MultipleScalesSystem
         The MMS object.
-    ss : Steady_state
+    ss : SteadyState
         The MMS results evaluated at steady state.
-    dyn : Dynamical_system
+    dyn : DynamicalSystem
         The initial dynamical system.
     param : list[tuple]
         A list whose values are tuples with 2 elements:
@@ -314,16 +314,16 @@ class Amplitude_response_curve:
         # Initialisation
         self.a        = param_dic["a"][1]
         self.param    = param_dic
-        self.omegaMMS = numpise_omegaMMS(mms, param_dic)
+        self.omegaMMS = evaluate_omegaMMS(mms, param_dic)
 
         # Evaluation of the ARC
-        self.F     = numpise_F_ARC(mms, ss, self.param)
+        self.F     = evaluate_F_ARC(mms, ss, self.param)
         if isinstance(self.F, np.ndarray):
-            self.phase = numpise_phase(mms, ss, dyn, self.param, self.param["omega"][1], self.F)
+            self.phase = evaluate_phase(mms, ss, dyn, self.param, self.param["omega"][1], self.F)
         elif isinstance(self.F, list):
             self.phase = []
             for Fi in self.F:
-                self.phase.append(numpise_phase(mms, ss, dyn, self.param, self.param["omega"][1], Fi))
+                self.phase.append(evaluate_phase(mms, ss, dyn, self.param, self.param["omega"][1], Fi))
 
 
     def plot(self, **kwargs):
@@ -332,7 +332,7 @@ class Amplitude_response_curve:
 
         Parameters
         ----------
-        ss : Steady_state, optional
+        ss : SteadyState, optional
             Steady state object. Used to name the axis labels.
 
         Returns
@@ -393,7 +393,7 @@ class Amplitude_response_curve:
         # Return
         return fig1, fig2
     
-class Transient_response:
+class TransientResponse:
     """
     Evaluate the transient response for given numerical parameters. 
     This transforms the sympy expressions to numpy arrays.
@@ -401,7 +401,7 @@ class Transient_response:
 
     Parameters
     ----------
-    mms : Multiple_scales_system
+    mms : MultipleScalesSystem
         The MMS object.
     param : list[tuple]
         A list whose values are tuples with 2 elements:
@@ -439,7 +439,7 @@ class Transient_response:
                 param_dic[f"param_{ii}"] = param[ii]
 
         # Compute the slow time solutions
-        a, psi, dadt, dpsidt = numpise_transient_slow_time(mms, param_dic)
+        a, psi, dadt, dpsidt = evaluate_transient_slow_time(mms, param_dic)
 
         slow_sol           = dict()
         slow_sol["a"]      = (mms.coord.at[mms.sol_transient.solve_dof], a)
@@ -448,7 +448,7 @@ class Transient_response:
         slow_sol["dpsidt"] = (mms.coord.psi.diff(mms.t), dpsidt)
 
         # Compute the time signals
-        x, dxdt = numpise_transient_trajectory(mms, param_dic | slow_sol)
+        x, dxdt = evaluate_transient_trajectory(mms, param_dic | slow_sol)
 
         # Store the results
         self.param = param_dic
@@ -519,7 +519,7 @@ class Transient_response:
         return fig
     
 
-class Limit_cycle:
+class LimitCycle:
     """
     Evaluate the limit cycle for given numerical parameters. 
     This transforms the sympy expressions to numpy arrays.
@@ -527,9 +527,9 @@ class Limit_cycle:
 
     Parameters
     ----------
-    mms : Multiple_scales_system
+    mms : MultipleScalesSystem
         The MMS object.
-    ss : Steady_state
+    ss : SteadyState
         The SS object.
     param : list[tuple]
         A list whose values are tuples with 2 elements:
@@ -563,7 +563,7 @@ class Limit_cycle:
             param_dic[f"param_{ii}"] = param[ii]
 
         # Compute the LC amplitude, phase and frequency.
-        a, beta, omega = numpise_LC(mms, ss, param_dic)
+        a, beta, omega = evaluate_LC(mms, ss, param_dic)
         LC_sol          = dict()
         LC_sol["a"]     = (ss.coord.a[ss.sol_LC.solve_dof], a)
         LC_sol["beta"]  = (ss.coord.beta[ss.sol_LC.solve_dof], beta)
@@ -571,7 +571,7 @@ class Limit_cycle:
 
         # Compute the time signals
         param_dic["t"] = (mms.t, np.linspace(0, 2*np.pi/omega, Npts))
-        x, dxdt = numpise_LC_trajectory(mms, ss, param_dic | LC_sol)
+        x, dxdt = evaluate_LC_trajectory(mms, ss, param_dic | LC_sol)
 
         # Store the results
         self.param = param_dic
@@ -643,109 +643,109 @@ class Limit_cycle:
         # Return
         return fig
 
-def numpise_omegaMMS(mms, param):
+def evaluate_omegaMMS(mms, param):
     r"""
-    Numpise the frequency around which a solution is sought.
+    Evaluate the frequency around which a solution is sought.
 
     Parameters
     ----------
-    mms: Multiple_scales_system
+    mms: MultipleScalesSystem
     param: dict
         See :func:`~oscilate.sympy_functions.sympy_to_numpy`.
 
     Returns
     -------
     omegaMMS: float
-        Numpised MMS frequency.
+        Evaluated MMS frequency.
     """
     omegaMMS  = sfun.sympy_to_numpy(mms.omegaMMS, param)
     return omegaMMS
 
-def numpise_omega_bbc(mms, ss, param):
+def evaluate_omega_BBC(mms, ss, param):
     r"""
-    Numpise the backbone curve's frequency :math:`\omega_{\textrm{bbc}}`.
+    Evaluate the backbone curve's frequency :math:`\omega_{\textrm{BBC}}`.
 
     Parameters
     ----------
-    mms: Multiple_scales_system
-    ss: Steady_state
+    mms: MultipleScalesSystem
+    ss: SteadyState
     param: dict
         See :func:`~oscilate.sympy_functions.sympy_to_numpy`.
 
     Returns
     -------
-    omega_bbc: numpy.ndarray
-        Numpised backbone curve's frequency.
+    omega_BBC: numpy.ndarray
+        Evaluated backbone curve's frequency.
     """
-    omega_bbc  = sfun.sympy_to_numpy(rescale(ss.sol_bbc.omega, mms), param)
-    return omega_bbc
+    omega_BBC  = sfun.sympy_to_numpy(rescale(ss.sol_BBC.omega, mms), param)
+    return omega_BBC
 
-def numpise_xmax_bbc(mms, ss, param):
+def evaluate_xmax_BBC(mms, ss, param):
     r"""
-    Numpise the peak oscillator's amplitude :math:`x_{\textrm{max}}` on the backbone curve.
+    Evaluate the peak oscillator's amplitude :math:`x_{\textrm{max}}` on the backbone curve.
 
     Parameters
     ----------
-    mms: Multiple_scales_system
-    ss: Steady_state
+    mms: MultipleScalesSystem
+    ss: SteadyState
     param: dict
         See :func:`~oscilate.sympy_functions.sympy_to_numpy`.
 
     Returns
     -------
     xmax: numpy.ndarray
-        Numpised peak amplitude on the backbone curve.
+        Evaluated peak amplitude on the backbone curve.
     """
-    xmax  = sfun.sympy_to_numpy(rescale(ss.sol_bbc.xmax, mms), param)
+    xmax  = sfun.sympy_to_numpy(rescale(ss.sol_BBC.xmax, mms), param)
     return xmax
 
-def numpise_omega_FRC(mms, ss, param):
+def evaluate_omega_FRC(mms, ss, param):
     r"""
-    Numpise the forced response's frequency :math:`\omega`.
+    Evaluate the forced response's frequency :math:`\omega`.
 
     Parameters
     ----------
-    mms: Multiple_scales_system
-    ss: Steady_state
+    mms: MultipleScalesSystem
+    ss: SteadyState
     param: dict
         See :func:`~oscilate.sympy_functions.sympy_to_numpy`.
 
     Returns
     -------
     omega: numpy.ndarray
-        Numpised forced response's frequency.
+        Evaluated forced response's frequency.
     """
     omega = [np.real(sfun.sympy_to_numpy(mms.omegaMMS + rescale(mms.eps*sigmai, mms), param)) for sigmai in ss.sol_forced.sigma]
     return omega
 
-def numpise_omega_bif(mms, ss, param):
+def evaluate_omega_bif(mms, ss, param):
     r"""
-    Numpise the bifurcation curves' frequency :math:`\omega_{\textrm{bif}}`.
+    Evaluate the bifurcation curves' frequency :math:`\omega_{\textrm{bif}}`.
 
     Parameters
     ----------
-    mms: Multiple_scales_system
-    ss: Steady_state
+    mms: MultipleScalesSystem
+    ss: SteadyState
     param: dict
         See :func:`~oscilate.sympy_functions.sympy_to_numpy`.
 
     Returns
     -------
     omega_bif: list of numpy.ndarray
-        Numpised bifurcation curves' frequency.
+        Evaluated bifurcation curves' frequency.
     """
     omega_bif = [np.real(sfun.sympy_to_numpy(mms.omegaMMS + rescale(mms.eps*sigmai, mms), param)) for sigmai in ss.sol_forced.stab.bif_sigma]
     return omega_bif
 
-def numpise_phase(mms, ss, dyn, param, omega, F):
+def evaluate_phase(mms, ss, dyn, param, omega, F):
     r"""
-    Numpise the phase :math:`\beta_i`.
+    Evaluate the phase :math:`\beta_i`.
 
     Parameters
     ----------
-    mms: Multiple_scales_system
-    ss: Steady_state
-    dyn: Dynamical_system
+    mms: MultipleScalesSystem
+    ss: SteadyState
+    dyn: DynamicalSystem
     param: dict
         See :func:`~oscilate.sympy_functions.sympy_to_numpy`.
     omega: numpy.ndarray
@@ -756,7 +756,7 @@ def numpise_phase(mms, ss, dyn, param, omega, F):
     Returns
     -------
     phase: numpy.ndarray
-        Numpised phase.
+        Evaluated phase.
     """
     
     param_phase = param | dict(omega=(mms.omega, omega), F=(dyn.forcing.F, F))
@@ -766,21 +766,21 @@ def numpise_phase(mms, ss, dyn, param, omega, F):
 
     return phase
 
-def numpise_F_ARC(mms, ss, param):
+def evaluate_F_ARC(mms, ss, param):
     r"""
-    Numpise the forced response's forcing amplitude :math:`F`.
+    Evaluate the forced response's forcing amplitude :math:`F`.
 
     Parameters
     ----------
-    mms: Multiple_scales_system
-    ss: Steady_state
+    mms: MultipleScalesSystem
+    ss: SteadyState
     param: dict
         See :func:`~oscilate.sympy_functions.sympy_to_numpy`.
 
     Returns
     -------
     F: numpy.ndarray
-        Numpised forced response's forcing amplitude.
+        Evaluated forced response's forcing amplitude.
     """
     if not isinstance(ss.sol_forced.F, list):
         F = sfun.sympy_to_numpy(rescale(mms.eps**mms.forcing.f_order * ss.sol_forced.F, mms), param)
@@ -788,26 +788,26 @@ def numpise_F_ARC(mms, ss, param):
         F = [sfun.sympy_to_numpy(rescale(mms.eps**mms.forcing.f_order * Fi, mms), param) for Fi in ss.sol_forced.F]
     return F
 
-def numpise_transient_slow_time(mms, param):
+def evaluate_transient_slow_time(mms, param):
     r"""
-    Numpise the slow time transient response.
+    Evaluate the slow time transient response.
 
     Parameters
     ----------
-    mms: Multiple_scales_system
+    mms: MultipleScalesSystem
     param: dict
         See :func:`~oscilate.sympy_functions.sympy_to_numpy`.
 
     Returns
     -------
     a: numpy.ndarray
-        Numpised transient amplitude.
+        Evaluated transient amplitude.
     psi: numpy.ndarray
-        Numpised transient absolute phase.
+        Evaluated transient absolute phase.
     dadt: numpy.ndarray
-        Numpised time derivative of the transient amplitude.
+        Evaluated time derivative of the transient amplitude.
     dpsidt: numpy.ndarray
-        Numpised time derivative of the transient absolute phase.
+        Evaluated time derivative of the transient absolute phase.
     """
 
     a      = sfun.sympy_to_numpy(rescale(mms.sol_transient.a, mms), param)
@@ -817,22 +817,22 @@ def numpise_transient_slow_time(mms, param):
 
     return a, psi, dadt, dpsidt
 
-def numpise_transient_trajectory(mms, param):
+def evaluate_transient_trajectory(mms, param):
     r"""
-    Numpise the transient oscillator's trajectory
+    Evaluate the transient oscillator's trajectory
 
     Parameters
     ----------
-    mms: Multiple_scales_system
+    mms: MultipleScalesSystem
     param: dict
         See :func:`~oscilate.sympy_functions.sympy_to_numpy`.
 
     Returns
     -------
     x: numpy.ndarray
-        Numpised transient motion.
+        Evaluated transient motion.
     dxdt: numpy.ndarray
-        Numpised transient velocity.
+        Evaluated transient velocity.
     """
 
     x    = sfun.sympy_to_numpy(rescale(mms.sol_transient.x, mms), param)
@@ -840,25 +840,25 @@ def numpise_transient_trajectory(mms, param):
 
     return x, dxdt
 
-def numpise_LC(mms, ss, param):
+def evaluate_LC(mms, ss, param):
     r"""
-    Numpise the limit cycle solution.
+    Evaluate the limit cycle solution.
 
     Parameters
     ----------
-    mms: Multiple_scales_system
-    ss: Steady_state_system
+    mms: MultipleScalesSystem
+    ss: SteadyState
     param: dict
         See :func:`~oscilate.sympy_functions.sympy_to_numpy`.
 
     Returns
     -------
     a: float
-        Numpised LC amplitude.
+        Evaluated LC amplitude.
     beta: float
-        Numpised LC initial phase.
+        Evaluated LC initial phase.
     omega: float
-        Numpised LC frequency.
+        Evaluated LC frequency.
     """
 
     a     = sfun.sympy_to_numpy(rescale(ss.sol_LC.a, mms), param)
@@ -867,23 +867,23 @@ def numpise_LC(mms, ss, param):
 
     return a, beta, omega
 
-def numpise_LC_trajectory(mms, ss, param):
+def evaluate_LC_trajectory(mms, ss, param):
     r"""
-    Numpise the oscillator's LC trajectory
+    Evaluate the oscillator's LC trajectory
 
     Parameters
     ----------
-    mms: Multiple_scales_system
-    ss: Steady_state_system
+    mms: MultipleScalesSystem
+    ss: SteadyState
     param: dict
         See :func:`~oscilate.sympy_functions.sympy_to_numpy`.
 
     Returns
     -------
     x: numpy.ndarray
-        Numpised LC motion.
+        Evaluated LC motion.
     dxdt: numpy.ndarray
-        Numpised LC velocity.
+        Evaluated LC velocity.
     """
 
     x    = sfun.sympy_to_numpy(rescale(ss.sol_LC.x, mms), param)

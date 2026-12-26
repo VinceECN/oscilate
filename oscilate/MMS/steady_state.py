@@ -14,11 +14,11 @@ from sympy import (Rational, symbols, Symbol, Matrix, Expr, solve,
                    zeros, det, trace, eye, sqrt, pi)
 from sympy.simplify.fu import TR10
 from .. import sympy_functions as sfun
-from .mms import cartesian_to_polar, Sol_harmonics
+from .mms import cartesian_to_polar, SolHarmonics
 from typing import Union, TYPE_CHECKING
 
 #%% Classes and functions
-class Substitutions_SS:
+class SubstitutionsSS:
     """
     Substitutions used in the steady state evaluations.
     """
@@ -33,7 +33,7 @@ class Substitutions_SS:
         sub_polar           : list[tuple[Expr]]
         sub_scaling_back    : list[tuple[Expr]]
         sub_solve_forced    : list[tuple[Expr]]
-        sub_solve_bbc       : list[tuple[Expr]]
+        sub_solve_BBC       : list[tuple[Expr]]
         sub_solve_LC        : list[tuple[Expr]]
     
     def __init__(self, mms):
@@ -43,7 +43,7 @@ class Substitutions_SS:
         pass
         
     
-class Forcing_SS:
+class ForcingSS:
     """
     Define the forcing on the system.
     """
@@ -57,7 +57,7 @@ class Forcing_SS:
         self.F            = mms.forcing.F
         self.f_order      = mms.forcing.f_order
         
-class Coord_SS:
+class CoordSS:
     """
     The coordinates used in the steady state analysis.
     """      
@@ -71,7 +71,7 @@ class Coord_SS:
     def __init__(self):
         pass
 
-class Sol_SS:
+class SolSS:
     """
     Solutions obtained when evaluating at steady state.
     """        
@@ -86,7 +86,7 @@ class Sol_SS:
         fq          : list[Expr]
         orders_polar: list[int]
         x           : list[Expr]
-        x_harmonics : list[Sol_harmonics] 
+        x_harmonics : list[SolHarmonics] 
         xO          : list[list[Expr]]
     
     def __init__(self, ss, mms):
@@ -99,9 +99,9 @@ class Sol_SS:
         for ix in range(ss.ndof):
             self.xO.append( [xio.subs(ss.sub.sub_SS) for xio in mms.sol.xO_polar[ix]] )
             self.x.append( mms.sol.x[ix].subs(ss.sub.sub_SS) )
-            self.x_harmonics.append( Sol_harmonics(self.x[-1], mms.omega, mms.t) )
+            self.x_harmonics.append( SolHarmonics(self.x[-1], mms.omega, mms.t) )
 
-class Sol_forced:
+class SolForced:
     """
     Solutions obtained when evaluating the forced response of the system.
     """        
@@ -121,7 +121,7 @@ class Sol_forced:
     def __init__(self):
         pass
 
-class Sol_bbc:
+class SolBBC:
     """
     Solutions obtained when evaluating the backbone curve of the response.
     """        
@@ -134,7 +134,7 @@ class Sol_bbc:
         sigma       : Expr
         solve_dof   : Union[int, None]
         x           : Expr
-        x_harmonics : list[Sol_harmonics] 
+        x_harmonics : list[SolHarmonics] 
         xmax        : Expr
         xO          : list[Expr]
 
@@ -148,10 +148,10 @@ class Sol_bbc:
         for ix in range(ss.ndof):
             self.xO.append( [xio.subs(mms.sub.sub_B).subs(ss.sub.sub_SS) for xio in mms.sol.xO_polar[ix]] )
             self.x.append( mms.sol.x[ix].subs(mms.sub.sub_B).subs(ss.sub.sub_SS) )
-            self.x_harmonics.append( Sol_harmonics(self.x[-1], mms.omega, mms.t) )
+            self.x_harmonics.append( SolHarmonics(self.x[-1], mms.omega, mms.t) )
             
 
-class Sol_LC:
+class SolLC:
     """
     Solutions obtained when evaluating the limit cycle (LC) of the system.
     """        
@@ -165,7 +165,7 @@ class Sol_LC:
         sigma       : Expr
         solve_dof   : Union[int, None]
         x           : Expr
-        x_harmonics : list[Sol_harmonics] 
+        x_harmonics : list[SolHarmonics] 
         xmax        : Expr
         xO          : list[Expr]
 
@@ -179,7 +179,7 @@ class Sol_LC:
         for ix in range(ss.ndof):
             self.xO.append( [xio.subs(mms.sub.sub_B).subs(ss.sub.sub_SS) for xio in mms.sol.xO_polar[ix]] )
             self.x.append( mms.sol.x[ix].subs(mms.sub.sub_B).subs(ss.sub.sub_SS) )
-            self.x_harmonics.append( Sol_harmonics(self.x[-1], mms.omega, mms.t) )
+            self.x_harmonics.append( SolHarmonics(self.x[-1], mms.omega, mms.t) )
 
 class Stability:
     """
@@ -212,22 +212,22 @@ class Stability:
     def __init__(self):
         pass  
 
-class Steady_state:
+class SteadyState:
     r"""
     Steady state analysis of the multiple scales system.
     See :ref:`steady_state` for a detailed description of the dynamical system.
 
     Parameters
     ----------
-    mms : Multiple_scales_system
+    mms : MultipleScalesSystem
         The multiple scales system.
     """
 
     # Class-level annotations for pyreverse
     if TYPE_CHECKING:   
-        coord:           Coord_SS
+        coord:           CoordSS
         eps:             Symbol
-        forcing:         Forcing_SS
+        forcing:         ForcingSS
         ndof:            int
         omega:           Symbol
         omegaMMS:        Expr
@@ -235,10 +235,10 @@ class Steady_state:
         ratio_omegaMMS:  Union[int, Rational]
         ratio_omega_osc: list[Union[int, Rational]]
         sigma:           Symbol
-        sol_forced:      Sol_forced
-        sol_bbc:         Sol_bbc
-        sol_LC:          Sol_LC
-        sub:             Substitutions_SS
+        sol_forced:      SolForced
+        sol_BBC:         SolBBC
+        sol_LC:          SolLC
+        sub:             SubstitutionsSS
         t:               Symbol
         
     def __init__(self, mms):
@@ -269,20 +269,20 @@ class Steady_state:
         self.ndof = mms.ndof
         
         # Substitutions (initialisation)
-        self.sub = Substitutions_SS(mms)
+        self.sub = SubstitutionsSS(mms)
     
         # Forcing
-        self.forcing = Forcing_SS(mms)
+        self.forcing = ForcingSS(mms)
         
         # Coordinates
-        self.coord = Coord_SS()
+        self.coord = CoordSS()
         self.polar_coordinates_SS(mms)
         
         # Solutions
-        self.sol        = Sol_SS(self, mms)
-        self.sol_forced = Sol_forced()
-        self.sol_bbc    = Sol_bbc(self, mms)
-        self.sol_LC     = Sol_LC(self, mms)
+        self.sol        = SolSS(self, mms)
+        self.sol_forced = SolForced()
+        self.sol_BBC    = SolBBC(self, mms)
+        self.sol_LC     = SolLC(self, mms)
                 
         # Evolution equations at steady state
         self.modulation_equations_SS(mms)
@@ -358,15 +358,15 @@ class Steady_state:
 
         To do so, one must choose an oscillator to chose for, say oscillator :math:`i`. Then, the following methods are called: 
         
-        #. :meth:`~oscilate.MMS.steady_state.Steady_state.substitution_solve_dof`: Set the other oscillators' amplitude to 0, i.e. :math:`a_j = 0 \; \forall j \neq i`.
+        #. :meth:`~oscilate.MMS.steady_state.SteadyState.substitution_solve_dof`: Set the other oscillators' amplitude to 0, i.e. :math:`a_j = 0 \; \forall j \neq i`.
 
-        #. :meth:`~oscilate.MMS.steady_state.Steady_state.solve_phase`: express the oscillator's phase :math:`\beta_i` as a function of its amplitude :math:`a_i`. 
+        #. :meth:`~oscilate.MMS.steady_state.SteadyState.solve_phase`: express the oscillator's phase :math:`\beta_i` as a function of its amplitude :math:`a_i`. 
 
-        #. :meth:`~oscilate.MMS.steady_state.Steady_state.solve_sigma`: find the expression of :math:`\sigma(a_i)`.
+        #. :meth:`~oscilate.MMS.steady_state.SteadyState.solve_sigma`: find the expression of :math:`\sigma(a_i)`.
 
-        #. :meth:`~oscilate.MMS.steady_state.Steady_state.solve_a`: find the expression of :math:`a_i (\sigma, F)`.
+        #. :meth:`~oscilate.MMS.steady_state.SteadyState.solve_a`: find the expression of :math:`a_i (\sigma, F)`.
                 
-        #. :meth:`~oscilate.MMS.steady_state.Steady_state.solve_F`: find the expression of :math:`F(a_i)`.
+        #. :meth:`~oscilate.MMS.steady_state.SteadyState.solve_F`: find the expression of :math:`F(a_i)`.
 
         """
         
@@ -550,16 +550,16 @@ class Steady_state:
         self.sol_forced.Eq_F = Eq_F
         self.sol_forced.F    = sol_F    
     
-    def solve_bbc(self, c=[], solve_dof=None):
+    def solve_BBC(self, c=None, solve_dof=None):
         r"""
-        Find the backbone curve (bbc) of a given oscillator with the other oscillators' amplitude set to 0.
+        Find the backbone curve (BBC) of a given oscillator with the other oscillators' amplitude set to 0.
         
         Parameters
         ----------
-        c: list, optional
+        c: list or None, optional
             Damping terms. They will be set to 0 to compute the backbone curve.
             Note that these are the scaled damping terms.
-            Default is `[]`.
+            Default is `None`, i.e. no damping term.
         solve_dof: None or int, oprtional
             The oscillator number to solve for. 
             If `None`, no oscillator is solved for.
@@ -574,7 +574,7 @@ class Steady_state:
         The backbone curve of oscillator :math:`i` typically takes the form
 
         .. math::
-            \omega_{\textrm{bbc}}^{(i)} = k\omega_{i} + f_{\textrm{bbc}}^{(i)} (a_i),
+            \omega_{\textrm{BBC}}^{(i)} = k\omega_{i} + f_{\textrm{BBC}}^{(i)} (a_i),
 
         where :math:`k=1,\; k<1,\; k>1` are associated to direct, superharmonic and subharmonic responses, respectively. 
         """
@@ -586,63 +586,65 @@ class Steady_state:
         print('Computing the backbone curve for oscillator {}'.format(solve_dof))
         
         # Store the oscillator that is solved for
-        self.sol_bbc.solve_dof = solve_dof
+        self.sol_BBC.solve_dof = solve_dof
 
         # Set every oscillator amplitude to 0 except the one to solve for
-        self.sub.sub_solve_bbc = self.substitution_solve_dof(solve_dof)
+        self.sub.sub_solve_BBC = self.substitution_solve_dof(solve_dof)
 
         # Phase solution
-        self.sol_bbc.beta = self.ratio_omega_osc[solve_dof] / self.ratio_omegaMMS * pi/2
-        self.sub.sub_solve_bbc.append((self.coord.beta[solve_dof], self.sol_bbc.beta))
+        self.sol_BBC.beta = self.ratio_omega_osc[solve_dof] / self.ratio_omegaMMS * pi/2
+        self.sub.sub_solve_BBC.append((self.coord.beta[solve_dof], self.sol_BBC.beta))
         
         # Substitutions for the free response
-        if not isinstance(c, list): 
+        if c is None:
+            c = []
+        elif not isinstance(c, list):
             c = [c]
         sub_free = [(self.forcing.F,0), *[(ci, 0) for ci in c]]
             
-        # Compute the bbc equation
+        # Compute the BBC equation
         if self.forcing.f_order != 0 and self.ratio_omegaMMS>=1: # using the free response
-            self.sub.sub_solve_bbc += self.sub.sub_B + sub_free
-            Eq_bbc = self.sol.fbeta[solve_dof].subs(self.sub.sub_solve_bbc)
+            self.sub.sub_solve_BBC += self.sub.sub_B + sub_free
+            Eq_BBC = self.sol.fbeta[solve_dof].subs(self.sub.sub_solve_BBC)
         else:  # The backbone curve can be affected by the forcing (superharmonic resonance)
-            self.sub.sub_solve_bbc += self.sub.sub_B 
-            Eq_F   = self.sol.fa[solve_dof].subs(self.sub.sub_solve_bbc)
-            sol_Fbbc = solve(Eq_F, self.forcing.F)
-            if sol_Fbbc:
-                Fbbc   = abs(sol_Fbbc[0])
-                self.sub.sub_solve_bbc += [(self.forcing.F, Fbbc)]
+            self.sub.sub_solve_BBC += self.sub.sub_B 
+            Eq_F   = self.sol.fa[solve_dof].subs(self.sub.sub_solve_BBC)
+            sol_F_BBC = solve(Eq_F, self.forcing.F)
+            if sol_F_BBC:
+                F_BBC   = abs(sol_F_BBC[0])
+                self.sub.sub_solve_BBC += [(self.forcing.F, F_BBC)]
             else:
-                self.sub.sub_solve_bbc += sub_free
-            Eq_bbc = self.sol.fbeta[solve_dof].subs(self.sub.sub_solve_bbc)
+                self.sub.sub_solve_BBC += sub_free
+            Eq_BBC = self.sol.fbeta[solve_dof].subs(self.sub.sub_solve_BBC)
 
         # Compute the backbone curve
-        self.sol_bbc.sigma = solve(Eq_bbc, self.sigma)[0].expand().collect(self.coord.a[solve_dof])
-        self.sol_bbc.omega = self.omegaMMS + self.eps*self.sol_bbc.sigma
+        self.sol_BBC.sigma = solve(Eq_BBC, self.sigma)[0].expand().collect(self.coord.a[solve_dof])
+        self.sol_BBC.omega = self.omegaMMS + self.eps*self.sol_BBC.sigma
         
         # Store additional information
         self.sub.sub_free = sub_free
-        self.sol_bbc.Eq_sig = Eq_bbc
+        self.sol_BBC.Eq_sig = Eq_BBC
 
         # Oscillator's motion
-        self.solve_bbc_x()
+        self.solve_BBC_x()
 
         # Oscillator's harmonics
-        self.sol_bbc.x_harmonics = Sol_harmonics(self.sol_bbc.x, self.omega, self.t)
+        self.sol_BBC.x_harmonics = SolHarmonics(self.sol_BBC.x, self.omega, self.t)
         
         # Oscillator's peak amplitude
-        self.solve_bbc_xmax()
+        self.solve_BBC_xmax()
 
-    def solve_bbc_x(self):
+    def solve_BBC_x(self):
         """
         Compute the displacement :math:`x` on the backbone curve.
         """
-        harmonics = self.sol_bbc.x_harmonics[self.sol_bbc.solve_dof].harmonics
+        harmonics = self.sol_BBC.x_harmonics[self.sol_BBC.solve_dof].harmonics
         collect_h = [sin(h*self.omega*self.t) for h in harmonics] + [cos(h*self.omega*self.t) for h in harmonics]
 
-        self.sol_bbc.xO = [xio.subs(self.coord.beta[self.sol_bbc.solve_dof], self.sol_bbc.beta).subs(self.sub.sub_free).simplify() for xio in self.sol.xO[self.sol_bbc.solve_dof]] 
-        self.sol_bbc.x  = self.sol_bbc.x[self.sol_bbc.solve_dof].subs(self.coord.beta[self.sol_bbc.solve_dof], self.sol_bbc.beta).subs(self.sub.sub_free).simplify().expand().collect(collect_h)
+        self.sol_BBC.xO = [xio.subs(self.coord.beta[self.sol_BBC.solve_dof], self.sol_BBC.beta).subs(self.sub.sub_free).simplify() for xio in self.sol.xO[self.sol_BBC.solve_dof]] 
+        self.sol_BBC.x  = self.sol_BBC.x[self.sol_BBC.solve_dof].subs(self.coord.beta[self.sol_BBC.solve_dof], self.sol_BBC.beta).subs(self.sub.sub_free).simplify().expand().collect(collect_h)
 
-    def solve_bbc_xmax(self):
+    def solve_BBC_xmax(self):
         r"""
         Compute the maximum displacement :math:`x_{\textrm{max}}`, associated to the backbone curve.
         The choice of the time :math:`t_{\textrm{max}}` associated to :math:`x_{\textrm{max}}` is based on the fact that the leading order solution for oscillator :math:`i`, given by
@@ -653,20 +655,20 @@ class Steady_state:
         dominates, such that
 
         .. math::
-            t_{\textrm{max}} = \beta_{i, \text{bbc}} \frac{r_{\textrm{MMS}}}{r_i \omega},
+            t_{\textrm{max}} = \beta_{i, \text{BBC}} \frac{r_{\textrm{MMS}}}{r_i \omega},
 
-        where :math:`\beta_{i, \text{bbc}}` denotes the phase value associated to the backbone curve.
+        where :math:`\beta_{i, \text{BBC}}` denotes the phase value associated to the backbone curve.
         Note that for a direct response,
 
         .. math::
-            \beta_{i, \text{bbc}} = \frac{\pi}{2},
+            \beta_{i, \text{BBC}} = \frac{\pi}{2},
 
         such that the forcing and displacement are in phase quadrature on the backbone curve. 
         This phase value at resonance is multiplied by a rational in the case of secondary resonance. 
         """
 
-        tmax = self.sol_bbc.beta * self.ratio_omegaMMS / (self.ratio_omega_osc[self.sol_bbc.solve_dof]*self.omega)
-        self.sol_bbc.xmax = self.sol_bbc.x.subs(self.t, tmax)
+        tmax = self.sol_BBC.beta * self.ratio_omegaMMS / (self.ratio_omega_osc[self.sol_BBC.solve_dof]*self.omega)
+        self.sol_BBC.xmax = self.sol_BBC.x.subs(self.t, tmax)
 
     def solve_LC(self, solve_dof=None, betai=0):
         r"""
@@ -709,7 +711,7 @@ class Steady_state:
         self.solve_LC_x()
 
         # Oscillator's harmonics
-        self.sol_LC.x_harmonics = Sol_harmonics(self.sol_LC.x, self.omega, self.t)
+        self.sol_LC.x_harmonics = SolHarmonics(self.sol_LC.x, self.omega, self.t)
 
         # Oscillator's peak amplitude
         self.solve_LC_xmax()
@@ -758,9 +760,9 @@ class Steady_state:
         tmax = self.sol_LC.beta * self.ratio_omegaMMS / (self.ratio_omega_osc[self.sol_LC.solve_dof]*self.omega)
         self.sol_LC.xmax = self.sol_LC.x.subs(self.t, tmax)
 
-    def Jacobian_polar(self):
+    def jacobian_polar(self):
         r"""
-        Compute the Jacobian of the modulation equations systems expressed in polar coordinates (see :meth:`~oscilate.MMS.steady_state.Steady_state.stability_analysis_forced`).
+        Compute the Jacobian of the modulation equations systems expressed in polar coordinates (see :meth:`~oscilate.MMS.steady_state.SteadyState.stability_analysis_forced`).
         
         Returns
         -------
@@ -840,7 +842,7 @@ class Steady_state:
 
         Notes
         -----
-        Write the modulation equations using the cartesian coordinates (defined in :meth:`~oscilate.MMS.steady_state.Steady_state.cartesian_coordinates`). 
+        Write the modulation equations using the cartesian coordinates (defined in :meth:`~oscilate.MMS.steady_state.SteadyState.cartesian_coordinates`). 
         For oscillator :math:`i`, this results in
         
         .. math::
@@ -970,9 +972,9 @@ class Steady_state:
         return fp, fq
     
     
-    def Jacobian_cartesian(self):
+    def jacobian_cartesian(self):
         r"""
-        Compute the Jacobian of the modulation equations systems expressed in cartesian coordinates (see :meth:`~oscilate.MMS.steady_state.Steady_state.stability_analysis_forced`).
+        Compute the Jacobian of the modulation equations systems expressed in cartesian coordinates (see :meth:`~oscilate.MMS.steady_state.SteadyState.stability_analysis_forced`).
         
         Returns
         -------
@@ -991,7 +993,7 @@ class Steady_state:
         
         return J
 
-    def stability_analysis_forced(self, coord="cartesian", rewrite_polar=True, eigenvalues=False, bifurcation_curves=False, trace_curves=False, analyse_blocks=False, kwargs_bif=dict()):
+    def stability_analysis_forced(self, coord="cartesian", rewrite_polar=True, eigenvalues=False, bifurcation_curves=False, trace_curves=False, analyse_blocks=False, kwargs_bif=None):
         r"""
         Evaluate the stability of a steady state, forced solution. 
         See :ref:`stability` for a detailed description of the dynamical system.
@@ -1018,10 +1020,14 @@ class Steady_state:
             Default is `False`.
         analyse_blocks: bool, optional
             Analyse the diagonal blocks of the Jacobian rather than the Jacobian itself. This is relevant if the Jacobian is block-diagonal.
-        kwargs_bif: dict, optional
-            Passed to :meth:`~oscilate.MMS.steady_state.Steady_state.bifurcation_curves`
-            Default is `dict()`.
+        kwargs_bif: dict or None, optional
+            Passed to :meth:`~oscilate.MMS.steady_state.SteadyState.bifurcation_curves`
+            Default is `None`, i.e. no keyword argument.
         """
+
+        # Keyword arguments of the bifurcation and trace curves
+        if kwargs_bif is None:
+            kwargs_bif = dict()
         
         # Check if a solution has been computed
         if not "sigma" in self.sol_forced.__dict__.keys():
@@ -1048,9 +1054,9 @@ class Steady_state:
         # Compute the Jacobian
         print("   Computing the Jacobian")
         if coord=="cartesian":
-            J = self.Jacobian_cartesian()
+            J = self.jacobian_cartesian()
         else:
-            J = self.Jacobian_polar()
+            J = self.jacobian_polar()
         
         # Set every oscillator amplitude to 0 except the one solved for
         if coord=="cartesian":
@@ -1194,7 +1200,7 @@ class Steady_state:
         detJ: sympy.Expr
             The determinant of the matrix.
         sol_type: str, optional
-            The solution type, among `{"forced", "bbc", "LC"}`
+            The solution type, among `{"forced", "BBC", "LC"}`
             Default is `"forced"`.
         var_a: bool, optional
             Consider the :math:`i^{\textrm{th}}` oscillator's amplitude :math:`a_i` as the variable and find the bifurcation curve as an expression for :math:`a_i`.
@@ -1227,8 +1233,8 @@ class Steady_state:
         # Get the solution to evaluate the stability of
         if sol_type=="forced": 
             sol = self.sol_forced
-        elif sol_type=="bbc":
-            sol = self.sol_bbc
+        elif sol_type=="BBC":
+            sol = self.sol_BBC
         elif sol_type=="LC":
             sol = self.sol_LC
         else:
@@ -1271,7 +1277,7 @@ class Steady_state:
         trJ: sympy.Expr
             The trace of the matrix.
         sol_type: str, optional
-            The solution type, among `{"forced", "bbc", "LC"}`
+            The solution type, among `{"forced", "BBC", "LC"}`
             Default is `"forced"`.
         var_a: bool, optional
             Consider the :math:`i^{\textrm{th}}` oscillator's amplitude :math:`a_i` as the variable and find the trace curve as an expression for :math:`a_i`.
@@ -1298,8 +1304,8 @@ class Steady_state:
         # Get the solution to evaluate the stability of
         if sol_type=="forced": 
             sol = self.sol_forced
-        elif sol_type=="bbc":
-            sol = self.sol_bbc
+        elif sol_type=="BBC":
+            sol = self.sol_BBC
         elif sol_type=="LC":
             sol = self.sol_LC
         else:

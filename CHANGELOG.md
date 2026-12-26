@@ -9,8 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 - Tests (pytest, in `tests/`): function-level tests of each module, and regression tests of the systems of
-  the examples against stored reference results (`tests/MMS/references/`). Slow tests run with
-  `python -m pytest --runslow`.
+  the examples against stored reference results (`tests/MMS/references/`). The default run takes about
+  1 min; `--runslow` adds the slow systems, `--examples` the tests of the examples.
 - `CITATION.cff` (citation metadata for GitHub and Zenodo).
 - The changelog in the documentation.
 
@@ -22,6 +22,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Python 3.10 or later is required.
 - `ipython` is no longer listed as a dependency (it is installed with `ipykernel`).
 - `requirements.txt` is saved in UTF-8 (it was UTF-16).
+- **Breaking:** classes renamed in PascalCase (acronyms in capitals): `Dynamical_system` -> `DynamicalSystem`,
+  `Multiple_scales_system` -> `MultipleScalesSystem`, `Multiple_scales_oscillator` -> `MultipleScalesOscillator`,
+  `Multiple_scales_complex` -> `MultipleScalesComplex`, `Steady_state` -> `SteadyState`, `Backbone_curve` ->
+  `BackboneCurve`, `Frequency_response_curve` -> `FrequencyResponseCurve`, `Amplitude_response_curve` ->
+  `AmplitudeResponseCurve`, `Transient_response` -> `TransientResponse`, `Limit_cycle` -> `LimitCycle`, and the
+  result classes (`Sol_SS` -> `SolSS`, `Sol_forced` -> `SolForced`, `Sol_bbc` -> `SolBBC`, `Sol_LC` -> `SolLC`,
+  `Coord_MMS_oscillator` -> `CoordMMSOscillator`, ...).
+- **Breaking:** the acronym BBC (backbone curve) is written in capitals, like LC: `solve_bbc` -> `solve_BBC`
+  (and `solve_BBC_x`, `solve_BBC_xmax`), `ss.sol_bbc` -> `ss.sol_BBC`, `sol_type="bbc"` -> `sol_type="BBC"`
+  (`bifurcation_curves`, `trace_curves`), `FrequencyResponseCurve.plot(bbc=...)` -> `plot(BBC=...)`.
+- **Breaking:** functions renamed: `Chain_rule_dfdt` -> `chain_rule_dfdt`, `Chain_rule_d2fdt2` ->
+  `chain_rule_d2fdt2`, `Jacobian_polar` -> `jacobian_polar`, `Jacobian_cartesian` -> `jacobian_cartesian`,
+  `numpise_*` -> `evaluate_*` (in `visualisation`).
+
+### Fixed
+- `solve_transient` without initial conditions: the default dict of initial conditions was shared by all the
+  calls (filled by the first one). The mutable defaults of `solve_bbc` (`c`) and `stability_analysis_forced`
+  (`kwargs_bif`) are replaced by `None` as well.
 
 ### Removed
 - `setup.cfg`, `update_version.py` and `oscilate/__version__.py`.
