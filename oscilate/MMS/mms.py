@@ -56,9 +56,9 @@ def scale_parameters(param, scaling, eps):
 
     Returns
     -------
-    param_scaled: list of sympy.Symbol and/or sympy.Function
+    param_scaled : list of sympy.Symbol and/or sympy.Function
         Scaled parameters.
-    sub_scaling: list of 2 lists of tuple
+    sub_scaling : list of 2 lists of tuple
         Substitutions from scaled to unscaled parameters and vice-versa. 
 
         - :math:`1^{\text{st}}` list: The substitutions to do to introduce the scaled parameters in an expression.
@@ -90,8 +90,41 @@ def scale_parameters(param, scaling, eps):
 
 #%% Containers of the substitutions, forcing and solutions
 class SubstitutionsMMS:
-    """
+    r"""
     Substitutions used in the MMS.
+
+    Parameters
+    ----------
+    sub_t : list of tuple
+        Substitutions :math:`\epsilon^n t \to t_n`, see :meth:`MultipleScalesSystem.time_scales`.
+    sub_scaling : list of 2 lists of tuple
+        Substitutions introducing the scaled parameters, and back to the unscaled ones (see
+        :func:`scale_parameters`).
+    sub_omega : tuple
+        Substitution :math:`\omega \to \omega_{\textrm{MMS}} + \epsilon \sigma`.
+    sub_sigma : tuple
+        Substitution :math:`\sigma \to (\omega - \omega_{\textrm{MMS}}) / \epsilon`.
+
+    Attributes
+    ----------
+    sub_t, sub_omega, sub_sigma
+        The parameters.
+    sub_scaling, sub_scaling_back : list of tuple
+        The two lists of `sub_scaling`.
+    sub_omegas : list of tuple
+        Natural frequencies :math:`\omega_i` in terms of :math:`\omega_{\textrm{ref}}`, see
+        :meth:`MultipleScalesSystem.oscillators_frequencies`.
+    sub_x, sub_xO_t : list of tuple
+        Asymptotic series of the coordinates, see the ``asymptotic_series`` methods of the subclasses.
+    sub_xO : list of tuple
+        Solutions at each order.
+    sub_B : list
+        Amplitudes of the particular leading-order solutions.
+    sub_A, sub_phi, sub_beta : list of tuple
+        Polar coordinates :math:`A_i = a_i e^{\textrm{j} \phi_i} / 2`, and the autonomous phases (see
+        :meth:`MultipleScalesSystem.polar_coordinates` and :meth:`MultipleScalesSystem.autonomous_phases`).
+    sub_tS_to_t_func : list of tuple
+        Amplitudes and phases of the slow times to their functions of :math:`t` (reconstitution).
     """
 
     # Class-level annotations for pyreverse
@@ -120,15 +153,24 @@ class SubstitutionsMMS:
         
 class ForcingMMS:
     r"""
-    Define the forcing on the system as
-    
-    - A forcing amplitude `F`
-    
-    - A scaling order `f_order` for the forcing
-    
-    - Forcing coefficients `fF`
-    
-    - Forcing terms (direct or parametric) `forcing_term`
+    Forcing of the multiple scales system.
+
+    Parameters
+    ----------
+    F : sympy.Symbol or 0
+        Forcing amplitude :math:`F`.
+    f_order : int
+        Order of the forcing in :math:`\epsilon`, from the scaling of :math:`F`.
+    fF : list of sympy.Expr
+        Forcing coefficients :math:`f_{F,i}`, expanded in :math:`\epsilon`.
+    forcing_term : list of sympy.Expr
+        Forcing terms of each equation (direct or parametric), with :math:`\cos(\omega t)` written with complex
+        exponentials of the time scales.
+
+    Attributes
+    ----------
+    F, f_order, fF, forcing_term
+        The parameters.
     """
 
     # Class-level annotations for pyreverse
@@ -145,9 +187,35 @@ class ForcingMMS:
         self.forcing_term = forcing_term
         
 class SolMMS:
+    r"""
+    Solutions of the MMS.
+
+    Attributes
+    ----------
+    xO : list of list of sympy.Expr
+        Solutions :math:`x_{i,n}` at each order :math:`n`, for each oscillator :math:`i`.
+    zO : list of list of sympy.Expr
+        Solutions :math:`z_{i,n}` at each order (complex form only).
+    z : list of sympy.Expr
+        Complex solutions :math:`z_i` (complex form only).
+    sec : list of list of sympy.Expr
+        Secular terms at each order.
+    DA : list of list of sympy.Expr
+        Derivatives of the complex amplitudes :math:`A_i` with respect to the slow times, from the secular
+        conditions.
+    faO, fbetaO : list of list of sympy.Expr
+        Modulation equations at each order, of the amplitudes and of the autonomous phases.
+    fa, fbeta : list of sympy.Expr
+        Modulation equations after reconstitution: :math:`\dot{a}_i` and :math:`a_i \dot{\beta}_i`.
+    xO_polar : list of list of sympy.Expr
+        Solutions at each order in polar form (0 for the orders not rewritten).
+    x : list of sympy.Expr
+        Solutions :math:`x_i` in polar form.
+    orders_polar : list of int
+        Orders rewritten in polar form.
+    x_harmonics : list of SolHarmonics
+        Harmonics of the solutions (complex form).
     """
-    Solutions obtained when applying the MMS.
-    """             
 
     # Class-level annotations for pyreverse
     if TYPE_CHECKING:
@@ -169,9 +237,24 @@ class SolMMS:
 
 
 class SolTransient:
+    r"""
+    Transient response of one oscillator, the others having a zero amplitude.
+
+    Attributes
+    ----------
+    solve_dof : int
+        The oscillator solved for.
+    IC : dict
+        Initial conditions on :math:`a` and :math:`\beta`.
+    a, beta : sympy.Expr
+        Amplitude and autonomous phase as functions of :math:`t`.
+    psi : sympy.Expr
+        Absolute phase.
+    omega : sympy.Expr
+        Instantaneous frequency.
+    x : sympy.Expr
+        Response :math:`x(t)`.
     """
-    Solutions obtained when applying the MMS and solving for the transient response.
-    """             
 
     # Class-level annotations for pyreverse
     if TYPE_CHECKING:
@@ -187,13 +270,26 @@ class SolTransient:
         pass
 
 class SolHarmonics:
-    """
-    Harmonic decomposition of the solution.
+    r"""
+    Harmonic decomposition of a solution :math:`x(t)`.
 
     Parameters
     ----------
-    x: Expr
-        The x(t) solution of an oscillator
+    x : sympy.Expr
+        The solution :math:`x(t)` of an oscillator.
+    omega : sympy.Symbol
+        Frequency :math:`\omega` of the response.
+    t : sympy.Symbol
+        Time :math:`t`.
+
+    Attributes
+    ----------
+    harmonics : list of int
+        Harmonics :math:`h` of :math:`\omega` in `x`.
+    fourier_coeff : list of tuple of sympy.Expr
+        Coefficients of :math:`\cos(h \omega t)` and :math:`\sin(h \omega t)` for each harmonic.
+    ah, betah : list of sympy.Expr
+        Amplitude and phase of each harmonic.
     """
 
     # Class-level annotations for pyreverse
@@ -380,6 +476,13 @@ class MultipleScalesSystem:
         r"""
         Define the time scales.
 
+        Returns
+        -------
+        tS : list of sympy.Symbol
+            Time scales :math:`t_0, t_1, \dots, t_{N_e}`.
+        sub_t : list of tuple
+            Substitutions :math:`\epsilon^n t \to t_n`, starting with the slowest time scale.
+
         Notes
         -----
         The time scales are defined as (see :ref:`mms`)
@@ -407,6 +510,11 @@ class MultipleScalesSystem:
         r"""
         Gives the expression of every oscillator frequency in terms of the reference frequency, possibly with a detuning.
         
+        Returns
+        -------
+        None
+            Stores ``sub.sub_omegas``, ``omegas_O0`` and ``ratio_omega_osc``.
+
         Notes
         -----
         For the :math:`i^\textrm{th}` oscillator, this leads to 
@@ -444,6 +552,12 @@ class MultipleScalesSystem:
         Apply the MMS. 
         This method contains the operations that are common to the oscillator and complex form. These include a change of phase variables to make the system autonomous, a separation of solvability conditions into real and imaginary parts, and their reconstitution, resulting in the modulation equations.
         See :meth:`~oscilate.MMS.mms_oscillator.MultipleScalesOscillator.apply_MMS` or :meth:`~oscilate.MMS.mms_complex.MultipleScalesComplex.apply_MMS` for details.
+
+        Returns
+        -------
+        None
+            Stores the results of :meth:`autonomous_phases`, :meth:`modulation_equations` and
+            :meth:`reconstitution`.
         """
         
         # Change the phase coordinates for autonomous purposes
@@ -459,6 +573,11 @@ class MultipleScalesSystem:
     def polar_coordinates(self):
         r"""
         Define the polar coordinates.
+
+        Returns
+        -------
+        None
+            Stores ``coord.a``, ``coord.phi`` and ``sub.sub_A``.
 
         Notes
         -----
@@ -477,6 +596,11 @@ class MultipleScalesSystem:
     def autonomous_phases(self):
         r"""
         Define phase coordinates that render an autonomous system.
+
+        Returns
+        -------
+        None
+            Stores ``coord.beta``, ``sub.sub_phi`` and ``sub.sub_beta``.
 
         Notes
         -----
@@ -501,6 +625,11 @@ class MultipleScalesSystem:
         r"""
         Derive the modulation equations of the polar coordinates system.
         
+        Returns
+        -------
+        None
+            Stores ``sol.faO`` and ``sol.fbetaO``.
+
         Notes
         -----
         Derive the modulation equations of the polar coordinates system (defined in :meth:`~oscilate.MMS.mms.MultipleScalesSystem.polar_coordinates` and :meth:`~oscilate.MMS.mms.MultipleScalesSystem.autonomous_phases`) from the secular conditions. 
@@ -590,6 +719,11 @@ class MultipleScalesSystem:
             \end{cases}
 
         Note that some MMS approaches do not apply this reconstitution step.
+
+        Returns
+        -------
+        None
+            Stores ``coord.at``, ``coord.betat``, ``sub.sub_tS_to_t_func``, ``sol.fa`` and ``sol.fbeta``.
         """
 
         # Introduce amplitudes and phases as functions of the physical time
@@ -622,6 +756,11 @@ class MultipleScalesSystem:
             If `int`, then only a single order will be rewritten.
             If `list` of `int`, then the listed orders will be rewritten.
             Default is 0, so only the leading order solution will be rewritten.
+
+        Returns
+        -------
+        None
+            Stores ``sol.xO_polar``, ``sol.x`` and ``sol.orders_polar``.
         """
         
         # Information
@@ -677,7 +816,7 @@ class MultipleScalesSystem:
 
         Returns
         -------
-        harmonics: list
+        harmonics : list
             list of the harmonics appearing in the MMS solutions.
         """
         list_xO = list(itertools.chain.from_iterable(self.sol.xO))
@@ -695,6 +834,11 @@ class MultipleScalesSystem:
     def sol_x_harmonics(self):
         r"""
         Extract the harmonics caracteristics from the x solution.
+
+        Returns
+        -------
+        None
+            Stores ``sol.x_harmonics``.
         """
 
         # Initialisation        
@@ -710,14 +854,21 @@ class MultipleScalesSystem:
 
         Parameters
         ----------
-        solve_dof: None or int, optional
+        solve_dof : None or int, optional
             The oscillator to solve for. 
             If `None`, no oscillator is solved for.
             Default is `None`.
-        IC: dict or None, optional
+        IC : dict or None, optional
             See :meth:`~oscilate.MMS.mms.MultipleScalesSystem.solve_slow_time`.
             Default is `None`.
             
+        Returns
+        -------
+        None
+            Stores ``sol_transient.solve_dof``, and the results of :meth:`substitution_solve_dof`,
+            :meth:`solve_slow_time`, :meth:`absolute_phase`, :meth:`solve_instantaneous_frequency` and
+            :meth:`solve_x_transient`.
+
         Notes
         -----
         Find the transient solution for a given oscillator with the other oscillators' amplitude set to 0. Setting the other oscillators' amplitude to zero is done using the method :meth:`~oscilate.MMS.mms.MultipleScalesSystem.substitution_solve_dof`.
@@ -752,6 +903,16 @@ class MultipleScalesSystem:
         r"""
         Set every oscillator amplitude to 0 except the one to solve for.
 
+        Parameters
+        ----------
+        solve_dof : int
+            The oscillator solved for.
+
+        Returns
+        -------
+        None
+            Stores ``sub.sub_solve``, the substitutions :math:`a_j \to 0` for :math:`j \neq` `solve_dof`.
+
         Notes
         -----
         If one wants to solve for :math:`a_i`, then the system is evaluated for :math:`a_j=0, \; \forall j \neq i`.
@@ -769,10 +930,15 @@ class MultipleScalesSystem:
 
         Parameters
         ----------
-        IC: dict or None, optional
+        IC : dict or None, optional
             Initial conditions on :math:`a` and :math:`\beta`, given as a `dict` with keys `a` and `beta`.
             The values associated to these keys are `dict` of the form :math:`\{\dot{a}(0), a_{\text{IC}} \}` and :math:`\{\dot{\beta}(0), \beta_{\text{IC}} \}`
             Default is `None`, i.e. symbols :math:`a_{\text{IC}}` and :math:`\beta_{\text{IC}}` are used.
+
+        Returns
+        -------
+        None
+            Stores ``sol_transient.IC``, ``sol_transient.a``, ``sol_transient.beta`` and ``sub.sub_solve``.
         """
 
         # Construct the equations to solve
@@ -813,6 +979,11 @@ class MultipleScalesSystem:
 
         Then, deduce the solution on :math:`\psi` from that on :math:`\beta`.
         The introduction of that absolute phase is useful to write the time response in a more compact way, and to derive the instantaneous frequency of oscillation.
+
+        Returns
+        -------
+        None
+            Stores ``coord.psi``, ``sub.sub_psi``, ``sol_transient.psi`` and ``sub.sub_solve``.
         """
         solve_dof = self.sol_transient.solve_dof
 
@@ -830,6 +1001,11 @@ class MultipleScalesSystem:
     def solve_instantaneous_frequency(self):
         r"""
         Compute the instantaneous frequency from the absolute phase through :math:`\omega_\text{NL} = \dot{\psi}`.
+
+        Returns
+        -------
+        None
+            Stores ``sol_transient.omega`` and ``sub.sub_solve``.
         """
         self.sol_transient.omega = self.sol_transient.psi.diff(self.t).simplify().factor() # Instantaneous oscillation frequency
         self.sub.sub_solve.append( (self.omega, self.sol_transient.omega) )
@@ -837,6 +1013,11 @@ class MultipleScalesSystem:
     def solve_x_transient(self):
         r"""
         Compute the displacement :math:`x` associated to a transient trajectory.
+
+        Returns
+        -------
+        None
+            Stores ``sol_transient.x``.
         """
         self.sol_transient.x = self.sol.x[self.sol_transient.solve_dof].subs(self.sub.sub_psi).simplify() # Adding .subs(self.sub.sub_solve) would result in too complex expressions
 
@@ -848,16 +1029,16 @@ def chain_rule_dfdt(f, tS, eps):
     
     Parameters
     ----------
-    f: sympy.Function  
+    f : sympy.Function  
         Time scales-dependent function :math:`f(\boldsymbol{t})`.
-    tS: list 
+    tS : list 
         Time scales :math:`\boldsymbol{t}^\intercal = [t_0, \cdots, t_{N_e}]`.
-    eps: sympy.Symbol
+    eps : sympy.Symbol
         Small parameter :math:`\epsilon`.
     
     Returns
     -------
-    dfdt: sympy.Function
+    dfdt : sympy.Function
         :math:`\mathrm{d} f/ \mathrm{d}t` expressed in terms of the time scales.
     
     Notes
@@ -879,16 +1060,16 @@ def chain_rule_d2fdt2(f, tS, eps):
 
     Parameters
     ----------
-    f: sympy.Function  
+    f : sympy.Function  
         Time scales-dependent function :math:`f(\boldsymbol{t})`.
-    tS: list 
+    tS : list 
         Time scales :math:`\boldsymbol{t}^\intercal = [t_0, \cdots, t_{N_e}]`.
-    eps: sympy.Symbol
+    eps : sympy.Symbol
         Small parameter :math:`\epsilon`.
     
     Returns
     -------
-    d2fdt2: sympy.Function
+    d2fdt2 : sympy.Function
         :math:`\mathrm{d}^2 f/ \mathrm{d}t^2` expressed in terms of the time scales.
     
     Notes
@@ -915,15 +1096,15 @@ def cartesian_to_polar(y, sub_polar, sub_phase=None):
     ----------
     y : sympy.Expr or sympy.Matrix
         A sympy expression or matrix written in cartesian coordinates.
-    sub_polar: list
+    sub_polar : list
         A list of substitutions to perform to go from cartesian to polar coordinates. 
-    sub_phase: list, optional
+    sub_phase : list, optional
         Additional substitutions to try and get rid of phases, so that only the amplitude remains in the expression.
         Default is `None`.
 
     Returns
     -------
-    yp: sympy.Expr or sympy.Matrix
+    yp : sympy.Expr or sympy.Matrix
         The initial expression or matrix written in polar coordinates.
     """
 
@@ -953,7 +1134,7 @@ def get_harmonics(x, omega, t):
 
     Returns
     -------
-    harmonics: list
+    harmonics : list
         The harmonics contained in x.
     """
     
@@ -978,14 +1159,14 @@ def rescale(expr, mms):
     
     Parameters
     ----------
-    expr: sympy.Expr
+    expr : sympy.Expr
         An unscaled expression, i.e. an expression appearing at some order of :math:`\epsilon`.
-    mms: MultipleScalesSystem
+    mms : MultipleScalesSystem
         The mms system, containing substitutions to scale an expression.
 
     Returns
     -------
-    expr_scaled: sympy.Expr
+    expr_scaled : sympy.Expr
         The scaled expression.
     """
     expr_rescaled = expr.subs(*mms.sub.sub_sigma).subs(mms.sub.sub_scaling_back).simplify()

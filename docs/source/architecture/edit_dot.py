@@ -29,7 +29,6 @@ COLOR_MAP = {
     "steady_state.SolBBC"                  : "pink",
     "steady_state.SolForced"               : "pink",
     "steady_state.SolLC"                   : "pink",
-    "steady_state.Stab_SS"                  : "violet",
     "steady_state.Stability"                : "violet",
     "steady_state.SteadyState"             : "lightblue",
     "steady_state.SubstitutionsSS"         : "orange",
@@ -76,7 +75,6 @@ CLUSTERS = {
         "steady_state.SubstitutionsSS",
     ],
     "Stability Analysis": [
-        "steady_state.Stab_SS",
         "steady_state.Stability",
     ],
     "Visualisation Classes": [

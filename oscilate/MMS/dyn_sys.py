@@ -28,14 +28,23 @@ from sympy import Expr, Function, I, Symbol, sympify
 #%% Forcing class
 class Forcing:
     r"""
-    Define the forcing on the system as
+    Forcing of the dynamical system.
 
-    - A forcing amplitude `F`,
-    
-    - Forcing coefficients `fF`, used to introduce parametric forcing or simply weight the harmonic forcing.
-    
-    For the :math:`i^\textrm{th}` oscillator, denoting `fF[i]` as :math:`f_{F,i}(\boldsymbol{x}(t), \dot{\boldsymbol{x}}(t), \ddot{\boldsymbol{x}}(t))`, 
-    the forcing term on that oscillator is :math:`f_{F,i} F \cos(\omega t)`.
+    For the :math:`i^\textrm{th}` oscillator, denoting ``fF[i]`` as
+    :math:`f_{F,i}(\boldsymbol{x}(t), \dot{\boldsymbol{x}}(t), \ddot{\boldsymbol{x}}(t))`, the forcing term on
+    that oscillator is :math:`f_{F,i} F \cos(\omega t)`.
+
+    Parameters
+    ----------
+    F : sympy.Symbol or 0
+        Forcing amplitude :math:`F`.
+    fF : list of sympy.Expr or int
+        Forcing coefficients :math:`f_{F,i}`, for a parametric forcing or to weight the direct forcing.
+
+    Attributes
+    ----------
+    F, fF
+        The parameters.
     """
 
     # Class-level annotations for pyreverse
@@ -129,6 +138,11 @@ class DynamicalSystem:
         r"""
         Rewrite the dynamical system in complex form, resulting in a system of complex 1st order coupled ODEs from the initial real 2nd order ODEs. 
         See :ref:`dyn_sys` for details.
+
+        Returns
+        -------
+        None
+            Stores ``Eqz``, ``forcing.fFz`` and ``form``, and the results of :meth:`complex_coordinates`.
         """
 
         # Create the complex coordinates
@@ -158,6 +172,11 @@ class DynamicalSystem:
             \end{cases}
 
         where :math:`\bar{\bullet}` denotes the transpose. 
+
+        Returns
+        -------
+        None
+            Stores ``z`` and ``sub_z``.
         """
 
         # Create the complex coordinates

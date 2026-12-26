@@ -54,14 +54,14 @@ def solve_poly2(poly, x):
 
     Parameters
     ----------
-    poly: sympy.Expr
+    poly : sympy.Expr
         polynomial whose roots are to be computed
-    x: sympy.Symbol
+    x : sympy.Symbol
         Variable of the polynomial
         
     Returns
     -------
-    x_sol: list of sympy.Expr
+    x_sol : list of sympy.Expr
         list containing the two roots of the polynomial
 
     Notes
@@ -128,7 +128,7 @@ def polynomial_terms(poly, x):
 
     Returns
     -------
-    dic_x: dict
+    dic_x : dict
         The polynomial terms.
 
     Notes
@@ -194,10 +194,16 @@ def get_exponent(expr, x):
 
     Parameters
     ----------
-    expr: sympy.Expr
+    expr : sympy.Expr
         The expression in which one wants to identify the exponent of x.
-    x: sympy.Symbol
+    x : sympy.Symbol
         The variable whose exponent is to be known.
+
+    Returns
+    -------
+    n : int, sympy.Rational or float
+        Exponent of `x`: 0 if `expr` is a number, 1 if it is `x`, :math:`n` if it is :math:`x^n`, and ``inf``
+        otherwise.
     """
     # This assumes expr is a power of x
     if expr.is_Number:
@@ -218,9 +224,9 @@ def get_block_diagonal_indices(matrix, block_sizes):
 
     Parameters
     ----------
-    matrix: sympy.Matrix
+    matrix : sympy.Matrix
         The matrix to check for block diagonality.
-    block_sizes: int or list of int
+    block_sizes : int or list of int
         Size(s) of the diagonal blocks.
 
     Returns
@@ -251,9 +257,9 @@ def is_block_diagonal(matrix, block_sizes):
 
     Parameters
     ----------
-    matrix: sympy.Matrix
+    matrix : sympy.Matrix
         The matrix to check for block diagonality.
-    block_sizes: int or list of int
+    block_sizes : int or list of int
         Size(s) of the diagonal blocks.
 
     Returns

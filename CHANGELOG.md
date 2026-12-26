@@ -22,6 +22,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Python 3.10 or later is required.
 - `ipython` is no longer listed as a dependency (it is installed with `ipykernel`).
 - `requirements.txt` is saved in UTF-8 (it was UTF-16).
+- Documentation: module docstrings (notations, workflow), numpy-style docstrings completed (types, defaults,
+  stored results), architecture diagram with the new class names.
 - **Breaking:** classes renamed in PascalCase (acronyms in capitals): `Dynamical_system` -> `DynamicalSystem`,
   `Multiple_scales_system` -> `MultipleScalesSystem`, `Multiple_scales_oscillator` -> `MultipleScalesOscillator`,
   `Multiple_scales_complex` -> `MultipleScalesComplex`, `Steady_state` -> `SteadyState`, `Backbone_curve` ->

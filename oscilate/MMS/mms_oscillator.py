@@ -31,9 +31,30 @@ from .mms import ForcingMMS, MultipleScalesSystem, chain_rule_d2fdt2, chain_rule
 
 #%% Coordinates container
 class CoordMMSOscillator:
+    r"""
+    Coordinates of the MMS in oscillator form.
+
+    Parameters
+    ----------
+    mms : MultipleScalesSystem
+        The multiple scales system (number of oscillators, time scales).
+
+    Attributes
+    ----------
+    A : list of sympy.Function
+        Complex amplitudes :math:`A_i` of the homogeneous leading-order solutions, functions of the slow times.
+    B : list of sympy.Symbol
+        Amplitudes :math:`B_i` of the particular leading-order solutions (nonzero only for a hard forcing).
+    a : list of sympy.Function
+        Amplitudes :math:`a_i`, functions of the slow times, such that
+        :math:`A_i = a_i e^{\textrm{j} \phi_i} / 2`.
+    phi : list of sympy.Function
+        Phases :math:`\phi_i`, functions of the slow times.
+    beta : list of sympy.Function
+        Autonomous phases :math:`\beta_i`, functions of the slow times.
+    at, betat : list of sympy.Function
+        Amplitudes and autonomous phases as functions of the time :math:`t` (after reconstitution).
     """
-    The coordinates used in the MMS.
-    """      
 
     # Class-level annotations for pyreverse
     if TYPE_CHECKING:
@@ -59,7 +80,11 @@ class CoordMMSOscillator:
 class MultipleScalesOscillator(MultipleScalesSystem):
     r"""
     The multiple scales system in oscillator form, i.e. 2nd order differential equations.
-    See the parent class :class:`~oscilate.MMS.mms.MultipleScalesSystem` for a description of the input parameters.
+
+    Parameters
+    ----------
+    dynamical_system, eps, Ne, omega_ref, sub_scaling, ratio_omegaMMS, eps_pow_0, ratio_omega_osc, detunings
+        See :class:`~oscilate.MMS.mms.MultipleScalesSystem`.
     """
 
     # Class-level annotations for pyreverse
@@ -103,6 +128,26 @@ class MultipleScalesOscillator(MultipleScalesSystem):
     def asymptotic_series(self, dynamical_system, eps_pow_0=0):
         r"""
         Define the asymptotic series on the oscillators' coordinates x.
+
+        Parameters
+        ----------
+        dynamical_system : DynamicalSystem
+            The dynamical system.
+        eps_pow_0 : int, optional
+            Order :math:`\lambda_0` of the leading term of the series.
+            Default is 0.
+
+        Returns
+        -------
+        xO : list of list of sympy.Function
+            Terms :math:`x_{i,n}` of the series, functions of the time scales, for each oscillator :math:`i`
+            and order
+            :math:`n`.
+        sub_xO_t : list of tuple
+            Substitutions from the terms :math:`x_{i,n}(t)` and their time derivatives to the terms
+            :math:`x_{i,n}(\boldsymbol{t})` and their derivatives with respect to the time scales.
+        sub_x : list of tuple
+            Substitutions from each :math:`x_i(t)` to its series of terms :math:`x_{i,n}(t)`.
 
         Notes
         -----
@@ -164,6 +209,11 @@ class MultipleScalesOscillator(MultipleScalesSystem):
         ----------
         dynamical_system : DynamicalSystem
             The dynamical system.
+
+        Returns
+        -------
+        forcing : ForcingMMS
+            Forcing amplitude, its order, the forcing coefficients and the forcing terms of each equation.
 
         Notes
         -----
@@ -245,6 +295,11 @@ class MultipleScalesOscillator(MultipleScalesSystem):
         ----------
         dynamical_system : DynamicalSystem
             The dynamical system.
+
+        Returns
+        -------
+        None
+            Stores ``EqO``.
         """
     
         # Equations with every epsilon appearing
@@ -290,7 +345,14 @@ class MultipleScalesOscillator(MultipleScalesSystem):
         orders_polar : str, int or list of int, optional
             The orders at which the solutions will be rewritten in polar form.
             See :meth:`~oscilate.MMS.mms.MultipleScalesSystem.sol_x_polar`.
+            Default is 0, i.e. the leading order only.
         
+        Returns
+        -------
+        None
+            Stores the results of :meth:`system_t0`, :meth:`sol_order_0`, :meth:`secular_analysis`,
+            :meth:`apply_MMS_shared` and :meth:`sol_x_polar`.
+
         Notes
         -----
         The application of the MMS is operated by successively calling the following methods.
@@ -357,6 +419,11 @@ class MultipleScalesOscillator(MultipleScalesSystem):
         r"""
         Rewrite the system with the fast time scale as the only independent variable.
 
+        Returns
+        -------
+        None
+            Stores ``EqO_t0`` and ``xO_t0``.
+
         Notes
         -----
         This is a trick to use :func:`~sympy.solvers.ode.dsolve`, which only accepts functions of 1 variable, to solve higher order equations. 
@@ -380,6 +447,11 @@ class MultipleScalesOscillator(MultipleScalesSystem):
     def sol_order_0(self):
         r"""
         Compute the leading-order solutions for each oscillator. 
+
+        Returns
+        -------
+        None
+            Stores ``sol.xO``, ``sub.sub_xO`` and ``sub.sub_B``.
 
         Notes
         -----
@@ -458,6 +530,11 @@ class MultipleScalesOscillator(MultipleScalesSystem):
         2. Derive nonsecular MMS equations, i.e. MMS equations with the secular terms cancelled,
         
         3. Use the nonsecular equations to express the higher order solutions :math:`x_{i,j}(\boldsymbol{t}),\; j>0` in terms of the :math:`\boldsymbol{A}(\boldsymbol{t}_s)`.
+
+        Returns
+        -------
+        None
+            Stores ``sol.sec``, ``sol.DA`` and ``EqO_t0``, and the results of :meth:`sol_higher_order`.
         """
         
         # Information
@@ -538,6 +615,11 @@ class MultipleScalesOscillator(MultipleScalesSystem):
             The order of :math:`\epsilon`.
         ix : int
             The dof number.
+
+        Returns
+        -------
+        None
+            Stores ``sol.xO`` and ``sub.sub_xO``.
         """
         
         # Hint for dsolve()

@@ -93,9 +93,15 @@ class BackboneCurve:
 
         Parameters
         ----------
-        ss : SteadyState, optional
-            Steady state object. Used to name the axis labels.
-        
+        **kwargs
+            Options of the figure:
+
+            * ``fig_param`` (dict): passed to :func:`matplotlib.pyplot.subplots`. Default is an empty dict.
+            * ``ss`` (SteadyState): steady state, used to name the axes. Default is None, i.e. generic names.
+            * ``amp_name`` (str): LaTeX name of the amplitude axis. Default is the amplitude of `ss`.
+            * ``xlim`` (list of 2 float): limits of the frequency axis. Default is :math:`[0.9, 1.1]
+              \omega_{\textrm{MMS}}`.
+
         Returns
         -------
         fig : Figure
@@ -211,11 +217,18 @@ class FrequencyResponseCurve:
         Parameters
         ----------
         BBC : BackboneCurve, optional
-            The evaluated backbone curve. 
-            Default is None.
-        ss : SteadyState, optional
-            Steady state object. Used to name the axis labels.
-        
+            The evaluated backbone curve, plotted with the response.
+            Default is None, i.e. no backbone curve.
+        **kwargs
+            Options of the figure:
+
+            * ``fig_param`` (dict): passed to :func:`matplotlib.pyplot.subplots`. Default is an empty dict.
+            * ``ss`` (SteadyState): steady state, used to name the axes. Default is None, i.e. generic names.
+            * ``amp_name`` (str): LaTeX name of the amplitude axis. Default is the amplitude of `ss`.
+            * ``phase_name`` (str): LaTeX name of the phase axis. Default is the phase of `ss`.
+            * ``xlim`` (list of 2 float): limits of the frequency axis. Default is :math:`[0.9, 1.1]
+              \omega_{\textrm{MMS}}`.
+
         Returns
         -------
         fig1 : Figure
@@ -352,8 +365,14 @@ class AmplitudeResponseCurve:
 
         Parameters
         ----------
-        ss : SteadyState, optional
-            Steady state object. Used to name the axis labels.
+        **kwargs
+            Options of the figure:
+
+            * ``fig_param`` (dict): passed to :func:`matplotlib.pyplot.subplots`. Default is an empty dict.
+            * ``ss`` (SteadyState): steady state, used to name the axes. Default is None, i.e. generic names.
+            * ``amp_name`` (str): LaTeX name of the amplitude axis. Default is the amplitude of `ss`.
+            * ``phase_name`` (str): LaTeX name of the phase axis. Default is the phase of `ss`.
+            * ``xlim`` (list of 2 float): limits of the forcing axis. Default is :math:`[0, \max(F)]`.
 
         Returns
         -------
@@ -489,6 +508,11 @@ class TransientResponse:
         ----------
         c : str, optional
             The color of the line.
+            Default is ``"tab:blue"``.
+        **kwargs
+            Options of the figure:
+
+            * ``fig_param`` (dict): passed to :func:`matplotlib.pyplot.subplots`. Default is an empty dict.
 
         Returns
         -------
@@ -519,6 +543,11 @@ class TransientResponse:
         ----------
         c : str, optional
             The color of the line.
+            Default is ``"tab:blue"``.
+        **kwargs
+            Options of the figure:
+
+            * ``fig_param`` (dict): passed to :func:`matplotlib.pyplot.subplots`. Default is an empty dict.
 
         Returns
         -------
@@ -560,7 +589,7 @@ class LimitCycle:
         1. The sympy symbol of a parameter,
 
         2. The numerical value(s) taken by that parameter.
-    Npts: int, optional
+    Npts : int, optional
         Number of time points.
         Default is 1000.
     """
@@ -607,15 +636,20 @@ class LimitCycle:
 
     def plot_PP(self, c="tab:blue", lw=2, **kwargs):
         r"""
-        Plots the transient trajectory in the phase portrait.
+        Plots the limit cycle in the phase portrait.
 
         Parameters
         ----------
         c : str, optional
             The color of the line.
+            Default is ``"tab:blue"``.
         lw : float, optional
-            The linewidth
+            The linewidth.
             Default is 2.
+        **kwargs
+            Options of the figure:
+
+            * ``fig_param`` (dict): passed to :func:`matplotlib.pyplot.subplots`. Default is an empty dict.
 
         Returns
         -------
@@ -639,12 +673,17 @@ class LimitCycle:
     
     def plot_time(self, c="tab:blue", **kwargs):
         r"""
-        Plots the transient time response.
+        Plots the limit cycle as a time signal.
 
         Parameters
         ----------
         c : str, optional
             The color of the line.
+            Default is ``"tab:blue"``.
+        **kwargs
+            Options of the figure:
+
+            * ``fig_param`` (dict): passed to :func:`matplotlib.pyplot.subplots`. Default is an empty dict.
 
         Returns
         -------
@@ -674,13 +713,13 @@ def evaluate_omegaMMS(mms, param):
 
     Parameters
     ----------
-    mms: MultipleScalesSystem
-    param: dict
+    mms : MultipleScalesSystem
+    param : dict
         See :func:`~oscilate.sympy_functions.sympy_to_numpy`.
 
     Returns
     -------
-    omegaMMS: float
+    omegaMMS : float
         Evaluated MMS frequency.
     """
     omegaMMS  = sfun.sympy_to_numpy(mms.omegaMMS, param)
@@ -692,14 +731,14 @@ def evaluate_omega_BBC(mms, ss, param):
 
     Parameters
     ----------
-    mms: MultipleScalesSystem
-    ss: SteadyState
-    param: dict
+    mms : MultipleScalesSystem
+    ss : SteadyState
+    param : dict
         See :func:`~oscilate.sympy_functions.sympy_to_numpy`.
 
     Returns
     -------
-    omega_BBC: numpy.ndarray
+    omega_BBC : numpy.ndarray
         Evaluated backbone curve's frequency.
     """
     omega_BBC  = sfun.sympy_to_numpy(rescale(ss.sol_BBC.omega, mms), param)
@@ -711,14 +750,14 @@ def evaluate_xmax_BBC(mms, ss, param):
 
     Parameters
     ----------
-    mms: MultipleScalesSystem
-    ss: SteadyState
-    param: dict
+    mms : MultipleScalesSystem
+    ss : SteadyState
+    param : dict
         See :func:`~oscilate.sympy_functions.sympy_to_numpy`.
 
     Returns
     -------
-    xmax: numpy.ndarray
+    xmax : numpy.ndarray
         Evaluated peak amplitude on the backbone curve.
     """
     xmax  = sfun.sympy_to_numpy(rescale(ss.sol_BBC.xmax, mms), param)
@@ -730,14 +769,14 @@ def evaluate_omega_FRC(mms, ss, param):
 
     Parameters
     ----------
-    mms: MultipleScalesSystem
-    ss: SteadyState
-    param: dict
+    mms : MultipleScalesSystem
+    ss : SteadyState
+    param : dict
         See :func:`~oscilate.sympy_functions.sympy_to_numpy`.
 
     Returns
     -------
-    omega: numpy.ndarray
+    omega : numpy.ndarray
         Evaluated forced response's frequency.
     """
     omega = [np.real(sfun.sympy_to_numpy(mms.omegaMMS + rescale(mms.eps*sigmai, mms), param)) for sigmai in ss.sol_forced.sigma]
@@ -749,14 +788,14 @@ def evaluate_omega_bif(mms, ss, param):
 
     Parameters
     ----------
-    mms: MultipleScalesSystem
-    ss: SteadyState
-    param: dict
+    mms : MultipleScalesSystem
+    ss : SteadyState
+    param : dict
         See :func:`~oscilate.sympy_functions.sympy_to_numpy`.
 
     Returns
     -------
-    omega_bif: list of numpy.ndarray
+    omega_bif : list of numpy.ndarray
         Evaluated bifurcation curves' frequency.
     """
     omega_bif = [np.real(sfun.sympy_to_numpy(mms.omegaMMS + rescale(mms.eps*sigmai, mms), param)) for sigmai in ss.sol_forced.stab.bif_sigma]
@@ -768,19 +807,19 @@ def evaluate_phase(mms, ss, dyn, param, omega, F):
 
     Parameters
     ----------
-    mms: MultipleScalesSystem
-    ss: SteadyState
-    dyn: DynamicalSystem
-    param: dict
+    mms : MultipleScalesSystem
+    ss : SteadyState
+    dyn : DynamicalSystem
+    param : dict
         See :func:`~oscilate.sympy_functions.sympy_to_numpy`.
-    omega: numpy.ndarray
+    omega : numpy.ndarray
         The frequency array.
-    F: numpy.ndarray
+    F : numpy.ndarray
         The forcing amplitude array.
 
     Returns
     -------
-    phase: numpy.ndarray
+    phase : numpy.ndarray
         Evaluated phase.
     """
     
@@ -797,14 +836,14 @@ def evaluate_F_ARC(mms, ss, param):
 
     Parameters
     ----------
-    mms: MultipleScalesSystem
-    ss: SteadyState
-    param: dict
+    mms : MultipleScalesSystem
+    ss : SteadyState
+    param : dict
         See :func:`~oscilate.sympy_functions.sympy_to_numpy`.
 
     Returns
     -------
-    F: numpy.ndarray
+    F : numpy.ndarray
         Evaluated forced response's forcing amplitude.
     """
     if not isinstance(ss.sol_forced.F, list):
@@ -821,19 +860,19 @@ def evaluate_transient_slow_time(mms, param):
 
     Parameters
     ----------
-    mms: MultipleScalesSystem
-    param: dict
+    mms : MultipleScalesSystem
+    param : dict
         See :func:`~oscilate.sympy_functions.sympy_to_numpy`.
 
     Returns
     -------
-    a: numpy.ndarray
+    a : numpy.ndarray
         Evaluated transient amplitude.
-    psi: numpy.ndarray
+    psi : numpy.ndarray
         Evaluated transient absolute phase.
-    dadt: numpy.ndarray
+    dadt : numpy.ndarray
         Evaluated time derivative of the transient amplitude.
-    dpsidt: numpy.ndarray
+    dpsidt : numpy.ndarray
         Evaluated time derivative of the transient absolute phase.
     """
 
@@ -850,15 +889,15 @@ def evaluate_transient_trajectory(mms, param):
 
     Parameters
     ----------
-    mms: MultipleScalesSystem
-    param: dict
+    mms : MultipleScalesSystem
+    param : dict
         See :func:`~oscilate.sympy_functions.sympy_to_numpy`.
 
     Returns
     -------
-    x: numpy.ndarray
+    x : numpy.ndarray
         Evaluated transient motion.
-    dxdt: numpy.ndarray
+    dxdt : numpy.ndarray
         Evaluated transient velocity.
     """
 
@@ -875,18 +914,18 @@ def evaluate_LC(mms, ss, param):
 
     Parameters
     ----------
-    mms: MultipleScalesSystem
-    ss: SteadyState
-    param: dict
+    mms : MultipleScalesSystem
+    ss : SteadyState
+    param : dict
         See :func:`~oscilate.sympy_functions.sympy_to_numpy`.
 
     Returns
     -------
-    a: float
+    a : float
         Evaluated LC amplitude.
-    beta: float
+    beta : float
         Evaluated LC initial phase.
-    omega: float
+    omega : float
         Evaluated LC frequency.
     """
 
@@ -902,16 +941,16 @@ def evaluate_LC_trajectory(mms, ss, param):
 
     Parameters
     ----------
-    mms: MultipleScalesSystem
-    ss: SteadyState
-    param: dict
+    mms : MultipleScalesSystem
+    ss : SteadyState
+    param : dict
         See :func:`~oscilate.sympy_functions.sympy_to_numpy`.
 
     Returns
     -------
-    x: numpy.ndarray
+    x : numpy.ndarray
         Evaluated LC motion.
-    dxdt: numpy.ndarray
+    dxdt : numpy.ndarray
         Evaluated LC velocity.
     """
 

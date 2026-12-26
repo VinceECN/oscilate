@@ -45,8 +45,29 @@ from .mms import SolHarmonics, cartesian_to_polar
 
 #%% Containers of the substitutions, forcing, coordinates, solutions and stability
 class SubstitutionsSS:
-    """
-    Substitutions used in the steady state evaluations.
+    r"""
+    Substitutions used in the steady state analysis.
+
+    Parameters
+    ----------
+    mms : MultipleScalesSystem
+        The multiple scales system.
+
+    Attributes
+    ----------
+    sub_scaling_back, sub_B
+        Those of `mms`.
+    sub_SS : list of tuple
+        Amplitudes and phases (functions of the slow times or of :math:`t`) to their steady-state symbols.
+    sub_solve_forced, sub_solve_BBC, sub_solve_LC : list of tuple
+        Substitutions used to solve for the forced response, the backbone curve and the limit cycles (zero
+        amplitude of the other oscillators, solutions found).
+    sub_phase : list of tuple
+        :math:`\sin\beta` and :math:`\cos\beta` to their solutions.
+    sub_free : list of tuple
+        Forcing and damping set to zero, for the backbone curve.
+    sub_cart, sub_polar : list of tuple
+        Polar to Cartesian coordinates, and back.
     """
 
     # Class-level annotations for pyreverse
@@ -70,8 +91,20 @@ class SubstitutionsSS:
         
     
 class ForcingSS:
-    """
-    Define the forcing on the system.
+    r"""
+    Forcing at steady state.
+
+    Parameters
+    ----------
+    mms : MultipleScalesSystem
+        The multiple scales system.
+
+    Attributes
+    ----------
+    F : sympy.Symbol or 0
+        Forcing amplitude :math:`F`.
+    f_order : int
+        Order of the forcing in :math:`\epsilon`.
     """
 
     # Class-level annotations for pyreverse
@@ -84,9 +117,16 @@ class ForcingSS:
         self.f_order      = mms.forcing.f_order
         
 class CoordSS:
+    r"""
+    Coordinates at steady state.
+
+    Attributes
+    ----------
+    a, beta : list of sympy.Symbol
+        Amplitudes :math:`a_i` and autonomous phases :math:`\beta_i` (symbols).
+    p, q : list of sympy.Symbol
+        Cartesian coordinates, see :meth:`SteadyState.cartesian_coordinates`.
     """
-    The coordinates used in the steady state analysis.
-    """      
     # Class-level annotations for pyreverse
     if TYPE_CHECKING:
         a   : list[Symbol]
@@ -98,9 +138,29 @@ class CoordSS:
         pass
 
 class SolSS:
+    r"""
+    Solutions and modulation equations at steady state.
+
+    Parameters
+    ----------
+    ss : SteadyState
+        The steady state (substitutions, number of oscillators).
+    mms : MultipleScalesSystem
+        The multiple scales system.
+
+    Attributes
+    ----------
+    xO, x : list of list of sympy.Expr, list of sympy.Expr
+        Solutions at each order and solutions, in polar form, at steady state.
+    x_harmonics : list of SolHarmonics
+        Harmonics of the solutions.
+    orders_polar : list of int
+        Orders rewritten in polar form.
+    fa, fbeta : list of sympy.Expr
+        Modulation equations at steady state, and ``faO``, ``fbetaO`` at each order.
+    fp, fq : list of sympy.Expr
+        Modulation equations in Cartesian coordinates, see :meth:`SteadyState.modulation_equations_cartesian`.
     """
-    Solutions obtained when evaluating at steady state.
-    """        
 
     # Class-level annotations for pyreverse       
     if TYPE_CHECKING:
@@ -128,9 +188,26 @@ class SolSS:
             self.x_harmonics.append( SolHarmonics(self.x[-1], mms.omega, mms.t) )
 
 class SolForced:
+    r"""
+    Forced response of one oscillator, the others having a zero amplitude.
+
+    Attributes
+    ----------
+    solve_dof : int or None
+        The oscillator solved for.
+    fa, fbeta : sympy.Expr
+        Modulation equations of that oscillator.
+    sin_phase, cos_phase : tuple of sympy.Expr
+        :math:`\sin\beta` and :math:`\cos\beta`, and their solutions.
+    sigma : list of sympy.Expr
+        Solutions :math:`\sigma(a)` (frequency response).
+    a2 : list of sympy.Expr or None
+        Solutions :math:`a^2(\sigma)`, None when they could not be found.
+    F : sympy.Expr or None
+        Forcing amplitude :math:`F(a)` (amplitude response).
+    stab : Stability
+        Stability analysis, see :meth:`SteadyState.stability_analysis_forced`.
     """
-    Solutions obtained when evaluating the forced response of the system.
-    """        
 
     # Class-level annotations for pyreverse    
     if TYPE_CHECKING:   
@@ -148,9 +225,33 @@ class SolForced:
         pass
 
 class SolBBC:
+    r"""
+    Backbone curve (BBC) of one oscillator, the others having a zero amplitude.
+
+    Parameters
+    ----------
+    ss : SteadyState
+        The steady state (substitutions, number of oscillators).
+    mms : MultipleScalesSystem
+        The multiple scales system.
+
+    Attributes
+    ----------
+    solve_dof : int or None
+        The oscillator solved for.
+    beta : sympy.Expr
+        Phase on the backbone curve.
+    sigma, omega : sympy.Expr
+        Detuning and frequency as functions of the amplitude.
+    xO, x : list of sympy.Expr, sympy.Expr
+        Solution at each order, and solution, on the backbone curve.
+    x_harmonics : list of SolHarmonics
+        Harmonics of the solution.
+    xmax : sympy.Expr
+        Maximum displacement.
+    orders_polar : list of int
+        Orders rewritten in polar form.
     """
-    Solutions obtained when evaluating the backbone curve of the response.
-    """        
 
     # Class-level annotations for pyreverse   
     if TYPE_CHECKING:   
@@ -178,9 +279,33 @@ class SolBBC:
             
 
 class SolLC:
+    r"""
+    Limit cycle (LC) of one oscillator, the others having a zero amplitude.
+
+    Parameters
+    ----------
+    ss : SteadyState
+        The steady state (substitutions, number of oscillators).
+    mms : MultipleScalesSystem
+        The multiple scales system.
+
+    Attributes
+    ----------
+    solve_dof : int or None
+        The oscillator solved for.
+    a, beta : sympy.Expr
+        Amplitude and phase of the limit cycle.
+    sigma, omega : sympy.Expr
+        Detuning and frequency of the limit cycle.
+    xO, x : list of sympy.Expr, sympy.Expr
+        Solution at each order, and solution, on the limit cycle.
+    x_harmonics : list of SolHarmonics
+        Harmonics of the solution.
+    xmax : sympy.Expr
+        Maximum displacement.
+    orders_polar : list of int
+        Orders rewritten in polar form.
     """
-    Solutions obtained when evaluating the limit cycle (LC) of the system.
-    """        
 
     # Class-level annotations for pyreverse       
     if TYPE_CHECKING:   
@@ -208,9 +333,29 @@ class SolLC:
             self.x_harmonics.append( SolHarmonics(self.x[-1], mms.omega, mms.t) )
 
 class Stability:
+    r"""
+    Stability analysis of the forced response, see :meth:`SteadyState.stability_analysis_forced`.
+
+    Attributes
+    ----------
+    analysis_coord : str
+        Coordinates of the analysis, ``"polar"`` or ``"cartesian"``.
+    Jsol, tr_Jsol, det_Jsol : sympy.Matrix, sympy.Expr, sympy.Expr
+        Jacobian of the modulation equations on the solution, its trace and its determinant (rewritten in polar
+        coordinates after a Cartesian analysis, if asked).
+    Jsolc, tr_Jsolc, det_Jsolc : sympy.Matrix, sympy.Expr, sympy.Expr
+        The same in Cartesian coordinates (Cartesian analysis only).
+    eigvals : list of sympy.Expr
+        Eigenvalues of the Jacobian.
+    bif_a, bif_sigma : list of sympy.Expr
+        Bifurcation curves (zeros of the determinant), in terms of :math:`a` and of :math:`\sigma`.
+    tr_a, tr_sigma : list of sympy.Expr
+        Trace curves (zeros of the trace), in terms of :math:`a` and of :math:`\sigma`.
+    blocks, blocks_det, blocks_tr, blocks_eigvals : list
+        Diagonal blocks of the Jacobian, and their determinants, traces and eigenvalues (analysis by blocks).
+    blocks_bif_a, blocks_bif_sig, blocks_tr_a, blocks_tr_sig : list of list of sympy.Expr
+        Bifurcation and trace curves of each block.
     """
-    Stability analysis parameters and outputs.
-    """                
 
     # Class-level annotations for pyreverse      
     if TYPE_CHECKING:   
@@ -319,6 +464,16 @@ class SteadyState:
     def polar_coordinates_SS(self, mms):
         """
         Introduce time-independent amplitudes and phases (polar coordinates).
+
+        Parameters
+        ----------
+        mms : MultipleScalesSystem
+            The multiple scales system.
+
+        Returns
+        -------
+        None
+            Stores ``coord.a``, ``coord.beta`` and ``sub.sub_SS``.
         """
         
         a, beta, sub_SS = [], [], []
@@ -335,6 +490,16 @@ class SteadyState:
     def modulation_equations_SS(self, mms):
         """
         Evaluate the modulation equations at steady state (polar system).
+
+        Parameters
+        ----------
+        mms : MultipleScalesSystem
+            The multiple scales system.
+
+        Returns
+        -------
+        None
+            Stores ``sol.fa``, ``sol.fbeta``, ``sol.faO`` and ``sol.fbetaO``.
         """
         
         fa, fbeta, faO, fbetaO = [], [], [], []
@@ -358,6 +523,16 @@ class SteadyState:
         r"""
         Set every oscillator amplitude to 0 except the one to solve for.
 
+        Parameters
+        ----------
+        solve_dof : int
+            The oscillator solved for.
+
+        Returns
+        -------
+        sub_solve : list of tuple
+            Substitutions :math:`a_j \to 0` for :math:`j \neq` `solve_dof`.
+
         Notes
         -----
         If one wants to solve for :math:`a_i`, then the system is evaluated for :math:`a_j=0, \; \forall j \neq i`.
@@ -375,11 +550,17 @@ class SteadyState:
 
         Parameters
         ----------
-        solve_dof: None or int, optional
+        solve_dof : None or int, optional
             The oscillator to solve for. 
             If `None`, no oscillator is solved for.
             Default is `None`.
         
+        Returns
+        -------
+        None
+            Stores ``sol_forced.solve_dof`` and ``sub.sub_solve_forced``, and the results of
+            :meth:`solve_phase`, :meth:`solve_sigma`, :meth:`solve_a` and :meth:`solve_F`.
+
         Notes
         -----
         Find the steady state solution for a given oscillator with the other oscillators' amplitude set to 0.
@@ -427,6 +608,12 @@ class SteadyState:
         r"""
         Find solutions for the oscillator's phase :math:`\beta_i`. 
         The solutions actually returned are :math:`\sin(\beta_i)` and :math:`\cos(\beta_i)`.
+
+        Returns
+        -------
+        None
+            Stores ``sol_forced.fa``, ``sol_forced.fbeta``, ``sol_forced.sin_phase``, ``sol_forced.cos_phase``
+            and ``sub.sub_phase``.
         """
         
         # Evaluate the modulation equations for a single oscillator responding
@@ -440,6 +627,16 @@ class SteadyState:
         def sort_key(expr):
             """
             Sorting function. Assign a lower value to sine terms and a higher value to cosine terms
+
+            Parameters
+            ----------
+            expr : sympy.Expr
+                A sine, a cosine or another term.
+
+            Returns
+            -------
+            key : int
+                0 for a sine, 1 for a cosine, 2 otherwise.
             """
             if expr.func == sin:
                 return 0
@@ -499,6 +696,11 @@ class SteadyState:
         Solve the forced response in terms of the detuning :math:`\sigma`. 
         Returns :math:`\sigma(a_i)`.
         It is recalled that :math:`\omega = \omega_{\textrm{MMS}} + \epsilon \sigma`. 
+
+        Returns
+        -------
+        None
+            Stores ``sol_forced.Eq_sig`` and ``sol_forced.sigma``.
         """
         
         sin_phase = self.sol_forced.sin_phase[1]
@@ -521,6 +723,11 @@ class SteadyState:
         r"""
         Solve the forced response in terms of the oscillator's amplitude.
         For readability, the output actually returned is :math:`a_i^2(\sigma, F)`. 
+
+        Returns
+        -------
+        None
+            Stores ``sol_forced.Eq_a`` and ``sol_forced.a2``.
         """
         
         sin_phase = self.sol_forced.sin_phase[1]
@@ -549,6 +756,11 @@ class SteadyState:
     def solve_F(self):
         r"""
         Solve the forced response in terms of the forcing amplitude :math:`F`. Returns :math:`F(a_i)`
+
+        Returns
+        -------
+        None
+            Stores ``sol_forced.Eq_F`` and ``sol_forced.F``.
         """
         
         sin_phase = self.sol_forced.sin_phase[1]
@@ -584,14 +796,21 @@ class SteadyState:
         
         Parameters
         ----------
-        c: list or None, optional
+        c : list or None, optional
             Damping terms. They will be set to 0 to compute the backbone curve.
             Note that these are the scaled damping terms.
             Default is `None`, i.e. no damping term.
-        solve_dof: None or int, oprtional
+        solve_dof : None or int, optional
             The oscillator number to solve for. 
             If `None`, no oscillator is solved for.
             Default is `None`.
+
+        Returns
+        -------
+        None
+            Stores ``sol_BBC.solve_dof``, ``sub.sub_solve_BBC``, ``sol_BBC.beta``, ``sol_BBC.sigma``,
+            ``sol_BBC.omega``, ``sub.sub_free``, ``sol_BBC.Eq_sig`` and ``sol_BBC.x_harmonics``, and the
+            results of :meth:`solve_BBC_x` and :meth:`solve_BBC_xmax`.
 
         Notes
         -----
@@ -665,6 +884,11 @@ class SteadyState:
     def solve_BBC_x(self):
         """
         Compute the displacement :math:`x` on the backbone curve.
+
+        Returns
+        -------
+        None
+            Stores ``sol_BBC.xO`` and ``sol_BBC.x``.
         """
         harmonics = self.sol_BBC.x_harmonics[self.sol_BBC.solve_dof].harmonics
         collect_h = [sin(h*self.omega*self.t) for h in harmonics] + [cos(h*self.omega*self.t) for h in harmonics]
@@ -693,6 +917,11 @@ class SteadyState:
 
         such that the forcing and displacement are in phase quadrature on the backbone curve. 
         This phase value at resonance is multiplied by a rational in the case of secondary resonance. 
+
+        Returns
+        -------
+        None
+            Stores ``sol_BBC.xmax``.
         """
 
         tmax = self.sol_BBC.beta * self.ratio_omegaMMS / (self.ratio_omega_osc[self.sol_BBC.solve_dof]*self.omega)
@@ -704,13 +933,20 @@ class SteadyState:
         
         Parameters
         ----------
-        solve_dof: None or int, oprtional
+        solve_dof : None or int, optional
             The oscillator number to solve for. 
             If `None`, no oscillator is solved for.
             Default is `None`.
-        betai: int or Expr, optional
+        betai : int or Expr, optional
             The initial phase.
             Default is 0.
+
+        Returns
+        -------
+        None
+            Stores ``sol_LC.solve_dof``, ``sub.sub_solve_LC``, ``sol_LC.beta`` and ``sol_LC.x_harmonics``, and
+            the results of :meth:`solve_LC_amplitude`, :meth:`solve_LC_frequency`, :meth:`solve_LC_x` and
+            :meth:`solve_LC_xmax`.
         """
 
         if solve_dof==None:
@@ -747,6 +983,11 @@ class SteadyState:
     def solve_LC_amplitude(self):
         """
         Compute the amplitude of the homogeneous, leading order solution on the limit cycle.
+
+        Returns
+        -------
+        None
+            Stores ``sol_LC.a`` and ``sub.sub_solve_LC``.
         """
         self.sol_LC.a   = solve(self.sol.fa[self.sol_LC.solve_dof], self.coord.a[self.sol_LC.solve_dof])[0] # Amplitude solution
         self.sub.sub_solve_LC.append((self.coord.a[self.sol_LC.solve_dof], self.sol_LC.a))
@@ -754,6 +995,11 @@ class SteadyState:
     def solve_LC_frequency(self):
         """
         Compute the oscillation frequency on the limit cycle.
+
+        Returns
+        -------
+        None
+            Stores ``sol_LC.sigma``, ``sol_LC.omega`` and ``sub.sub_solve_LC``.
         """
         self.sol_LC.sigma = solve(self.sol.fbeta[self.sol_LC.solve_dof], self.sigma)[0].subs(self.coord.a[0], self.sol_LC.a) # Detuning solution
         self.sol_LC.omega = (self.omegaMMS + self.eps*self.sol_LC.sigma) # Frequency solution
@@ -762,6 +1008,11 @@ class SteadyState:
     def solve_LC_x(self):
         """
         Compute the displacement :math:`x` on the limit cycle.
+
+        Returns
+        -------
+        None
+            Stores ``sol_LC.xO`` and ``sol_LC.x``.
         """
         harmonics = self.sol_LC.x_harmonics[self.sol_LC.solve_dof].harmonics
         collect_h = [sin(h*self.omega*self.t) for h in harmonics] + [cos(h*self.omega*self.t) for h in harmonics]
@@ -783,6 +1034,11 @@ class SteadyState:
             t_{\textrm{max}} = \beta_{i, \text{LC}} \frac{r_{\textrm{MMS}}}{r_i \omega},
 
         where :math:`\beta_{i, \text{LC}}` denotes the phase value associated to the Limit cycle.
+
+        Returns
+        -------
+        None
+            Stores ``sol_LC.xmax``.
         """
 
         tmax = self.sol_LC.beta * self.ratio_omegaMMS / (self.ratio_omega_osc[self.sol_LC.solve_dof]*self.omega)
@@ -813,6 +1069,11 @@ class SteadyState:
     def cartesian_coordinates(self):
         r"""
         Define cartesian coordinates from the polar ones.
+
+        Returns
+        -------
+        None
+            Stores ``coord.p``, ``coord.q``, ``sub.sub_cart`` and ``sub.sub_polar``.
 
         Notes
         -----
@@ -868,6 +1129,11 @@ class SteadyState:
         r"""
         Compute the modulation equations of the cartesian coordinates system.
 
+        Returns
+        -------
+        None
+            Stores ``sol.fp`` and ``sol.fq``.
+
         Notes
         -----
         Write the modulation equations using the cartesian coordinates (defined in :meth:`~oscilate.MMS.steady_state.SteadyState.cartesian_coordinates`). 
@@ -919,13 +1185,13 @@ class SteadyState:
         
         Parameters
         ----------
-        a: list of sympy.Symbol
+        a : list of sympy.Symbol
             Amplitudes of the leading order solutions.
-        beta: list of sympy.Symbol
+        beta : list of sympy.Symbol
             Phases of the leading order solutions.
-        fp: list of sympy.Expr
+        fp : list of sympy.Expr
             Evolution functions for the cartesian coordinates :math:`p_i`.
-        fq: list of sympy.Expr
+        fq : list of sympy.Expr
             Evolution functions for the cartesian coordinates :math:`q_i`.
 
         Returns
@@ -955,19 +1221,19 @@ class SteadyState:
         
         Parameters
         ----------
-        fp: list of sympy.Expr
+        fp : list of sympy.Expr
             Evolution functions for the cartesian coordinates :math:`p_i`.
             There are polar coordinates remaining.
-        fq: list of sympy.Expr
+        fq : list of sympy.Expr
             Evolution functions for the cartesian coordinates :math:`q_i`.
             There are polar coordinates remaining.
 
         Returns
         -------
-        fp: list of sympy.Expr
+        fp : list of sympy.Expr
             Evolution functions for the cartesian coordinates :math:`p_i`.
             Additional substitutions were performed to get rid of polar coordinates.
-        fq: list of sympy.Expr
+        fq : list of sympy.Expr
             Evolution functions for the cartesian coordinates :math:`q_i`.
             Additional substitutions were performed to get rid of polar coordinates.
         """
@@ -1028,29 +1294,45 @@ class SteadyState:
 
         Parameters
         ----------
-        coord: str, optional
+        coord : str, optional
             Either ``"cartesian"`` or ``"polar"``. 
             Specifies the coordinates to use for the stability analysis.
             ``"cartesian"`` is recommended as it prevents divisions by 0, which occur when at least one of the oscillator has a 0 ampliutude.
             Default is ``"cartesian"``.
-        rewrite_polar: bool, optional
+        rewrite_polar : bool, optional
             Rewrite the Jacobian's determinant and trace in polar coordinates (if computed using cartesian ones).
             This can be time consuming and the current back substitutions from cartesian to polar coordinates are not always sufficient.
             Default is `True`.
-        eigenvalues: bool, optional
+        eigenvalues : bool, optional
             Compute the eigenvalues of the Jacobian.
             Default is `False`.
-        bifurcation_curves: bool, optional
+        bifurcation_curves : bool, optional
             Compute the bifurcation curves.
             Default is `False`.
-        trace_curves: bool, optional
+        trace_curves : bool, optional
             Compute the trace curves, i.e. the zeros of the Jacobian's trace.
             Default is `False`.
-        analyse_blocks: bool, optional
+        analyse_blocks : bool, optional
             Analyse the diagonal blocks of the Jacobian rather than the Jacobian itself. This is relevant if the Jacobian is block-diagonal.
-        kwargs_bif: dict or None, optional
+            Default is `False`.
+        kwargs_bif : dict or None, optional
             Passed to :meth:`~oscilate.MMS.steady_state.SteadyState.bifurcation_curves`
             Default is `None`, i.e. no keyword argument.
+
+        Returns
+        -------
+        None
+            Stores the stability analysis in ``sol_forced.stab`` (a :class:`Stability`): the Jacobian on the
+            solution,
+            its trace and determinant (``Jsol``, ``tr_Jsol``, ``det_Jsol``, and ``Jsolc``, ``tr_Jsolc``,
+            ``det_Jsolc``
+            in Cartesian coordinates), the coordinates used (``analysis_coord``), and when asked the
+            eigenvalues
+            (``eigvals``), the bifurcation curves (``bif_a``, ``bif_sigma``), the trace curves (``tr_a``,
+            ``tr_sigma``), and these quantities for each diagonal block (``blocks``, ``blocks_det``,
+            ``blocks_tr``,
+            ``blocks_eigvals``, ``blocks_bif_a``, ``blocks_bif_sig``, ``blocks_tr_a``, ``blocks_tr_sig``).
+            Updates ``sub.sub_solve_forced``.
         """
 
         # Keyword arguments of the bifurcation and trace curves
@@ -1191,18 +1473,18 @@ class SteadyState:
 
         Parameters
         ----------
-        A: sympy.Matrix
+        A : sympy.Matrix
             The matrix whose eigenvalues are to be computed.
-        detA: sympy.Expr
+        detA : sympy.Expr or None, optional
             Determinant of A.
             Default is `None`.
-        trA: sympy.Expr
+        trA : sympy.Expr or None, optional
             Trace of A.
             Default is `None`.
 
         Returns
         -------
-        eigvals: list
+        eigvals : list
             The eigenvalues of :math:`\textrm{A}`.
         """
 
@@ -1225,20 +1507,20 @@ class SteadyState:
 
         Parameters
         ----------
-        detJ: sympy.Expr
+        detJ : sympy.Expr
             The determinant of the matrix.
-        sol_type: str, optional
+        sol_type : str, optional
             The solution type, among `{"forced", "BBC", "LC"}`
             Default is `"forced"`.
-        var_a: bool, optional
+        var_a : bool, optional
             Consider the :math:`i^{\textrm{th}}` oscillator's amplitude :math:`a_i` as the variable and find the bifurcation curve as an expression for :math:`a_i`.
             `detJ` is rarely a quadratic polynomial in :math:`a_i`, so this can rarely be computed easily.
             Default is `False`.
-        var_sig: bool, optional
+        var_sig : bool, optional
             Consider the detuning :math:`\sigma` as the variable and find the bifurcation curve as an expression for :math:`\sigma`.
             `detJ` is often a quadratic polynomial in :math:`\sigma`, so this can often be computed.
             Default is `True`.
-        solver: function, optional
+        solver : function, optional
             The solver to use to compute the bifurcation curves.
             Available are solver called as `solve(expr, x)`, which solve `expr=0` for `x`.
             :func:`~sympy.solvers.solvers.solve` can be used but is sometimes slow.
@@ -1302,18 +1584,18 @@ class SteadyState:
 
         Parameters
         ----------
-        trJ: sympy.Expr
+        trJ : sympy.Expr
             The trace of the matrix.
-        sol_type: str, optional
+        sol_type : str, optional
             The solution type, among `{"forced", "BBC", "LC"}`
             Default is `"forced"`.
-        var_a: bool, optional
+        var_a : bool, optional
             Consider the :math:`i^{\textrm{th}}` oscillator's amplitude :math:`a_i` as the variable and find the trace curve as an expression for :math:`a_i`.
             Default is `False`.
-        var_sig: bool, optional
+        var_sig : bool, optional
             Consider the detuning :math:`\sigma` as the variable and find the trace curve as an expression for :math:`\sigma`.
             Default is `True`.
-        solver: function, optional
+        solver : function, optional
             The solver to use to compute the trace curves.
             Available are solver called as `solve(expr, x)`, which solve `expr=0` for `x`.
             :func:`~sympy.solvers.solvers.solve` can be used but is sometimes slow.
