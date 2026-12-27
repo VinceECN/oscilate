@@ -6,7 +6,7 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Superharmonic response of a Duffing oscillator &mdash; OSCILATE 0.0.0 documentation</title>
+  <title>Superharmonic response of a Duffing oscillator &mdash; oscilate 1.0.7 documentation</title>
       <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=b86133f3" />
       <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
@@ -14,7 +14,7 @@
   
       <script src="../_static/jquery.js?v=5d32c60e"></script>
       <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../_static/documentation_options.js?v=7026087e"></script>
+      <script src="../_static/documentation_options.js?v=46dfa7f5"></script>
       <script src="../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -37,7 +37,7 @@
           
           
           <a href="../index.html" class="icon icon-home">
-            OSCILATE
+            oscilate
           </a>
 <div role="search">
   <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
@@ -79,6 +79,7 @@
 </li>
 <li class="toctree-l1"><a class="reference internal" href="../sympy_basics.html">SymPy basics</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../citation.html">Citation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../changelog.html">Changelog</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../references.html">References</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../logo.html">Logo</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../license.html">License</a></li>
@@ -91,7 +92,7 @@
 
     <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
           <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
-          <a href="../index.html">OSCILATE</a>
+          <a href="../index.html">oscilate</a>
       </nav>
 
       <div class="wy-nav-content">
@@ -177,7 +178,7 @@ This configuration was studied by Nayfeh and Mook <span class="bibtex-citation" 
 <span class="linenos">14</span>
 <span class="linenos">15</span><span class="c1"># Dynamical system</span>
 <span class="linenos">16</span><span class="n">Eq</span>  <span class="o">=</span> <span class="n">x</span><span class="o">.</span><span class="n">diff</span><span class="p">(</span><span class="n">t</span><span class="p">,</span><span class="mi">2</span><span class="p">)</span> <span class="o">+</span> <span class="n">omega0</span><span class="o">**</span><span class="mi">2</span><span class="o">*</span><span class="n">x</span> <span class="o">+</span> <span class="n">gamma</span><span class="o">*</span><span class="n">x</span><span class="o">**</span><span class="mi">3</span> <span class="o">+</span> <span class="n">c</span><span class="o">*</span><span class="n">x</span><span class="o">.</span><span class="n">diff</span><span class="p">(</span><span class="n">t</span><span class="p">)</span> <span class="c1"># Equation (unforced)</span>
-<span class="linenos">17</span><span class="n">dyn</span> <span class="o">=</span> <span class="n">MMS</span><span class="o">.</span><span class="n">Dynamical_system</span><span class="p">(</span><span class="n">t</span><span class="p">,</span> <span class="n">x</span><span class="p">,</span> <span class="n">Eq</span><span class="p">,</span> <span class="n">omega0</span><span class="p">,</span> <span class="n">F</span><span class="o">=</span><span class="n">F</span><span class="p">)</span>
+<span class="linenos">17</span><span class="n">dyn</span> <span class="o">=</span> <span class="n">MMS</span><span class="o">.</span><span class="n">DynamicalSystem</span><span class="p">(</span><span class="n">t</span><span class="p">,</span> <span class="n">x</span><span class="p">,</span> <span class="n">Eq</span><span class="p">,</span> <span class="n">omega0</span><span class="p">,</span> <span class="n">F</span><span class="o">=</span><span class="n">F</span><span class="p">)</span>
 <span class="linenos">18</span>
 <span class="linenos">19</span><span class="c1"># Initialisation of the MMS sytem</span>
 <span class="linenos">20</span><span class="n">eps</span>            <span class="o">=</span> <span class="n">symbols</span><span class="p">(</span><span class="sa">r</span><span class="s2">"\epsilon"</span><span class="p">,</span> <span class="n">real</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">positive</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span> <span class="c1"># Small parameter epsilon</span>
@@ -189,17 +190,17 @@ This configuration was studied by Nayfeh and Mook <span class="bibtex-citation" 
 <span class="linenos">26</span><span class="n">scaling</span>        <span class="o">=</span> <span class="p">(</span><span class="mi">1</span>    <span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span>
 <span class="linenos">27</span><span class="n">param_scaled</span><span class="p">,</span> <span class="n">sub_scaling</span> <span class="o">=</span> <span class="n">MMS</span><span class="o">.</span><span class="n">scale_parameters</span><span class="p">(</span><span class="n">param_to_scale</span><span class="p">,</span> <span class="n">scaling</span><span class="p">,</span> <span class="n">eps</span><span class="p">)</span>
 <span class="linenos">28</span>
-<span class="linenos">29</span><span class="n">mms</span> <span class="o">=</span> <span class="n">MMS</span><span class="o">.</span><span class="n">Multiple_scales_oscillator</span><span class="p">(</span><span class="n">dyn</span><span class="p">,</span> <span class="n">eps</span><span class="p">,</span> <span class="n">Ne</span><span class="p">,</span> <span class="n">omega_ref</span><span class="p">,</span> <span class="n">sub_scaling</span><span class="p">,</span> <span class="n">ratio_omegaMMS</span><span class="o">=</span><span class="n">ratio_omegaMMS</span><span class="p">)</span>
+<span class="linenos">29</span><span class="n">mms</span> <span class="o">=</span> <span class="n">MMS</span><span class="o">.</span><span class="n">MultipleScalesOscillator</span><span class="p">(</span><span class="n">dyn</span><span class="p">,</span> <span class="n">eps</span><span class="p">,</span> <span class="n">Ne</span><span class="p">,</span> <span class="n">omega_ref</span><span class="p">,</span> <span class="n">sub_scaling</span><span class="p">,</span> <span class="n">ratio_omegaMMS</span><span class="o">=</span><span class="n">ratio_omegaMMS</span><span class="p">)</span>
 <span class="linenos">30</span>
 <span class="linenos">31</span><span class="c1"># Application of the MMS</span>
 <span class="linenos">32</span><span class="n">mms</span><span class="o">.</span><span class="n">apply_MMS</span><span class="p">(</span><span class="n">orders_polar</span><span class="o">=</span><span class="s2">"all"</span><span class="p">)</span>
 <span class="linenos">33</span>
 <span class="linenos">34</span><span class="c1"># Evaluation at steady state</span>
-<span class="linenos">35</span><span class="n">ss</span> <span class="o">=</span> <span class="n">MMS</span><span class="o">.</span><span class="n">Steady_state</span><span class="p">(</span><span class="n">mms</span><span class="p">)</span>
+<span class="linenos">35</span><span class="n">ss</span> <span class="o">=</span> <span class="n">MMS</span><span class="o">.</span><span class="n">SteadyState</span><span class="p">(</span><span class="n">mms</span><span class="p">)</span>
 <span class="linenos">36</span>
 <span class="linenos">37</span><span class="c1"># Solve the evolution equations for a given dof</span>
 <span class="linenos">38</span><span class="n">solve_dof</span> <span class="o">=</span> <span class="mi">0</span> <span class="c1"># dof to solve for</span>
-<span class="linenos">39</span><span class="n">ss</span><span class="o">.</span><span class="n">solve_bbc</span><span class="p">(</span><span class="n">solve_dof</span><span class="o">=</span><span class="n">solve_dof</span><span class="p">,</span> <span class="n">c</span><span class="o">=</span><span class="n">param_scaled</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">])</span>
+<span class="linenos">39</span><span class="n">ss</span><span class="o">.</span><span class="n">solve_BBC</span><span class="p">(</span><span class="n">solve_dof</span><span class="o">=</span><span class="n">solve_dof</span><span class="p">,</span> <span class="n">c</span><span class="o">=</span><span class="n">param_scaled</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">])</span>
 <span class="linenos">40</span><span class="n">ss</span><span class="o">.</span><span class="n">solve_forced</span><span class="p">(</span><span class="n">solve_dof</span><span class="o">=</span><span class="n">solve_dof</span><span class="p">)</span>
 <span class="linenos">41</span>
 <span class="linenos">42</span><span class="c1"># Plot the steady state results</span>
@@ -214,9 +215,9 @@ This configuration was studied by Nayfeh and Mook <span class="bibtex-citation" 
 <span class="linenos">51</span>             <span class="p">(</span><span class="n">dyn</span><span class="o">.</span><span class="n">forcing</span><span class="o">.</span><span class="n">F</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">)]</span>
 <span class="linenos">52</span>
 <span class="linenos">53</span><span class="c1"># Frequency response</span>
-<span class="linenos">54</span><span class="n">BBC</span> <span class="o">=</span> <span class="n">MMS</span><span class="o">.</span><span class="n">visualisation</span><span class="o">.</span><span class="n">Backbone_curve</span><span class="p">(</span><span class="n">mms</span><span class="p">,</span> <span class="n">ss</span><span class="p">,</span> <span class="n">dyn</span><span class="p">,</span> <span class="n">param_FRC</span><span class="p">)</span>
-<span class="linenos">55</span><span class="n">FRC</span> <span class="o">=</span> <span class="n">MMS</span><span class="o">.</span><span class="n">visualisation</span><span class="o">.</span><span class="n">Frequency_response_curve</span><span class="p">(</span><span class="n">mms</span><span class="p">,</span> <span class="n">ss</span><span class="p">,</span> <span class="n">dyn</span><span class="p">,</span> <span class="n">param_FRC</span><span class="p">,</span> <span class="n">bif</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
-<span class="linenos">56</span><span class="n">figs</span> <span class="o">=</span> <span class="n">FRC</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">ss</span><span class="o">=</span><span class="n">ss</span><span class="p">,</span> <span class="n">bbc</span><span class="o">=</span><span class="n">BBC</span><span class="p">)</span>
+<span class="linenos">54</span><span class="n">BBC</span> <span class="o">=</span> <span class="n">MMS</span><span class="o">.</span><span class="n">visualisation</span><span class="o">.</span><span class="n">BackboneCurve</span><span class="p">(</span><span class="n">mms</span><span class="p">,</span> <span class="n">ss</span><span class="p">,</span> <span class="n">dyn</span><span class="p">,</span> <span class="n">param_FRC</span><span class="p">)</span>
+<span class="linenos">55</span><span class="n">FRC</span> <span class="o">=</span> <span class="n">MMS</span><span class="o">.</span><span class="n">visualisation</span><span class="o">.</span><span class="n">FrequencyResponseCurve</span><span class="p">(</span><span class="n">mms</span><span class="p">,</span> <span class="n">ss</span><span class="p">,</span> <span class="n">dyn</span><span class="p">,</span> <span class="n">param_FRC</span><span class="p">,</span> <span class="n">bif</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+<span class="linenos">56</span><span class="n">figs</span> <span class="o">=</span> <span class="n">FRC</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">ss</span><span class="o">=</span><span class="n">ss</span><span class="p">,</span> <span class="n">BBC</span><span class="o">=</span><span class="n">BBC</span><span class="p">)</span>
 <span class="linenos">57</span><span class="p">[</span><span class="n">fig</span><span class="o">.</span><span class="n">get_axes</span><span class="p">()[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">set_xlim</span><span class="p">(</span><span class="mf">0.32</span><span class="p">,</span> <span class="mf">0.38</span><span class="p">)</span> <span class="k">for</span> <span class="n">fig</span> <span class="ow">in</span> <span class="n">figs</span> <span class="p">]</span>
 <span class="linenos">58</span>
 <span class="linenos">59</span><span class="c1"># %%</span>

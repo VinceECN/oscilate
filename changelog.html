@@ -1,0 +1,305 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="./">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Changelog &mdash; oscilate 1.0.7 documentation</title>
+      <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="_static/copybutton.css?v=76b2166b" />
+
+  
+      <script src="_static/jquery.js?v=5d32c60e"></script>
+      <script src="_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="_static/documentation_options.js?v=46dfa7f5"></script>
+      <script src="_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="_static/copybutton.js?v=f281be69"></script>
+    <script src="_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="genindex.html" />
+    <link rel="search" title="Search" href="search.html" />
+    <link rel="next" title="References" href="references.html" />
+    <link rel="prev" title="Citation" href="citation.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="index.html" class="icon icon-home">
+            oscilate
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Contents:</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="readme.html">README</a></li>
+<li class="toctree-l1"><a class="reference internal" href="mms.html">The Method of Multiple Scales</a></li>
+<li class="toctree-l1"><a class="reference internal" href="architecture.html">Main module architecture</a></li>
+<li class="toctree-l1"><a class="reference internal" href="modules.html">Modules</a></li>
+<li class="toctree-l1"><a class="reference internal" href="install.html">Installation guide</a></li>
+<li class="toctree-l1"><a class="reference internal" href="examples.html">Application examples</a></li>
+<li class="toctree-l1"><a class="reference internal" href="sympy_basics.html">SymPy basics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="citation.html">Citation</a></li>
+<li class="toctree-l1 current"><a class="current reference internal" href="#">Changelog</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="#unreleased">[Unreleased]</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#added">Added</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#changed">Changed</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#fixed">Fixed</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#removed">Removed</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="#id1">[1.0.4] - 2025-10-11</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#id2">Added</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="#id3">[1.0.5] - 2026-03-13</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#added-in-the-documentation">Added in the documentation</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#changes-in-the-code">Changes in the code</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#general-changes">General changes</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="#id4">[1.0.6] - 2026-06-05</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#id5">Added in the documentation</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#id6">Changes in the code</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#changes-in-the-examples">Changes in the examples</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#id7">General changes</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="#id8">[1.0.7] - 2026-09-14</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="references.html">References</a></li>
+<li class="toctree-l1"><a class="reference internal" href="logo.html">Logo</a></li>
+<li class="toctree-l1"><a class="reference internal" href="license.html">License</a></li>
+<li class="toctree-l1"><a class="reference internal" href="notice.html">Legal notices</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="index.html">oscilate</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="index.html" class="icon icon-home" aria-label="Home"></a></li>
+      <li class="breadcrumb-item active">Changelog</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="_sources/changelog.md.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section class="tex2jax_ignore mathjax_ignore" id="changelog">
+<h1>Changelog<a class="headerlink" href="#changelog" title="Link to this heading"></a></h1>
+<p>All notable changes to this project will be documented in this file.</p>
+<p>The format is based on <a class="reference external" href="https://keepachangelog.com/en/1.0.0/">Keep a Changelog</a>,
+and this project adheres to <a class="reference external" href="https://semver.org/spec/v2.0.0.html">Semantic Versioning</a>.</p>
+<section id="unreleased">
+<h2>[Unreleased]<a class="headerlink" href="#unreleased" title="Link to this heading"></a></h2>
+<section id="added">
+<h3>Added<a class="headerlink" href="#added" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p>Tests (pytest, in <code class="docutils literal notranslate"><span class="pre">tests/</span></code>): function-level tests of each module, and regression tests of the systems of
+the examples against stored reference results (<code class="docutils literal notranslate"><span class="pre">tests/MMS/references/</span></code>). The default run takes about
+1 min; <code class="docutils literal notranslate"><span class="pre">--runslow</span></code> adds the slow systems, <code class="docutils literal notranslate"><span class="pre">--examples</span></code> the tests of the examples.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">CITATION.cff</span></code> (citation metadata for GitHub and Zenodo).</p></li>
+<li><p>The changelog in the documentation.</p></li>
+</ul>
+</section>
+<section id="changed">
+<h3>Changed<a class="headerlink" href="#changed" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p>The project is called oscilate (no capital letters), like the package: new URLs of the repository
+(https://github.com/VinceECN/oscilate) and of the documentation (https://vinceecn.github.io/oscilate/).</p></li>
+<li><p>Packaging: <code class="docutils literal notranslate"><span class="pre">pyproject.toml</span></code> only. The version is written in <code class="docutils literal notranslate"><span class="pre">pyproject.toml</span></code> only; <code class="docutils literal notranslate"><span class="pre">oscilate.__version__</span></code>
+is read from the metadata of the installed package.</p></li>
+<li><p>Python 3.10 or later is required.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">ipython</span></code> is no longer listed as a dependency (it is installed with <code class="docutils literal notranslate"><span class="pre">ipykernel</span></code>).</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">requirements.txt</span></code> is saved in UTF-8 (it was UTF-16).</p></li>
+<li><p>The logo reads “oscilate”, and its text is converted to paths (displayed the same without its fonts).</p></li>
+<li><p>Documentation: module docstrings (notations, workflow), numpy-style docstrings completed (types, defaults,
+stored results), architecture diagram with the new class names.</p></li>
+<li><p><strong>Breaking:</strong> classes renamed in PascalCase (acronyms in capitals): <code class="docutils literal notranslate"><span class="pre">Dynamical_system</span></code> -&gt; <code class="docutils literal notranslate"><span class="pre">DynamicalSystem</span></code>,
+<code class="docutils literal notranslate"><span class="pre">Multiple_scales_system</span></code> -&gt; <code class="docutils literal notranslate"><span class="pre">MultipleScalesSystem</span></code>, <code class="docutils literal notranslate"><span class="pre">Multiple_scales_oscillator</span></code> -&gt; <code class="docutils literal notranslate"><span class="pre">MultipleScalesOscillator</span></code>,
+<code class="docutils literal notranslate"><span class="pre">Multiple_scales_complex</span></code> -&gt; <code class="docutils literal notranslate"><span class="pre">MultipleScalesComplex</span></code>, <code class="docutils literal notranslate"><span class="pre">Steady_state</span></code> -&gt; <code class="docutils literal notranslate"><span class="pre">SteadyState</span></code>, <code class="docutils literal notranslate"><span class="pre">Backbone_curve</span></code> -&gt;
+<code class="docutils literal notranslate"><span class="pre">BackboneCurve</span></code>, <code class="docutils literal notranslate"><span class="pre">Frequency_response_curve</span></code> -&gt; <code class="docutils literal notranslate"><span class="pre">FrequencyResponseCurve</span></code>, <code class="docutils literal notranslate"><span class="pre">Amplitude_response_curve</span></code> -&gt;
+<code class="docutils literal notranslate"><span class="pre">AmplitudeResponseCurve</span></code>, <code class="docutils literal notranslate"><span class="pre">Transient_response</span></code> -&gt; <code class="docutils literal notranslate"><span class="pre">TransientResponse</span></code>, <code class="docutils literal notranslate"><span class="pre">Limit_cycle</span></code> -&gt; <code class="docutils literal notranslate"><span class="pre">LimitCycle</span></code>, and the
+result classes (<code class="docutils literal notranslate"><span class="pre">Sol_SS</span></code> -&gt; <code class="docutils literal notranslate"><span class="pre">SolSS</span></code>, <code class="docutils literal notranslate"><span class="pre">Sol_forced</span></code> -&gt; <code class="docutils literal notranslate"><span class="pre">SolForced</span></code>, <code class="docutils literal notranslate"><span class="pre">Sol_bbc</span></code> -&gt; <code class="docutils literal notranslate"><span class="pre">SolBBC</span></code>, <code class="docutils literal notranslate"><span class="pre">Sol_LC</span></code> -&gt; <code class="docutils literal notranslate"><span class="pre">SolLC</span></code>,
+<code class="docutils literal notranslate"><span class="pre">Coord_MMS_oscillator</span></code> -&gt; <code class="docutils literal notranslate"><span class="pre">CoordMMSOscillator</span></code>, …).</p></li>
+<li><p><strong>Breaking:</strong> the acronym BBC (backbone curve) is written in capitals, like LC: <code class="docutils literal notranslate"><span class="pre">solve_bbc</span></code> -&gt; <code class="docutils literal notranslate"><span class="pre">solve_BBC</span></code>
+(and <code class="docutils literal notranslate"><span class="pre">solve_BBC_x</span></code>, <code class="docutils literal notranslate"><span class="pre">solve_BBC_xmax</span></code>), <code class="docutils literal notranslate"><span class="pre">ss.sol_bbc</span></code> -&gt; <code class="docutils literal notranslate"><span class="pre">ss.sol_BBC</span></code>, <code class="docutils literal notranslate"><span class="pre">sol_type=&quot;bbc&quot;</span></code> -&gt; <code class="docutils literal notranslate"><span class="pre">sol_type=&quot;BBC&quot;</span></code>
+(<code class="docutils literal notranslate"><span class="pre">bifurcation_curves</span></code>, <code class="docutils literal notranslate"><span class="pre">trace_curves</span></code>), <code class="docutils literal notranslate"><span class="pre">FrequencyResponseCurve.plot(bbc=...)</span></code> -&gt; <code class="docutils literal notranslate"><span class="pre">plot(BBC=...)</span></code>.</p></li>
+<li><p><strong>Breaking:</strong> functions renamed: <code class="docutils literal notranslate"><span class="pre">Chain_rule_dfdt</span></code> -&gt; <code class="docutils literal notranslate"><span class="pre">chain_rule_dfdt</span></code>, <code class="docutils literal notranslate"><span class="pre">Chain_rule_d2fdt2</span></code> -&gt;
+<code class="docutils literal notranslate"><span class="pre">chain_rule_d2fdt2</span></code>, <code class="docutils literal notranslate"><span class="pre">Jacobian_polar</span></code> -&gt; <code class="docutils literal notranslate"><span class="pre">jacobian_polar</span></code>, <code class="docutils literal notranslate"><span class="pre">Jacobian_cartesian</span></code> -&gt; <code class="docutils literal notranslate"><span class="pre">jacobian_cartesian</span></code>,
+<code class="docutils literal notranslate"><span class="pre">numpise_*</span></code> -&gt; <code class="docutils literal notranslate"><span class="pre">evaluate_*</span></code> (in <code class="docutils literal notranslate"><span class="pre">visualisation</span></code>).</p></li>
+</ul>
+</section>
+<section id="fixed">
+<h3>Fixed<a class="headerlink" href="#fixed" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">solve_transient</span></code> without initial conditions: the default dict of initial conditions was shared by all the
+calls (filled by the first one). The mutable defaults of <code class="docutils literal notranslate"><span class="pre">solve_bbc</span></code> (<code class="docutils literal notranslate"><span class="pre">c</span></code>) and <code class="docutils literal notranslate"><span class="pre">stability_analysis_forced</span></code>
+(<code class="docutils literal notranslate"><span class="pre">kwargs_bif</span></code>) are replaced by <code class="docutils literal notranslate"><span class="pre">None</span></code> as well.</p></li>
+</ul>
+</section>
+<section id="removed">
+<h3>Removed<a class="headerlink" href="#removed" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">setup.cfg</span></code>, <code class="docutils literal notranslate"><span class="pre">update_version.py</span></code> and <code class="docutils literal notranslate"><span class="pre">oscilate/__version__.py</span></code>.</p></li>
+</ul>
+</section>
+</section>
+<section id="id1">
+<h2>[1.0.4] - 2025-10-11<a class="headerlink" href="#id1" title="Link to this heading"></a></h2>
+<section id="id2">
+<h3>Added<a class="headerlink" href="#id2" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p>Links in the README</p></li>
+<li><p>Separate readme files (md for GitHub, 2 .rst for PyPI and for the doc itself)</p></li>
+<li><p>Make The install guide separate from readme</p></li>
+<li><p>Reduce the readme size and point to the doc</p></li>
+</ul>
+</section>
+</section>
+<section id="id3">
+<h2>[1.0.5] - 2026-03-13<a class="headerlink" href="#id3" title="Link to this heading"></a></h2>
+<section id="added-in-the-documentation">
+<h3>Added in the documentation<a class="headerlink" href="#added-in-the-documentation" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p>Figures to illustrate the oscillators</p></li>
+<li><p>Minor corrections in the equations and text</p></li>
+<li><p>A doc page to describe the MMS rather than relying on the classes doc</p></li>
+<li><p>The Van der Pol example was extended with a transient solution and plots</p></li>
+<li><p>The package tree is now in the readme</p></li>
+</ul>
+</section>
+<section id="changes-in-the-code">
+<h3>Changes in the code<a class="headerlink" href="#changes-in-the-code" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p>The organisation is different: the MMS.py file was replaced by an MMS/ folder, containing the sub-modules dyn_sys.py, mms.py, steady_state.py and visualisation.py</p></li>
+<li><p>The sol class attributes were modified to be clearer, typically using an O when refering to lists containing solutions at each orders. Similar changes were performed in the code.</p></li>
+<li><p>The rewritting of solutions in polar coordinates was improved for a better visualisation</p></li>
+<li><p>Distinguish between actual simple bifurcation curves and trace curves</p></li>
+</ul>
+</section>
+<section id="general-changes">
+<h3>General changes<a class="headerlink" href="#general-changes" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p>Add an AUTHORS file for HAL</p></li>
+<li><p>Add a SWHID to point to SoftwareHeritage</p></li>
+</ul>
+</section>
+</section>
+<section id="id4">
+<h2>[1.0.6] - 2026-06-05<a class="headerlink" href="#id4" title="Link to this heading"></a></h2>
+<section id="id5">
+<h3>Added in the documentation<a class="headerlink" href="#id5" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p>Added a doc link at the beginning of the README files</p></li>
+<li><p>Added the references section</p></li>
+<li><p>Detailed the complex form approach, with corrections to local hyperlinks and standalone reference directives</p></li>
+<li><p>Added a citation for the normal form approach with the Duffing in complex MMS form</p></li>
+<li><p>Clarified code output in the Duffing example</p></li>
+<li><p>Corrected the phase expression in the steady state part of the doc</p></li>
+</ul>
+</section>
+<section id="id6">
+<h3>Changes in the code<a class="headerlink" href="#id6" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p>Implemented the complex form of the MMS</p></li>
+<li><p>Added <code class="docutils literal notranslate"><span class="pre">Multiple_scales_system</span></code> subclasses dedicated to the MMS form, either oscillator or complex</p></li>
+<li><p>Split <code class="docutils literal notranslate"><span class="pre">mms.sol</span></code> into <code class="docutils literal notranslate"><span class="pre">.sol</span></code> and <code class="docutils literal notranslate"><span class="pre">.sol_transient</span></code>; introduced <code class="docutils literal notranslate"><span class="pre">sol_forced</span></code>, <code class="docutils literal notranslate"><span class="pre">sol_bbc</span></code>, <code class="docutils literal notranslate"><span class="pre">sol_LC</span></code> in steady state</p></li>
+<li><p>Implemented computation of transient trajectories and limit cycles</p></li>
+<li><p>Added harmonic decomposition of solutions</p></li>
+<li><p>Split the backbone curve from the FRC in the visualisation module</p></li>
+<li><p>In the reconstruction of x, replace missing polar form terms from the asymptotic series by zero instead of skipping. Also, <code class="docutils literal notranslate"><span class="pre">order_polar</span></code> replaces <code class="docutils literal notranslate"><span class="pre">rewrite_polar</span></code></p></li>
+<li><p>Changed the representation of x and z solutions</p></li>
+<li><p>Made visualisation classes more flexible and intuitive</p></li>
+<li><p>Removed the 3rd order polynomial solver from <code class="docutils literal notranslate"><span class="pre">steady_state.solve_F</span></code> (used for the superharmonic Duffing), as it was not working reliably</p></li>
+<li><p>Changed prints in <code class="docutils literal notranslate"><span class="pre">mms.py</span></code> and <code class="docutils literal notranslate"><span class="pre">visualisation.py</span></code></p></li>
+</ul>
+</section>
+<section id="changes-in-the-examples">
+<h3>Changes in the examples<a class="headerlink" href="#changes-in-the-examples" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p>Added a complex form example for the Duffing oscillator</p></li>
+<li><p>Extended examples with frequency plots for the superharmonic Duffing</p></li>
+<li><p>Added a time signal to the Van der Pol example</p></li>
+<li><p>Updated all examples to use <code class="docutils literal notranslate"><span class="pre">order_polar</span></code> (replacing <code class="docutils literal notranslate"><span class="pre">rewrite_polar</span></code>) and the split FRC/BBC visualisation</p></li>
+<li><p>Added SVG plots for application examples</p></li>
+<li><p>Reviewed and improved existing examples, added high-order nonlinearity example</p></li>
+</ul>
+</section>
+<section id="id7">
+<h3>General changes<a class="headerlink" href="#id7" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p>Renamed <code class="docutils literal notranslate"><span class="pre">Duffing_SupH_plots</span></code> to <code class="docutils literal notranslate"><span class="pre">Duffing_supH_plots</span></code></p></li>
+<li><p>Added more description to the GitHub repo</p></li>
+</ul>
+</section>
+</section>
+<section id="id8">
+<h2>[1.0.7] - 2026-09-14<a class="headerlink" href="#id8" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p>Correct a bug on the visualisation of the backbone curve</p></li>
+<li><p>Add a logo</p></li>
+</ul>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="citation.html" class="btn btn-neutral float-left" title="Citation" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="references.html" class="btn btn-neutral float-right" title="References" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2025, Vincent MAHE.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

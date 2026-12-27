@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>oscilate.MMS.mms &mdash; OSCILATE 0.0.0 documentation</title>
+  <title>oscilate.MMS.mms &mdash; oscilate 1.0.7 documentation</title>
       <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=b86133f3" />
       <link rel="stylesheet" type="text/css" href="../../../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../../../_static/copybutton.css?v=76b2166b" />
@@ -13,7 +13,7 @@
   
       <script src="../../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../../_static/documentation_options.js?v=7026087e"></script>
+      <script src="../../../_static/documentation_options.js?v=46dfa7f5"></script>
       <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -32,7 +32,7 @@
           
           
           <a href="../../../index.html" class="icon icon-home">
-            OSCILATE
+            oscilate
           </a>
 <div role="search">
   <form id="rtd-search-form" class="wy-form" action="../../../search.html" method="get">
@@ -52,6 +52,7 @@
 <li class="toctree-l1"><a class="reference internal" href="../../../examples.html">Application examples</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../../sympy_basics.html">SymPy basics</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../../citation.html">Citation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../changelog.html">Changelog</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../../references.html">References</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../../logo.html">Logo</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../../license.html">License</a></li>
@@ -64,7 +65,7 @@
 
     <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
           <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
-          <a href="../../../index.html">OSCILATE</a>
+          <a href="../../../index.html">oscilate</a>
       </nav>
 
       <div class="wy-nav-content">
@@ -84,24 +85,48 @@
              
   <h1>Source code for oscilate.MMS.mms</h1><div class="highlight"><pre>
 <span></span><span class="c1"># -*- coding: utf-8 -*-</span>
+<span class="sa">r</span><span class="sd">"""</span>
+<span class="sd">Base class of the Method of Multiple Scales (MMS), shared by its oscillator and complex forms.</span>
+
+<span class="sd">The MMS seeks the response of the :class:`~oscilate.MMS.dyn_sys.DynamicalSystem` as an asymptotic series in the</span>
+<span class="sd">small parameter :math:`\epsilon`, truncated at the order :math:`N_e`, with the time scales</span>
+<span class="sd">:math:`t_n = \epsilon^n t`, :math:`n = 0, \dots, N_e`. Secular terms are removed at each order, which gives the</span>
+<span class="sd">modulation equations of the amplitudes and phases. See :ref:`mms`.</span>
+
+<span class="sd">Notations</span>
+<span class="sd">---------</span>
+<span class="sd">* :math:`\omega_{\textrm{ref}}`: reference frequency; :math:`\omega_{\textrm{MMS}} = r_{\textrm{MMS}}</span>
+<span class="sd">  \omega_{\textrm{ref}}`: frequency around which the MMS is applied; :math:`\omega = \omega_{\textrm{MMS}} +</span>
+<span class="sd">  \epsilon \sigma`: response frequency, with the detuning :math:`\sigma`.</span>
+<span class="sd">* :math:`\omega_i \approx r_i \omega_{\textrm{ref}}`: internal resonances (`ratio_omega_osc`), with the</span>
+<span class="sd">  detunings :math:`\delta_i`.</span>
+<span class="sd">* :math:`A_i`: complex amplitudes; :math:`a_i`, :math:`\beta_i`: polar amplitudes and (autonomous) phases.</span>
+<span class="sd">  They are functions of the slow times in ``coord.a``, ``coord.beta``, and of :math:`t` after reconstitution</span>
+<span class="sd">  in ``coord.at``, ``coord.betat``, used by the modulation equations ``sol.fa`` (:math:`\dot{a}_i`) and</span>
+<span class="sd">  ``sol.fbeta`` (:math:`a_i \dot{\beta}_i`).</span>
+<span class="sd">* Solutions per order in ``sol.xO[dof][order]``, rewritten in polar form in ``sol.xO_polar`` and ``sol.x``.</span>
+
+<span class="sd">Workflow</span>
+<span class="sd">--------</span>
+<span class="sd">1. :func:`scale_parameters`: scaling of the small parameters by :math:`\epsilon`.</span>
+<span class="sd">2. :class:`MultipleScalesSystem` (through its subclasses</span>
+<span class="sd">   :class:`~oscilate.MMS.mms_oscillator.MultipleScalesOscillator` and</span>
+<span class="sd">   :class:`~oscilate.MMS.mms_complex.MultipleScalesComplex`): time scales and frequencies.</span>
+<span class="sd">3. ``apply_MMS`` (in the subclasses): equations at each order, secular conditions, then the shared steps of</span>
+<span class="sd">   :meth:`MultipleScalesSystem.apply_MMS_shared` (polar coordinates, modulation equations, reconstitution)</span>
+<span class="sd">   and the polar form of the solution (:meth:`MultipleScalesSystem.sol_x_polar`).</span>
+<span class="sd">4. :meth:`MultipleScalesSystem.solve_transient`: transient response, optional.</span>
 <span class="sd">"""</span>
-<span class="sd">Started on Tue Feb 15 17:25:59 2022</span>
 
-<span class="sd">@author: Vincent MAHE</span>
-
-<span class="sd">Analyse systems of coupled nonlinear equations using the Method of Multiple Scales (MMS).</span>
-<span class="sd">This sub-module defines the multiple scales system from the dynamical one, and allows to apply the MMS.</span>
-<span class="sd">"""</span>
-
-<span class="c1">#%% Imports and initialisation</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">sympy</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span><span class="n">exp</span><span class="p">,</span> <span class="n">I</span><span class="p">,</span> <span class="n">re</span><span class="p">,</span> <span class="n">im</span><span class="p">,</span> <span class="n">Rational</span><span class="p">,</span> <span class="n">sqrt</span><span class="p">,</span>
-                   <span class="n">symbols</span><span class="p">,</span> <span class="n">Symbol</span><span class="p">,</span> <span class="n">Function</span><span class="p">,</span> <span class="n">Expr</span><span class="p">,</span> <span class="n">sympify</span><span class="p">,</span> <span class="n">simplify</span><span class="p">,</span> 
-                   <span class="n">solve</span><span class="p">,</span> <span class="n">dsolve</span><span class="p">,</span> <span class="n">cos</span><span class="p">,</span> <span class="n">sin</span><span class="p">,</span> <span class="n">tan</span><span class="p">,</span> <span class="n">atan</span><span class="p">,</span> <span class="n">sympify</span><span class="p">,</span> <span class="n">Mod</span><span class="p">)</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">sympy.simplify.fu</span><span class="w"> </span><span class="kn">import</span> <span class="n">TR5</span><span class="p">,</span> <span class="n">TR8</span><span class="p">,</span> <span class="n">TR10</span>
+<span class="c1">#%% Imports</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">itertools</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Union</span><span class="p">,</span> <span class="n">TYPE_CHECKING</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">TYPE_CHECKING</span><span class="p">,</span> <span class="n">Union</span>
 
-<span class="c1">#%% Classes and functions</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sympy</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span><span class="n">Expr</span><span class="p">,</span> <span class="n">Function</span><span class="p">,</span> <span class="n">I</span><span class="p">,</span> <span class="n">Mod</span><span class="p">,</span> <span class="n">Rational</span><span class="p">,</span> <span class="n">Symbol</span><span class="p">,</span> <span class="n">atan</span><span class="p">,</span> <span class="n">cos</span><span class="p">,</span> <span class="n">dsolve</span><span class="p">,</span> <span class="n">exp</span><span class="p">,</span> <span class="n">im</span><span class="p">,</span> <span class="n">re</span><span class="p">,</span> <span class="n">simplify</span><span class="p">,</span> <span class="n">sin</span><span class="p">,</span>
+                   <span class="n">solve</span><span class="p">,</span> <span class="n">sqrt</span><span class="p">,</span> <span class="n">symbols</span><span class="p">,</span> <span class="n">sympify</span><span class="p">,</span> <span class="n">tan</span><span class="p">)</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sympy.simplify.fu</span><span class="w"> </span><span class="kn">import</span> <span class="n">TR5</span><span class="p">,</span> <span class="n">TR8</span><span class="p">,</span> <span class="n">TR10</span>
+
+<span class="c1">#%% Scaling of the parameters</span>
 <div class="viewcode-block" id="scale_parameters">
 <a class="viewcode-back" href="../../../modules.html#oscilate.MMS.mms.scale_parameters">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">scale_parameters</span><span class="p">(</span><span class="n">param</span><span class="p">,</span> <span class="n">scaling</span><span class="p">,</span> <span class="n">eps</span><span class="p">):</span>
@@ -119,9 +144,9 @@
 
 <span class="sd">    Returns</span>
 <span class="sd">    -------</span>
-<span class="sd">    param_scaled: list of sympy.Symbol and/or sympy.Function</span>
+<span class="sd">    param_scaled : list of sympy.Symbol and/or sympy.Function</span>
 <span class="sd">        Scaled parameters.</span>
-<span class="sd">    sub_scaling: list of 2 lists of tuple</span>
+<span class="sd">    sub_scaling : list of 2 lists of tuple</span>
 <span class="sd">        Substitutions from scaled to unscaled parameters and vice-versa. </span>
 
 <span class="sd">        - :math:`1^{\text{st}}` list: The substitutions to do to introduce the scaled parameters in an expression.</span>
@@ -150,12 +175,47 @@
         
     <span class="k">return</span> <span class="n">param_scaled</span><span class="p">,</span> <span class="n">sub_scaling</span></div>
 
-            
-<div class="viewcode-block" id="Substitutions_MMS">
-<a class="viewcode-back" href="../../../modules.html#oscilate.MMS.mms.Substitutions_MMS">[docs]</a>
-<span class="k">class</span><span class="w"> </span><span class="nc">Substitutions_MMS</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""</span>
+
+
+<span class="c1">#%% Containers of the substitutions, forcing and solutions</span>
+<div class="viewcode-block" id="SubstitutionsMMS">
+<a class="viewcode-back" href="../../../modules.html#oscilate.MMS.mms.SubstitutionsMMS">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">SubstitutionsMMS</span><span class="p">:</span>
+<span class="w">    </span><span class="sa">r</span><span class="sd">"""</span>
 <span class="sd">    Substitutions used in the MMS.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    sub_t : list of tuple</span>
+<span class="sd">        Substitutions :math:`\epsilon^n t \to t_n`, see :meth:`MultipleScalesSystem.time_scales`.</span>
+<span class="sd">    sub_scaling : list of 2 lists of tuple</span>
+<span class="sd">        Substitutions introducing the scaled parameters, and back to the unscaled ones (see</span>
+<span class="sd">        :func:`scale_parameters`).</span>
+<span class="sd">    sub_omega : tuple</span>
+<span class="sd">        Substitution :math:`\omega \to \omega_{\textrm{MMS}} + \epsilon \sigma`.</span>
+<span class="sd">    sub_sigma : tuple</span>
+<span class="sd">        Substitution :math:`\sigma \to (\omega - \omega_{\textrm{MMS}}) / \epsilon`.</span>
+
+<span class="sd">    Attributes</span>
+<span class="sd">    ----------</span>
+<span class="sd">    sub_t, sub_omega, sub_sigma</span>
+<span class="sd">        The parameters.</span>
+<span class="sd">    sub_scaling, sub_scaling_back : list of tuple</span>
+<span class="sd">        The two lists of `sub_scaling`.</span>
+<span class="sd">    sub_omegas : list of tuple</span>
+<span class="sd">        Natural frequencies :math:`\omega_i` in terms of :math:`\omega_{\textrm{ref}}`, see</span>
+<span class="sd">        :meth:`MultipleScalesSystem.oscillators_frequencies`.</span>
+<span class="sd">    sub_x, sub_xO_t : list of tuple</span>
+<span class="sd">        Asymptotic series of the coordinates, see the ``asymptotic_series`` methods of the subclasses.</span>
+<span class="sd">    sub_xO : list of tuple</span>
+<span class="sd">        Solutions at each order.</span>
+<span class="sd">    sub_B : list</span>
+<span class="sd">        Amplitudes of the particular leading-order solutions.</span>
+<span class="sd">    sub_A, sub_phi, sub_beta : list of tuple</span>
+<span class="sd">        Polar coordinates :math:`A_i = a_i e^{\textrm{j} \phi_i} / 2`, and the autonomous phases (see</span>
+<span class="sd">        :meth:`MultipleScalesSystem.polar_coordinates` and :meth:`MultipleScalesSystem.autonomous_phases`).</span>
+<span class="sd">    sub_tS_to_t_func : list of tuple</span>
+<span class="sd">        Amplitudes and phases of the slow times to their functions of :math:`t` (reconstitution).</span>
 <span class="sd">    """</span>
 
     <span class="c1"># Class-level annotations for pyreverse</span>
@@ -183,19 +243,28 @@
         <span class="bp">self</span><span class="o">.</span><span class="n">sub_sigma</span>        <span class="o">=</span> <span class="n">sub_sigma</span></div>
 
         
-<div class="viewcode-block" id="Forcing_MMS">
-<a class="viewcode-back" href="../../../modules.html#oscilate.MMS.mms.Forcing_MMS">[docs]</a>
-<span class="k">class</span><span class="w"> </span><span class="nc">Forcing_MMS</span><span class="p">:</span>
+<div class="viewcode-block" id="ForcingMMS">
+<a class="viewcode-back" href="../../../modules.html#oscilate.MMS.mms.ForcingMMS">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">ForcingMMS</span><span class="p">:</span>
 <span class="w">    </span><span class="sa">r</span><span class="sd">"""</span>
-<span class="sd">    Define the forcing on the system as</span>
-<span class="sd">    </span>
-<span class="sd">    - A forcing amplitude `F`</span>
-<span class="sd">    </span>
-<span class="sd">    - A scaling order `f_order` for the forcing</span>
-<span class="sd">    </span>
-<span class="sd">    - Forcing coefficients `fF`</span>
-<span class="sd">    </span>
-<span class="sd">    - Forcing terms (direct or parametric) `forcing_term`</span>
+<span class="sd">    Forcing of the multiple scales system.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    F : sympy.Symbol or 0</span>
+<span class="sd">        Forcing amplitude :math:`F`.</span>
+<span class="sd">    f_order : int</span>
+<span class="sd">        Order of the forcing in :math:`\epsilon`, from the scaling of :math:`F`.</span>
+<span class="sd">    fF : list of sympy.Expr</span>
+<span class="sd">        Forcing coefficients :math:`f_{F,i}`, expanded in :math:`\epsilon`.</span>
+<span class="sd">    forcing_term : list of sympy.Expr</span>
+<span class="sd">        Forcing terms of each equation (direct or parametric), with :math:`\cos(\omega t)` written with complex</span>
+<span class="sd">        exponentials of the time scales.</span>
+
+<span class="sd">    Attributes</span>
+<span class="sd">    ----------</span>
+<span class="sd">    F, f_order, fF, forcing_term</span>
+<span class="sd">        The parameters.</span>
 <span class="sd">    """</span>
 
     <span class="c1"># Class-level annotations for pyreverse</span>
@@ -212,12 +281,38 @@
         <span class="bp">self</span><span class="o">.</span><span class="n">forcing_term</span> <span class="o">=</span> <span class="n">forcing_term</span></div>
 
         
-<div class="viewcode-block" id="Sol_MMS">
-<a class="viewcode-back" href="../../../modules.html#oscilate.MMS.mms.Sol_MMS">[docs]</a>
-<span class="k">class</span><span class="w"> </span><span class="nc">Sol_MMS</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""</span>
-<span class="sd">    Solutions obtained when applying the MMS.</span>
-<span class="sd">    """</span>             
+<div class="viewcode-block" id="SolMMS">
+<a class="viewcode-back" href="../../../modules.html#oscilate.MMS.mms.SolMMS">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">SolMMS</span><span class="p">:</span>
+<span class="w">    </span><span class="sa">r</span><span class="sd">"""</span>
+<span class="sd">    Solutions of the MMS.</span>
+
+<span class="sd">    Attributes</span>
+<span class="sd">    ----------</span>
+<span class="sd">    xO : list of list of sympy.Expr</span>
+<span class="sd">        Solutions :math:`x_{i,n}` at each order :math:`n`, for each oscillator :math:`i`.</span>
+<span class="sd">    zO : list of list of sympy.Expr</span>
+<span class="sd">        Solutions :math:`z_{i,n}` at each order (complex form only).</span>
+<span class="sd">    z : list of sympy.Expr</span>
+<span class="sd">        Complex solutions :math:`z_i` (complex form only).</span>
+<span class="sd">    sec : list of list of sympy.Expr</span>
+<span class="sd">        Secular terms at each order.</span>
+<span class="sd">    DA : list of list of sympy.Expr</span>
+<span class="sd">        Derivatives of the complex amplitudes :math:`A_i` with respect to the slow times, from the secular</span>
+<span class="sd">        conditions.</span>
+<span class="sd">    faO, fbetaO : list of list of sympy.Expr</span>
+<span class="sd">        Modulation equations at each order, of the amplitudes and of the autonomous phases.</span>
+<span class="sd">    fa, fbeta : list of sympy.Expr</span>
+<span class="sd">        Modulation equations after reconstitution: :math:`\dot{a}_i` and :math:`a_i \dot{\beta}_i`.</span>
+<span class="sd">    xO_polar : list of list of sympy.Expr</span>
+<span class="sd">        Solutions at each order in polar form (0 for the orders not rewritten).</span>
+<span class="sd">    x : list of sympy.Expr</span>
+<span class="sd">        Solutions :math:`x_i` in polar form.</span>
+<span class="sd">    orders_polar : list of int</span>
+<span class="sd">        Orders rewritten in polar form.</span>
+<span class="sd">    x_harmonics : list of SolHarmonics</span>
+<span class="sd">        Harmonics of the solutions (complex form).</span>
+<span class="sd">    """</span>
 
     <span class="c1"># Class-level annotations for pyreverse</span>
     <span class="k">if</span> <span class="n">TYPE_CHECKING</span><span class="p">:</span>
@@ -239,12 +334,27 @@
 
 
 
-<div class="viewcode-block" id="Sol_transient">
-<a class="viewcode-back" href="../../../modules.html#oscilate.MMS.mms.Sol_transient">[docs]</a>
-<span class="k">class</span><span class="w"> </span><span class="nc">Sol_transient</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""</span>
-<span class="sd">    Solutions obtained when applying the MMS and solving for the transient response.</span>
-<span class="sd">    """</span>             
+<div class="viewcode-block" id="SolTransient">
+<a class="viewcode-back" href="../../../modules.html#oscilate.MMS.mms.SolTransient">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">SolTransient</span><span class="p">:</span>
+<span class="w">    </span><span class="sa">r</span><span class="sd">"""</span>
+<span class="sd">    Transient response of one oscillator, the others having a zero amplitude.</span>
+
+<span class="sd">    Attributes</span>
+<span class="sd">    ----------</span>
+<span class="sd">    solve_dof : int</span>
+<span class="sd">        The oscillator solved for.</span>
+<span class="sd">    IC : dict</span>
+<span class="sd">        Initial conditions on :math:`a` and :math:`\beta`.</span>
+<span class="sd">    a, beta : sympy.Expr</span>
+<span class="sd">        Amplitude and autonomous phase as functions of :math:`t`.</span>
+<span class="sd">    psi : sympy.Expr</span>
+<span class="sd">        Absolute phase.</span>
+<span class="sd">    omega : sympy.Expr</span>
+<span class="sd">        Instantaneous frequency.</span>
+<span class="sd">    x : sympy.Expr</span>
+<span class="sd">        Response :math:`x(t)`.</span>
+<span class="sd">    """</span>
 
     <span class="c1"># Class-level annotations for pyreverse</span>
     <span class="k">if</span> <span class="n">TYPE_CHECKING</span><span class="p">:</span>
@@ -260,16 +370,29 @@
         <span class="k">pass</span></div>
 
 
-<div class="viewcode-block" id="Sol_harmonics">
-<a class="viewcode-back" href="../../../modules.html#oscilate.MMS.mms.Sol_harmonics">[docs]</a>
-<span class="k">class</span><span class="w"> </span><span class="nc">Sol_harmonics</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""</span>
-<span class="sd">    Harmonic decomposition of the solution.</span>
+<div class="viewcode-block" id="SolHarmonics">
+<a class="viewcode-back" href="../../../modules.html#oscilate.MMS.mms.SolHarmonics">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">SolHarmonics</span><span class="p">:</span>
+<span class="w">    </span><span class="sa">r</span><span class="sd">"""</span>
+<span class="sd">    Harmonic decomposition of a solution :math:`x(t)`.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
-<span class="sd">    x: Expr</span>
-<span class="sd">        The x(t) solution of an oscillator</span>
+<span class="sd">    x : sympy.Expr</span>
+<span class="sd">        The solution :math:`x(t)` of an oscillator.</span>
+<span class="sd">    omega : sympy.Symbol</span>
+<span class="sd">        Frequency :math:`\omega` of the response.</span>
+<span class="sd">    t : sympy.Symbol</span>
+<span class="sd">        Time :math:`t`.</span>
+
+<span class="sd">    Attributes</span>
+<span class="sd">    ----------</span>
+<span class="sd">    harmonics : list of int</span>
+<span class="sd">        Harmonics :math:`h` of :math:`\omega` in `x`.</span>
+<span class="sd">    fourier_coeff : list of tuple of sympy.Expr</span>
+<span class="sd">        Coefficients of :math:`\cos(h \omega t)` and :math:`\sin(h \omega t)` for each harmonic.</span>
+<span class="sd">    ah, betah : list of sympy.Expr</span>
+<span class="sd">        Amplitude and phase of each harmonic.</span>
 <span class="sd">    """</span>
 
     <span class="c1"># Class-level annotations for pyreverse</span>
@@ -303,16 +426,18 @@
         <span class="bp">self</span><span class="o">.</span><span class="n">betah</span>          <span class="o">=</span> <span class="n">betah</span></div>
 
 
-<div class="viewcode-block" id="Multiple_scales_system">
-<a class="viewcode-back" href="../../../modules.html#oscilate.MMS.mms.Multiple_scales_system">[docs]</a>
-<span class="k">class</span><span class="w"> </span><span class="nc">Multiple_scales_system</span><span class="p">:</span>
+
+<span class="c1">#%% Multiple scales system class</span>
+<div class="viewcode-block" id="MultipleScalesSystem">
+<a class="viewcode-back" href="../../../modules.html#oscilate.MMS.mms.MultipleScalesSystem">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">MultipleScalesSystem</span><span class="p">:</span>
 <span class="w">    </span><span class="sa">r</span><span class="sd">"""</span>
 <span class="sd">    The multiple scales system.</span>
 <span class="sd">    See :ref:`mms` for a detailed description of the dynamical system.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
-<span class="sd">    dynamical_system : Dynamical_system</span>
+<span class="sd">    dynamical_system : DynamicalSystem</span>
 <span class="sd">        The dynamical system.</span>
 
 <span class="sd">    eps : sympy.Symbol</span>
@@ -393,9 +518,9 @@
         <span class="n">ratio_omegaMMS</span><span class="p">:</span>  <span class="n">Union</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="n">Rational</span><span class="p">]</span>
         <span class="n">ratio_omega_osc</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">Union</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="n">Rational</span><span class="p">]]</span>
         <span class="n">sigma</span><span class="p">:</span>           <span class="n">Symbol</span>
-        <span class="n">sol</span><span class="p">:</span>             <span class="n">Sol_MMS</span>
-        <span class="n">sol_transient</span><span class="p">:</span>   <span class="n">Sol_transient</span>
-        <span class="n">sub</span><span class="p">:</span>             <span class="n">Substitutions_MMS</span>
+        <span class="n">sol</span><span class="p">:</span>             <span class="n">SolMMS</span>
+        <span class="n">sol_transient</span><span class="p">:</span>   <span class="n">SolTransient</span>
+        <span class="n">sub</span><span class="p">:</span>             <span class="n">SubstitutionsMMS</span>
         <span class="n">t</span><span class="p">:</span>               <span class="n">Symbol</span>
         <span class="n">tS</span><span class="p">:</span>              <span class="nb">list</span><span class="p">[</span><span class="n">Symbol</span><span class="p">]</span>
     
@@ -406,7 +531,7 @@
              <span class="p">):</span>
 <span class="w">        </span><span class="sd">"""</span>
 <span class="sd">        Transform the dynamical system introducing multiple time scales and frequency relations. </span>
-<span class="sd">        For a complete transformation, asymptotic series must also be introduced. This is done in the children classes :class:`~oscilate.MMS.mms_oscillator.Multiple_scales_oscillator` and :class:`~oscilate.MMS.mms_complex.Multiple_scales_complex`, which make use of an oscillator or complex form of the equations, respectively.</span>
+<span class="sd">        For a complete transformation, asymptotic series must also be introduced. This is done in the children classes :class:`~oscilate.MMS.mms_oscillator.MultipleScalesOscillator` and :class:`~oscilate.MMS.mms_complex.MultipleScalesComplex`, which make use of an oscillator or complex form of the equations, respectively.</span>
 <span class="sd">        """</span>
         
         <span class="c1"># Information</span>
@@ -436,7 +561,7 @@
         <span class="bp">self</span><span class="o">.</span><span class="n">tS</span><span class="p">,</span> <span class="n">sub_t</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">time_scales</span><span class="p">()</span>
         
         <span class="c1"># Substitutions</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">sub</span> <span class="o">=</span> <span class="n">Substitutions_MMS</span><span class="p">(</span><span class="n">sub_t</span><span class="p">,</span> <span class="n">sub_scaling</span><span class="p">,</span> <span class="n">sub_omega</span><span class="p">,</span> <span class="n">sub_sigma</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">sub</span> <span class="o">=</span> <span class="n">SubstitutionsMMS</span><span class="p">(</span><span class="n">sub_t</span><span class="p">,</span> <span class="n">sub_scaling</span><span class="p">,</span> <span class="n">sub_omega</span><span class="p">,</span> <span class="n">sub_sigma</span><span class="p">)</span>
         
         <span class="c1"># Oscillators' frequencies (internal resonances and detuning)</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">omegas</span>          <span class="o">=</span> <span class="n">dynamical_system</span><span class="o">.</span><span class="n">omegas</span>
@@ -449,15 +574,22 @@
         <span class="bp">self</span><span class="o">.</span><span class="n">oscillators_frequencies</span><span class="p">()</span>        
         
         <span class="c1"># Solutions</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">sol</span>           <span class="o">=</span> <span class="n">Sol_MMS</span><span class="p">()</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">sol_transient</span> <span class="o">=</span> <span class="n">Sol_transient</span><span class="p">()</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">sol</span>           <span class="o">=</span> <span class="n">SolMMS</span><span class="p">()</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">sol_transient</span> <span class="o">=</span> <span class="n">SolTransient</span><span class="p">()</span>
         
         
-<div class="viewcode-block" id="Multiple_scales_system.time_scales">
-<a class="viewcode-back" href="../../../modules.html#oscilate.MMS.mms.Multiple_scales_system.time_scales">[docs]</a>
+<div class="viewcode-block" id="MultipleScalesSystem.time_scales">
+<a class="viewcode-back" href="../../../modules.html#oscilate.MMS.mms.MultipleScalesSystem.time_scales">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">time_scales</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
 <span class="w">        </span><span class="sa">r</span><span class="sd">"""</span>
 <span class="sd">        Define the time scales.</span>
+
+<span class="sd">        Returns</span>
+<span class="sd">        -------</span>
+<span class="sd">        tS : list of sympy.Symbol</span>
+<span class="sd">            Time scales :math:`t_0, t_1, \dots, t_{N_e}`.</span>
+<span class="sd">        sub_t : list of tuple</span>
+<span class="sd">            Substitutions :math:`\epsilon^n t \to t_n`, starting with the slowest time scale.</span>
 
 <span class="sd">        Notes</span>
 <span class="sd">        -----</span>
@@ -483,12 +615,17 @@
 
     
     
-<div class="viewcode-block" id="Multiple_scales_system.oscillators_frequencies">
-<a class="viewcode-back" href="../../../modules.html#oscilate.MMS.mms.Multiple_scales_system.oscillators_frequencies">[docs]</a>
+<div class="viewcode-block" id="MultipleScalesSystem.oscillators_frequencies">
+<a class="viewcode-back" href="../../../modules.html#oscilate.MMS.mms.MultipleScalesSystem.oscillators_frequencies">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">oscillators_frequencies</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
 <span class="w">        </span><span class="sa">r</span><span class="sd">"""</span>
 <span class="sd">        Gives the expression of every oscillator frequency in terms of the reference frequency, possibly with a detuning.</span>
 <span class="sd">        </span>
+<span class="sd">        Returns</span>
+<span class="sd">        -------</span>
+<span class="sd">        None</span>
+<span class="sd">            Stores ``sub.sub_omegas``, ``omegas_O0`` and ``ratio_omega_osc``.</span>
+
 <span class="sd">        Notes</span>
 <span class="sd">        -----</span>
 <span class="sd">        For the :math:`i^\textrm{th}` oscillator, this leads to </span>
@@ -522,13 +659,19 @@
 
         
         
-<div class="viewcode-block" id="Multiple_scales_system.apply_MMS_shared">
-<a class="viewcode-back" href="../../../modules.html#oscilate.MMS.mms.Multiple_scales_system.apply_MMS_shared">[docs]</a>
+<div class="viewcode-block" id="MultipleScalesSystem.apply_MMS_shared">
+<a class="viewcode-back" href="../../../modules.html#oscilate.MMS.mms.MultipleScalesSystem.apply_MMS_shared">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">apply_MMS_shared</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
 <span class="w">        </span><span class="sa">r</span><span class="sd">"""</span>
 <span class="sd">        Apply the MMS. </span>
 <span class="sd">        This method contains the operations that are common to the oscillator and complex form. These include a change of phase variables to make the system autonomous, a separation of solvability conditions into real and imaginary parts, and their reconstitution, resulting in the modulation equations.</span>
-<span class="sd">        See :meth:`~oscilate.MMS.mms_oscillator.Multiple_scales_oscillator.apply_MMS` or :meth:`~oscilate.MMS.mms_complex.Multiple_scales_complex.apply_MMS` for details.</span>
+<span class="sd">        See :meth:`~oscilate.MMS.mms_oscillator.MultipleScalesOscillator.apply_MMS` or :meth:`~oscilate.MMS.mms_complex.MultipleScalesComplex.apply_MMS` for details.</span>
+
+<span class="sd">        Returns</span>
+<span class="sd">        -------</span>
+<span class="sd">        None</span>
+<span class="sd">            Stores the results of :meth:`autonomous_phases`, :meth:`modulation_equations` and</span>
+<span class="sd">            :meth:`reconstitution`.</span>
 <span class="sd">        """</span>
         
         <span class="c1"># Change the phase coordinates for autonomous purposes</span>
@@ -542,11 +685,16 @@
 
         
 
-<div class="viewcode-block" id="Multiple_scales_system.polar_coordinates">
-<a class="viewcode-back" href="../../../modules.html#oscilate.MMS.mms.Multiple_scales_system.polar_coordinates">[docs]</a>
+<div class="viewcode-block" id="MultipleScalesSystem.polar_coordinates">
+<a class="viewcode-back" href="../../../modules.html#oscilate.MMS.mms.MultipleScalesSystem.polar_coordinates">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">polar_coordinates</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
 <span class="w">        </span><span class="sa">r</span><span class="sd">"""</span>
 <span class="sd">        Define the polar coordinates.</span>
+
+<span class="sd">        Returns</span>
+<span class="sd">        -------</span>
+<span class="sd">        None</span>
+<span class="sd">            Stores ``coord.a``, ``coord.phi`` and ``sub.sub_A``.</span>
 
 <span class="sd">        Notes</span>
 <span class="sd">        -----</span>
@@ -563,11 +711,16 @@
         <span class="bp">self</span><span class="o">.</span><span class="n">sub</span><span class="o">.</span><span class="n">sub_A</span> <span class="o">=</span> <span class="p">[</span> <span class="p">(</span> <span class="bp">self</span><span class="o">.</span><span class="n">coord</span><span class="o">.</span><span class="n">A</span><span class="p">[</span><span class="n">ix</span><span class="p">],</span> <span class="n">Rational</span><span class="p">(</span><span class="mi">1</span><span class="o">/</span><span class="mi">2</span><span class="p">)</span><span class="o">*</span><span class="bp">self</span><span class="o">.</span><span class="n">coord</span><span class="o">.</span><span class="n">a</span><span class="p">[</span><span class="n">ix</span><span class="p">]</span><span class="o">*</span><span class="n">exp</span><span class="p">(</span><span class="n">I</span><span class="o">*</span><span class="bp">self</span><span class="o">.</span><span class="n">coord</span><span class="o">.</span><span class="n">phi</span><span class="p">[</span><span class="n">ix</span><span class="p">])</span> <span class="p">)</span> <span class="k">for</span> <span class="n">ix</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">ndof</span><span class="p">)]</span></div>
 
         
-<div class="viewcode-block" id="Multiple_scales_system.autonomous_phases">
-<a class="viewcode-back" href="../../../modules.html#oscilate.MMS.mms.Multiple_scales_system.autonomous_phases">[docs]</a>
+<div class="viewcode-block" id="MultipleScalesSystem.autonomous_phases">
+<a class="viewcode-back" href="../../../modules.html#oscilate.MMS.mms.MultipleScalesSystem.autonomous_phases">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">autonomous_phases</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
 <span class="w">        </span><span class="sa">r</span><span class="sd">"""</span>
 <span class="sd">        Define phase coordinates that render an autonomous system.</span>
+
+<span class="sd">        Returns</span>
+<span class="sd">        -------</span>
+<span class="sd">        None</span>
+<span class="sd">            Stores ``coord.beta``, ``sub.sub_phi`` and ``sub.sub_beta``.</span>
 
 <span class="sd">        Notes</span>
 <span class="sd">        -----</span>
@@ -589,15 +742,20 @@
         <span class="bp">self</span><span class="o">.</span><span class="n">sub</span><span class="o">.</span><span class="n">sub_beta</span> <span class="o">=</span> <span class="p">[</span> <span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">coord</span><span class="o">.</span><span class="n">beta</span><span class="p">[</span><span class="n">ix</span><span class="p">],</span> <span class="n">def_beta</span><span class="p">[</span><span class="n">ix</span><span class="p">])</span>                                                                  <span class="k">for</span> <span class="n">ix</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">ndof</span><span class="p">)</span> <span class="p">]</span></div>
 
 
-<div class="viewcode-block" id="Multiple_scales_system.modulation_equations">
-<a class="viewcode-back" href="../../../modules.html#oscilate.MMS.mms.Multiple_scales_system.modulation_equations">[docs]</a>
+<div class="viewcode-block" id="MultipleScalesSystem.modulation_equations">
+<a class="viewcode-back" href="../../../modules.html#oscilate.MMS.mms.MultipleScalesSystem.modulation_equations">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">modulation_equations</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
 <span class="w">        </span><span class="sa">r</span><span class="sd">"""</span>
 <span class="sd">        Derive the modulation equations of the polar coordinates system.</span>
 <span class="sd">        </span>
+<span class="sd">        Returns</span>
+<span class="sd">        -------</span>
+<span class="sd">        None</span>
+<span class="sd">            Stores ``sol.faO`` and ``sol.fbetaO``.</span>
+
 <span class="sd">        Notes</span>
 <span class="sd">        -----</span>
-<span class="sd">        Derive the modulation equations of the polar coordinates system (defined in :meth:`~oscilate.MMS.mms.Multiple_scales_system.polar_coordinates` and :meth:`~oscilate.MMS.mms.Multiple_scales_system.autonomous_phases`) from the secular conditions. </span>
+<span class="sd">        Derive the modulation equations of the polar coordinates system (defined in :meth:`~oscilate.MMS.mms.MultipleScalesSystem.polar_coordinates` and :meth:`~oscilate.MMS.mms.MultipleScalesSystem.autonomous_phases`) from the secular conditions. </span>
 <span class="sd">        For oscillator :math:`i` and at order :math:`j`, these are defined as</span>
 <span class="sd">        </span>
 <span class="sd">        .. math::</span>
@@ -669,8 +827,8 @@
         <span class="bp">self</span><span class="o">.</span><span class="n">sol</span><span class="o">.</span><span class="n">fbetaO</span> <span class="o">=</span> <span class="n">fbetaO</span></div>
 
                     
-<div class="viewcode-block" id="Multiple_scales_system.reconstitution">
-<a class="viewcode-back" href="../../../modules.html#oscilate.MMS.mms.Multiple_scales_system.reconstitution">[docs]</a>
+<div class="viewcode-block" id="MultipleScalesSystem.reconstitution">
+<a class="viewcode-back" href="../../../modules.html#oscilate.MMS.mms.MultipleScalesSystem.reconstitution">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">reconstitution</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
 <span class="w">        </span><span class="sa">r</span><span class="sd">"""</span>
 <span class="sd">        Use the reconstitution method to combine the modulation equations at each order. This reconstitution is based on the chain rule relation</span>
@@ -687,6 +845,11 @@
 <span class="sd">            \end{cases}</span>
 
 <span class="sd">        Note that some MMS approaches do not apply this reconstitution step.</span>
+
+<span class="sd">        Returns</span>
+<span class="sd">        -------</span>
+<span class="sd">        None</span>
+<span class="sd">            Stores ``coord.at``, ``coord.betat``, ``sub.sub_tS_to_t_func``, ``sol.fa`` and ``sol.fbeta``.</span>
 <span class="sd">        """</span>
 
         <span class="c1"># Introduce amplitudes and phases as functions of the physical time</span>
@@ -708,8 +871,8 @@
         <span class="bp">self</span><span class="o">.</span><span class="n">sol</span><span class="o">.</span><span class="n">fbeta</span> <span class="o">=</span> <span class="p">[</span> <span class="n">fbetai</span><span class="o">.</span><span class="n">subs</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">sub</span><span class="o">.</span><span class="n">sub_tS_to_t_func</span><span class="p">)</span> <span class="k">for</span> <span class="n">fbetai</span> <span class="ow">in</span> <span class="n">fbeta</span> <span class="p">]</span></div>
 
 
-<div class="viewcode-block" id="Multiple_scales_system.sol_x_polar">
-<a class="viewcode-back" href="../../../modules.html#oscilate.MMS.mms.Multiple_scales_system.sol_x_polar">[docs]</a>
+<div class="viewcode-block" id="MultipleScalesSystem.sol_x_polar">
+<a class="viewcode-back" href="../../../modules.html#oscilate.MMS.mms.MultipleScalesSystem.sol_x_polar">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">sol_x_polar</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">orders_polar</span><span class="o">=</span><span class="mi">0</span><span class="p">):</span>
 <span class="w">        </span><span class="sa">r</span><span class="sd">"""</span>
 <span class="sd">        Write the solutions using the polar coordinates and :math:`\cos` and :math:`\sin` functions.</span>
@@ -722,6 +885,11 @@
 <span class="sd">            If `int`, then only a single order will be rewritten.</span>
 <span class="sd">            If `list` of `int`, then the listed orders will be rewritten.</span>
 <span class="sd">            Default is 0, so only the leading order solution will be rewritten.</span>
+
+<span class="sd">        Returns</span>
+<span class="sd">        -------</span>
+<span class="sd">        None</span>
+<span class="sd">            Stores ``sol.xO_polar``, ``sol.x`` and ``sol.orders_polar``.</span>
 <span class="sd">        """</span>
         
         <span class="c1"># Information</span>
@@ -772,15 +940,15 @@
         <span class="bp">self</span><span class="o">.</span><span class="n">sol</span><span class="o">.</span><span class="n">orders_polar</span> <span class="o">=</span> <span class="n">orders_polar</span></div>
 
     
-<div class="viewcode-block" id="Multiple_scales_system.find_harmonics">
-<a class="viewcode-back" href="../../../modules.html#oscilate.MMS.mms.Multiple_scales_system.find_harmonics">[docs]</a>
+<div class="viewcode-block" id="MultipleScalesSystem.find_harmonics">
+<a class="viewcode-back" href="../../../modules.html#oscilate.MMS.mms.MultipleScalesSystem.find_harmonics">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">find_harmonics</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
 <span class="w">        </span><span class="sd">"""</span>
 <span class="sd">        Determine the harmonics contained in the MMS solutions. </span>
 
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
-<span class="sd">        harmonics: list</span>
+<span class="sd">        harmonics : list</span>
 <span class="sd">            list of the harmonics appearing in the MMS solutions.</span>
 <span class="sd">        """</span>
         <span class="n">list_xO</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">itertools</span><span class="o">.</span><span class="n">chain</span><span class="o">.</span><span class="n">from_iterable</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">sol</span><span class="o">.</span><span class="n">xO</span><span class="p">))</span>
@@ -796,11 +964,16 @@
         <span class="k">return</span> <span class="n">harmonics</span></div>
 
     
-<div class="viewcode-block" id="Multiple_scales_system.sol_x_harmonics">
-<a class="viewcode-back" href="../../../modules.html#oscilate.MMS.mms.Multiple_scales_system.sol_x_harmonics">[docs]</a>
+<div class="viewcode-block" id="MultipleScalesSystem.sol_x_harmonics">
+<a class="viewcode-back" href="../../../modules.html#oscilate.MMS.mms.MultipleScalesSystem.sol_x_harmonics">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">sol_x_harmonics</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
 <span class="w">        </span><span class="sa">r</span><span class="sd">"""</span>
 <span class="sd">        Extract the harmonics caracteristics from the x solution.</span>
+
+<span class="sd">        Returns</span>
+<span class="sd">        -------</span>
+<span class="sd">        None</span>
+<span class="sd">            Stores ``sol.x_harmonics``.</span>
 <span class="sd">        """</span>
 
         <span class="c1"># Initialisation        </span>
@@ -808,27 +981,35 @@
 
         <span class="c1"># Harmonics extraction</span>
         <span class="k">for</span> <span class="n">ix</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">ndof</span><span class="p">):</span>
-            <span class="bp">self</span><span class="o">.</span><span class="n">sol</span><span class="o">.</span><span class="n">x_harmonics</span><span class="o">.</span><span class="n">append</span><span class="p">(</span> <span class="n">Sol_harmonics</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">sol</span><span class="o">.</span><span class="n">x</span><span class="p">[</span><span class="n">ix</span><span class="p">],</span> <span class="bp">self</span><span class="o">.</span><span class="n">omega</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">t</span><span class="p">)</span> <span class="p">)</span></div>
+            <span class="bp">self</span><span class="o">.</span><span class="n">sol</span><span class="o">.</span><span class="n">x_harmonics</span><span class="o">.</span><span class="n">append</span><span class="p">(</span> <span class="n">SolHarmonics</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">sol</span><span class="o">.</span><span class="n">x</span><span class="p">[</span><span class="n">ix</span><span class="p">],</span> <span class="bp">self</span><span class="o">.</span><span class="n">omega</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">t</span><span class="p">)</span> <span class="p">)</span></div>
 
 
-<div class="viewcode-block" id="Multiple_scales_system.solve_transient">
-<a class="viewcode-back" href="../../../modules.html#oscilate.MMS.mms.Multiple_scales_system.solve_transient">[docs]</a>
-    <span class="k">def</span><span class="w"> </span><span class="nf">solve_transient</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">solve_dof</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">IC</span><span class="o">=</span><span class="nb">dict</span><span class="p">()):</span>
+<div class="viewcode-block" id="MultipleScalesSystem.solve_transient">
+<a class="viewcode-back" href="../../../modules.html#oscilate.MMS.mms.MultipleScalesSystem.solve_transient">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">solve_transient</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">solve_dof</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">IC</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
 <span class="w">        </span><span class="sa">r</span><span class="sd">"""</span>
 <span class="sd">        Solve the transient response of an oscillator.</span>
 
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
-<span class="sd">        solve_dof: None or int, optional</span>
+<span class="sd">        solve_dof : None or int, optional</span>
 <span class="sd">            The oscillator to solve for. </span>
 <span class="sd">            If `None`, no oscillator is solved for.</span>
 <span class="sd">            Default is `None`.</span>
-<span class="sd">        IC: dict(), optional</span>
-<span class="sd">            See :meth:`~oscilate.MMS.mms.Multiple_scales_system.solve_slow_time`.</span>
+<span class="sd">        IC : dict or None, optional</span>
+<span class="sd">            See :meth:`~oscilate.MMS.mms.MultipleScalesSystem.solve_slow_time`.</span>
+<span class="sd">            Default is `None`.</span>
 <span class="sd">            </span>
+<span class="sd">        Returns</span>
+<span class="sd">        -------</span>
+<span class="sd">        None</span>
+<span class="sd">            Stores ``sol_transient.solve_dof``, and the results of :meth:`substitution_solve_dof`,</span>
+<span class="sd">            :meth:`solve_slow_time`, :meth:`absolute_phase`, :meth:`solve_instantaneous_frequency` and</span>
+<span class="sd">            :meth:`solve_x_transient`.</span>
+
 <span class="sd">        Notes</span>
 <span class="sd">        -----</span>
-<span class="sd">        Find the transient solution for a given oscillator with the other oscillators' amplitude set to 0. Setting the other oscillators' amplitude to zero is done using the method :meth:`~oscilate.MMS.mms.Multiple_scales_system.substitution_solve_dof`.</span>
+<span class="sd">        Find the transient solution for a given oscillator with the other oscillators' amplitude set to 0. Setting the other oscillators' amplitude to zero is done using the method :meth:`~oscilate.MMS.mms.MultipleScalesSystem.substitution_solve_dof`.</span>
 <span class="sd">        """</span>
 
         <span class="c1"># Conditions for not solving the forced response</span>
@@ -857,11 +1038,21 @@
         <span class="bp">self</span><span class="o">.</span><span class="n">solve_x_transient</span><span class="p">()</span></div>
 
 
-<div class="viewcode-block" id="Multiple_scales_system.substitution_solve_dof">
-<a class="viewcode-back" href="../../../modules.html#oscilate.MMS.mms.Multiple_scales_system.substitution_solve_dof">[docs]</a>
+<div class="viewcode-block" id="MultipleScalesSystem.substitution_solve_dof">
+<a class="viewcode-back" href="../../../modules.html#oscilate.MMS.mms.MultipleScalesSystem.substitution_solve_dof">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">substitution_solve_dof</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">solve_dof</span><span class="p">):</span>
 <span class="w">        </span><span class="sa">r</span><span class="sd">"""</span>
 <span class="sd">        Set every oscillator amplitude to 0 except the one to solve for.</span>
+
+<span class="sd">        Parameters</span>
+<span class="sd">        ----------</span>
+<span class="sd">        solve_dof : int</span>
+<span class="sd">            The oscillator solved for.</span>
+
+<span class="sd">        Returns</span>
+<span class="sd">        -------</span>
+<span class="sd">        None</span>
+<span class="sd">            Stores ``sub.sub_solve``, the substitutions :math:`a_j \to 0` for :math:`j \neq` `solve_dof`.</span>
 
 <span class="sd">        Notes</span>
 <span class="sd">        -----</span>
@@ -875,18 +1066,23 @@
         <span class="bp">self</span><span class="o">.</span><span class="n">sub</span><span class="o">.</span><span class="n">sub_solve</span> <span class="o">=</span> <span class="n">sub_solve</span>   </div>
 
 
-<div class="viewcode-block" id="Multiple_scales_system.solve_slow_time">
-<a class="viewcode-back" href="../../../modules.html#oscilate.MMS.mms.Multiple_scales_system.solve_slow_time">[docs]</a>
-    <span class="k">def</span><span class="w"> </span><span class="nf">solve_slow_time</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">IC</span><span class="p">):</span>
+<div class="viewcode-block" id="MultipleScalesSystem.solve_slow_time">
+<a class="viewcode-back" href="../../../modules.html#oscilate.MMS.mms.MultipleScalesSystem.solve_slow_time">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">solve_slow_time</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">IC</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
 <span class="w">        </span><span class="sa">r</span><span class="sd">"""</span>
 <span class="sd">        Compute the slow time evolution of the amplitude and phase of an oscillator.</span>
 
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
-<span class="sd">        IC: dict(), optional</span>
+<span class="sd">        IC : dict or None, optional</span>
 <span class="sd">            Initial conditions on :math:`a` and :math:`\beta`, given as a `dict` with keys `a` and `beta`.</span>
 <span class="sd">            The values associated to these keys are `dict` of the form :math:`\{\dot{a}(0), a_{\text{IC}} \}` and :math:`\{\dot{\beta}(0), \beta_{\text{IC}} \}`</span>
-<span class="sd">            Default is an empty `dict`, subsequently filled with some symbols for the :math:`a_{\text{IC}}` and :math:`\beta_{\text{IC}}`.</span>
+<span class="sd">            Default is `None`, i.e. symbols :math:`a_{\text{IC}}` and :math:`\beta_{\text{IC}}` are used.</span>
+
+<span class="sd">        Returns</span>
+<span class="sd">        -------</span>
+<span class="sd">        None</span>
+<span class="sd">            Stores ``sol_transient.IC``, ``sol_transient.a``, ``sol_transient.beta`` and ``sub.sub_solve``.</span>
 <span class="sd">        """</span>
 
         <span class="c1"># Construct the equations to solve</span>
@@ -896,6 +1092,7 @@
 
         <span class="c1"># Get the initial conditions</span>
         <span class="k">if</span> <span class="ow">not</span> <span class="n">IC</span><span class="p">:</span>
+            <span class="n">IC</span> <span class="o">=</span> <span class="nb">dict</span><span class="p">()</span>
             <span class="n">ai</span>    <span class="o">=</span> <span class="n">symbols</span><span class="p">(</span><span class="sa">r</span><span class="s2">"a_i"</span><span class="p">,</span> <span class="n">real</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">positive</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span> <span class="c1"># Initial amplitude</span>
             <span class="n">betai</span> <span class="o">=</span> <span class="n">symbols</span><span class="p">(</span><span class="sa">r</span><span class="s2">"\beta_i"</span><span class="p">,</span> <span class="n">real</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>            <span class="c1"># Initial phase</span>
             <span class="n">IC</span><span class="p">[</span><span class="s2">"a"</span><span class="p">]</span>    <span class="o">=</span> <span class="p">{</span><span class="bp">self</span><span class="o">.</span><span class="n">coord</span><span class="o">.</span><span class="n">at</span><span class="p">[</span><span class="n">solve_dof</span><span class="p">]</span><span class="o">.</span><span class="n">subs</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">t</span><span class="p">,</span><span class="mi">0</span><span class="p">)</span> <span class="p">:</span> <span class="n">ai</span><span class="p">}</span>         <span class="c1"># Initial condition on a</span>
@@ -913,8 +1110,8 @@
                                <span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">coord</span><span class="o">.</span><span class="n">beta</span><span class="p">[</span><span class="n">solve_dof</span><span class="p">],</span> <span class="bp">self</span><span class="o">.</span><span class="n">sol_transient</span><span class="o">.</span><span class="n">beta</span><span class="p">)]</span></div>
 
 
-<div class="viewcode-block" id="Multiple_scales_system.absolute_phase">
-<a class="viewcode-back" href="../../../modules.html#oscilate.MMS.mms.Multiple_scales_system.absolute_phase">[docs]</a>
+<div class="viewcode-block" id="MultipleScalesSystem.absolute_phase">
+<a class="viewcode-back" href="../../../modules.html#oscilate.MMS.mms.MultipleScalesSystem.absolute_phase">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">absolute_phase</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
 <span class="w">        </span><span class="sa">r</span><span class="sd">"""</span>
 <span class="sd">        Introduce an absolute phase :math:`\psi` defined as (for oscillator :math:`i`)</span>
@@ -929,6 +1126,11 @@
 
 <span class="sd">        Then, deduce the solution on :math:`\psi` from that on :math:`\beta`.</span>
 <span class="sd">        The introduction of that absolute phase is useful to write the time response in a more compact way, and to derive the instantaneous frequency of oscillation.</span>
+
+<span class="sd">        Returns</span>
+<span class="sd">        -------</span>
+<span class="sd">        None</span>
+<span class="sd">            Stores ``coord.psi``, ``sub.sub_psi``, ``sol_transient.psi`` and ``sub.sub_solve``.</span>
 <span class="sd">        """</span>
         <span class="n">solve_dof</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">sol_transient</span><span class="o">.</span><span class="n">solve_dof</span>
 
@@ -944,44 +1146,56 @@
         <span class="bp">self</span><span class="o">.</span><span class="n">sub</span><span class="o">.</span><span class="n">sub_solve</span><span class="o">.</span><span class="n">append</span><span class="p">(</span> <span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">coord</span><span class="o">.</span><span class="n">psi</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">sol_transient</span><span class="o">.</span><span class="n">psi</span><span class="p">)</span> <span class="p">)</span></div>
 
 
-<div class="viewcode-block" id="Multiple_scales_system.solve_instantaneous_frequency">
-<a class="viewcode-back" href="../../../modules.html#oscilate.MMS.mms.Multiple_scales_system.solve_instantaneous_frequency">[docs]</a>
+<div class="viewcode-block" id="MultipleScalesSystem.solve_instantaneous_frequency">
+<a class="viewcode-back" href="../../../modules.html#oscilate.MMS.mms.MultipleScalesSystem.solve_instantaneous_frequency">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">solve_instantaneous_frequency</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
 <span class="w">        </span><span class="sa">r</span><span class="sd">"""</span>
 <span class="sd">        Compute the instantaneous frequency from the absolute phase through :math:`\omega_\text{NL} = \dot{\psi}`.</span>
+
+<span class="sd">        Returns</span>
+<span class="sd">        -------</span>
+<span class="sd">        None</span>
+<span class="sd">            Stores ``sol_transient.omega`` and ``sub.sub_solve``.</span>
 <span class="sd">        """</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">sol_transient</span><span class="o">.</span><span class="n">omega</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">sol_transient</span><span class="o">.</span><span class="n">psi</span><span class="o">.</span><span class="n">diff</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">t</span><span class="p">)</span><span class="o">.</span><span class="n">simplify</span><span class="p">()</span><span class="o">.</span><span class="n">factor</span><span class="p">()</span> <span class="c1"># Instantaneous oscillation frequency</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">sub</span><span class="o">.</span><span class="n">sub_solve</span><span class="o">.</span><span class="n">append</span><span class="p">(</span> <span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">omega</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">sol_transient</span><span class="o">.</span><span class="n">omega</span><span class="p">)</span> <span class="p">)</span></div>
 
 
-<div class="viewcode-block" id="Multiple_scales_system.solve_x_transient">
-<a class="viewcode-back" href="../../../modules.html#oscilate.MMS.mms.Multiple_scales_system.solve_x_transient">[docs]</a>
+<div class="viewcode-block" id="MultipleScalesSystem.solve_x_transient">
+<a class="viewcode-back" href="../../../modules.html#oscilate.MMS.mms.MultipleScalesSystem.solve_x_transient">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">solve_x_transient</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
 <span class="w">        </span><span class="sa">r</span><span class="sd">"""</span>
 <span class="sd">        Compute the displacement :math:`x` associated to a transient trajectory.</span>
+
+<span class="sd">        Returns</span>
+<span class="sd">        -------</span>
+<span class="sd">        None</span>
+<span class="sd">            Stores ``sol_transient.x``.</span>
 <span class="sd">        """</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">sol_transient</span><span class="o">.</span><span class="n">x</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">sol</span><span class="o">.</span><span class="n">x</span><span class="p">[</span><span class="bp">self</span><span class="o">.</span><span class="n">sol_transient</span><span class="o">.</span><span class="n">solve_dof</span><span class="p">]</span><span class="o">.</span><span class="n">subs</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">sub</span><span class="o">.</span><span class="n">sub_psi</span><span class="p">)</span><span class="o">.</span><span class="n">simplify</span><span class="p">()</span> <span class="c1"># Adding .subs(self.sub.sub_solve) would result in too complex expressions</span></div>
 </div>
 
 
-<div class="viewcode-block" id="Chain_rule_dfdt">
-<a class="viewcode-back" href="../../../modules.html#oscilate.MMS.mms.Chain_rule_dfdt">[docs]</a>
-<span class="k">def</span><span class="w"> </span><span class="nf">Chain_rule_dfdt</span><span class="p">(</span><span class="n">f</span><span class="p">,</span> <span class="n">tS</span><span class="p">,</span> <span class="n">eps</span><span class="p">):</span>
+
+<span class="c1">#%% Time derivatives with the multiple time scales</span>
+<div class="viewcode-block" id="chain_rule_dfdt">
+<a class="viewcode-back" href="../../../modules.html#oscilate.MMS.mms.chain_rule_dfdt">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">chain_rule_dfdt</span><span class="p">(</span><span class="n">f</span><span class="p">,</span> <span class="n">tS</span><span class="p">,</span> <span class="n">eps</span><span class="p">):</span>
 <span class="w">    </span><span class="sa">r</span><span class="sd">"""</span>
 <span class="sd">    Apply the chain rule to express first order time derivatives in terms of the time scales' derivatives.</span>
 <span class="sd">    </span>
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
-<span class="sd">    f: sympy.Function  </span>
+<span class="sd">    f : sympy.Function  </span>
 <span class="sd">        Time scales-dependent function :math:`f(\boldsymbol{t})`.</span>
-<span class="sd">    tS: list </span>
+<span class="sd">    tS : list </span>
 <span class="sd">        Time scales :math:`\boldsymbol{t}^\intercal = [t_0, \cdots, t_{N_e}]`.</span>
-<span class="sd">    eps: sympy.Symbol</span>
+<span class="sd">    eps : sympy.Symbol</span>
 <span class="sd">        Small parameter :math:`\epsilon`.</span>
 <span class="sd">    </span>
 <span class="sd">    Returns</span>
 <span class="sd">    -------</span>
-<span class="sd">    dfdt: sympy.Function</span>
+<span class="sd">    dfdt : sympy.Function</span>
 <span class="sd">        :math:`\mathrm{d} f/ \mathrm{d}t` expressed in terms of the time scales.</span>
 <span class="sd">    </span>
 <span class="sd">    Notes</span>
@@ -998,24 +1212,24 @@
     <span class="k">return</span> <span class="n">dfdt</span></div>
 
 
-<div class="viewcode-block" id="Chain_rule_d2fdt2">
-<a class="viewcode-back" href="../../../modules.html#oscilate.MMS.mms.Chain_rule_d2fdt2">[docs]</a>
-<span class="k">def</span><span class="w"> </span><span class="nf">Chain_rule_d2fdt2</span><span class="p">(</span><span class="n">f</span><span class="p">,</span> <span class="n">tS</span><span class="p">,</span> <span class="n">eps</span><span class="p">):</span>
+<div class="viewcode-block" id="chain_rule_d2fdt2">
+<a class="viewcode-back" href="../../../modules.html#oscilate.MMS.mms.chain_rule_d2fdt2">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">chain_rule_d2fdt2</span><span class="p">(</span><span class="n">f</span><span class="p">,</span> <span class="n">tS</span><span class="p">,</span> <span class="n">eps</span><span class="p">):</span>
 <span class="w">    </span><span class="sa">r</span><span class="sd">"""</span>
 <span class="sd">    Apply the chain rule to express second order time derivatives in terms of the time scales' derivatives.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
-<span class="sd">    f: sympy.Function  </span>
+<span class="sd">    f : sympy.Function  </span>
 <span class="sd">        Time scales-dependent function :math:`f(\boldsymbol{t})`.</span>
-<span class="sd">    tS: list </span>
+<span class="sd">    tS : list </span>
 <span class="sd">        Time scales :math:`\boldsymbol{t}^\intercal = [t_0, \cdots, t_{N_e}]`.</span>
-<span class="sd">    eps: sympy.Symbol</span>
+<span class="sd">    eps : sympy.Symbol</span>
 <span class="sd">        Small parameter :math:`\epsilon`.</span>
 <span class="sd">    </span>
 <span class="sd">    Returns</span>
 <span class="sd">    -------</span>
-<span class="sd">    d2fdt2: sympy.Function</span>
+<span class="sd">    d2fdt2 : sympy.Function</span>
 <span class="sd">        :math:`\mathrm{d}^2 f/ \mathrm{d}t^2` expressed in terms of the time scales.</span>
 <span class="sd">    </span>
 <span class="sd">    Notes</span>
@@ -1033,6 +1247,8 @@
     <span class="k">return</span> <span class="n">d2fdt2</span></div>
 
 
+
+<span class="c1">#%% Polar coordinates and harmonics</span>
 <div class="viewcode-block" id="cartesian_to_polar">
 <a class="viewcode-back" href="../../../modules.html#oscilate.MMS.mms.cartesian_to_polar">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">cartesian_to_polar</span><span class="p">(</span><span class="n">y</span><span class="p">,</span> <span class="n">sub_polar</span><span class="p">,</span> <span class="n">sub_phase</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
@@ -1043,15 +1259,15 @@
 <span class="sd">    ----------</span>
 <span class="sd">    y : sympy.Expr or sympy.Matrix</span>
 <span class="sd">        A sympy expression or matrix written in cartesian coordinates.</span>
-<span class="sd">    sub_polar: list</span>
+<span class="sd">    sub_polar : list</span>
 <span class="sd">        A list of substitutions to perform to go from cartesian to polar coordinates. </span>
-<span class="sd">    sub_phase: list, optional</span>
+<span class="sd">    sub_phase : list, optional</span>
 <span class="sd">        Additional substitutions to try and get rid of phases, so that only the amplitude remains in the expression.</span>
 <span class="sd">        Default is `None`.</span>
 
 <span class="sd">    Returns</span>
 <span class="sd">    -------</span>
-<span class="sd">    yp: sympy.Expr or sympy.Matrix</span>
+<span class="sd">    yp : sympy.Expr or sympy.Matrix</span>
 <span class="sd">        The initial expression or matrix written in polar coordinates.</span>
 <span class="sd">    """</span>
 
@@ -1084,7 +1300,7 @@
 
 <span class="sd">    Returns</span>
 <span class="sd">    -------</span>
-<span class="sd">    harmonics: list</span>
+<span class="sd">    harmonics : list</span>
 <span class="sd">        The harmonics contained in x.</span>
 <span class="sd">    """</span>
     
@@ -1102,6 +1318,8 @@
     <span class="k">return</span> <span class="n">harmonics</span></div>
 
 
+
+<span class="c1">#%% Rescaling</span>
 <div class="viewcode-block" id="rescale">
 <a class="viewcode-back" href="../../../modules.html#oscilate.MMS.mms.rescale">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">rescale</span><span class="p">(</span><span class="n">expr</span><span class="p">,</span> <span class="n">mms</span><span class="p">):</span>
@@ -1110,14 +1328,14 @@
 <span class="sd">    </span>
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
-<span class="sd">    expr: sympy.Expr</span>
+<span class="sd">    expr : sympy.Expr</span>
 <span class="sd">        An unscaled expression, i.e. an expression appearing at some order of :math:`\epsilon`.</span>
-<span class="sd">    mms: Multiple_scales_system</span>
+<span class="sd">    mms : MultipleScalesSystem</span>
 <span class="sd">        The mms system, containing substitutions to scale an expression.</span>
 
 <span class="sd">    Returns</span>
 <span class="sd">    -------</span>
-<span class="sd">    expr_scaled: sympy.Expr</span>
+<span class="sd">    expr_scaled : sympy.Expr</span>
 <span class="sd">        The scaled expression.</span>
 <span class="sd">    """</span>
     <span class="n">expr_rescaled</span> <span class="o">=</span> <span class="n">expr</span><span class="o">.</span><span class="n">subs</span><span class="p">(</span><span class="o">*</span><span class="n">mms</span><span class="o">.</span><span class="n">sub</span><span class="o">.</span><span class="n">sub_sigma</span><span class="p">)</span><span class="o">.</span><span class="n">subs</span><span class="p">(</span><span class="n">mms</span><span class="o">.</span><span class="n">sub</span><span class="o">.</span><span class="n">sub_scaling_back</span><span class="p">)</span><span class="o">.</span><span class="n">simplify</span><span class="p">()</span>

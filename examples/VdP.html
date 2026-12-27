@@ -6,7 +6,7 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Van der Pol oscillator &mdash; OSCILATE 0.0.0 documentation</title>
+  <title>Van der Pol oscillator &mdash; oscilate 1.0.7 documentation</title>
       <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=b86133f3" />
       <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
@@ -14,7 +14,7 @@
   
       <script src="../_static/jquery.js?v=5d32c60e"></script>
       <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../_static/documentation_options.js?v=7026087e"></script>
+      <script src="../_static/documentation_options.js?v=46dfa7f5"></script>
       <script src="../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -37,7 +37,7 @@
           
           
           <a href="../index.html" class="icon icon-home">
-            OSCILATE
+            oscilate
           </a>
 <div role="search">
   <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
@@ -80,6 +80,7 @@
 </li>
 <li class="toctree-l1"><a class="reference internal" href="../sympy_basics.html">SymPy basics</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../citation.html">Citation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../changelog.html">Changelog</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../references.html">References</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../logo.html">Logo</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../license.html">License</a></li>
@@ -92,7 +93,7 @@
 
     <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
           <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
-          <a href="../index.html">OSCILATE</a>
+          <a href="../index.html">oscilate</a>
       </nav>
 
       <div class="wy-nav-content">
@@ -175,7 +176,7 @@ This configuration is very close from that studied by Nayfeh and Mook <span clas
 <span class="linenos">14</span>
 <span class="linenos">15</span><span class="c1"># Dynamical system</span>
 <span class="linenos">16</span><span class="n">Eq</span> <span class="o">=</span> <span class="n">x</span><span class="o">.</span><span class="n">diff</span><span class="p">(</span><span class="n">t</span><span class="p">,</span><span class="mi">2</span><span class="p">)</span> <span class="o">+</span> <span class="n">omega0</span><span class="o">**</span><span class="mi">2</span><span class="o">*</span><span class="n">x</span> <span class="o">+</span> <span class="n">mu</span><span class="o">*</span><span class="p">(</span><span class="n">x</span><span class="o">**</span><span class="mi">2</span> <span class="o">-</span> <span class="mi">1</span> <span class="p">)</span><span class="o">*</span><span class="n">x</span><span class="o">.</span><span class="n">diff</span><span class="p">(</span><span class="n">t</span><span class="p">)</span> 
-<span class="linenos">17</span><span class="n">dyn</span> <span class="o">=</span> <span class="n">MMS</span><span class="o">.</span><span class="n">dyn_sys</span><span class="o">.</span><span class="n">Dynamical_system</span><span class="p">(</span><span class="n">t</span><span class="p">,</span> <span class="n">x</span><span class="p">,</span> <span class="n">Eq</span><span class="p">,</span> <span class="n">omega0</span><span class="p">,</span> <span class="n">F</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
+<span class="linenos">17</span><span class="n">dyn</span> <span class="o">=</span> <span class="n">MMS</span><span class="o">.</span><span class="n">dyn_sys</span><span class="o">.</span><span class="n">DynamicalSystem</span><span class="p">(</span><span class="n">t</span><span class="p">,</span> <span class="n">x</span><span class="p">,</span> <span class="n">Eq</span><span class="p">,</span> <span class="n">omega0</span><span class="p">,</span> <span class="n">F</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
 <span class="linenos">18</span>
 <span class="linenos">19</span><span class="c1"># Initialisation of the MMS sytem</span>
 <span class="linenos">20</span><span class="n">eps</span>            <span class="o">=</span> <span class="n">symbols</span><span class="p">(</span><span class="sa">r</span><span class="s2">"\epsilon"</span><span class="p">,</span> <span class="n">real</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">positive</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span> <span class="c1"># Small parameter epsilon</span>
@@ -192,7 +193,7 @@ This configuration is very close from that studied by Nayfeh and Mook <span clas
 <span class="linenos">31</span><span class="n">param_scaled</span><span class="p">,</span> <span class="n">sub_scaling</span> <span class="o">=</span> <span class="n">MMS</span><span class="o">.</span><span class="n">scale_parameters</span><span class="p">(</span><span class="n">param_to_scale</span><span class="p">,</span> <span class="n">scaling</span><span class="p">,</span> <span class="n">eps</span><span class="p">)</span>
 <span class="linenos">32</span>
 <span class="linenos">33</span><span class="n">kwargs_mms</span> <span class="o">=</span> <span class="nb">dict</span><span class="p">(</span><span class="n">ratio_omegaMMS</span><span class="o">=</span><span class="n">ratio_omegaMMS</span><span class="p">,</span> <span class="n">ratio_omega_osc</span><span class="o">=</span><span class="p">[</span><span class="mi">1</span><span class="p">],</span> <span class="n">detunings</span><span class="o">=</span><span class="n">detunings</span><span class="p">)</span>
-<span class="linenos">34</span><span class="n">mms</span> <span class="o">=</span> <span class="n">MMS</span><span class="o">.</span><span class="n">Multiple_scales_oscillator</span><span class="p">(</span><span class="n">dyn</span><span class="p">,</span> <span class="n">eps</span><span class="p">,</span> <span class="n">Ne</span><span class="p">,</span> <span class="n">omega_ref</span><span class="p">,</span> <span class="n">sub_scaling</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs_mms</span><span class="p">)</span>
+<span class="linenos">34</span><span class="n">mms</span> <span class="o">=</span> <span class="n">MMS</span><span class="o">.</span><span class="n">MultipleScalesOscillator</span><span class="p">(</span><span class="n">dyn</span><span class="p">,</span> <span class="n">eps</span><span class="p">,</span> <span class="n">Ne</span><span class="p">,</span> <span class="n">omega_ref</span><span class="p">,</span> <span class="n">sub_scaling</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs_mms</span><span class="p">)</span>
 <span class="linenos">35</span>
 <span class="linenos">36</span><span class="c1"># Application of the MMS</span>
 <span class="linenos">37</span><span class="n">mms</span><span class="o">.</span><span class="n">apply_MMS</span><span class="p">(</span><span class="n">orders_polar</span><span class="o">=</span><span class="s2">"all"</span><span class="p">)</span>
@@ -202,13 +203,13 @@ This configuration is very close from that studied by Nayfeh and Mook <span clas
 <span class="linenos">41</span><span class="n">mms</span><span class="o">.</span><span class="n">solve_transient</span><span class="p">(</span><span class="n">solve_dof</span><span class="o">=</span><span class="n">solve_dof</span><span class="p">)</span>
 <span class="linenos">42</span>
 <span class="linenos">43</span><span class="c1"># Evaluation at steady state</span>
-<span class="linenos">44</span><span class="n">ss</span> <span class="o">=</span> <span class="n">MMS</span><span class="o">.</span><span class="n">Steady_state</span><span class="p">(</span><span class="n">mms</span><span class="p">)</span>
+<span class="linenos">44</span><span class="n">ss</span> <span class="o">=</span> <span class="n">MMS</span><span class="o">.</span><span class="n">SteadyState</span><span class="p">(</span><span class="n">mms</span><span class="p">)</span>
 <span class="linenos">45</span>
 <span class="linenos">46</span><span class="c1"># Steady state analysis - amplitude and frequency</span>
 <span class="linenos">47</span><span class="n">ss</span><span class="o">.</span><span class="n">solve_LC</span><span class="p">(</span><span class="n">solve_dof</span><span class="o">=</span><span class="n">solve_dof</span><span class="p">)</span>
 <span class="linenos">48</span>
 <span class="linenos">49</span><span class="c1"># Steady state analysis - Stability analysis</span>
-<span class="linenos">50</span><span class="n">J</span>   <span class="o">=</span> <span class="n">ss</span><span class="o">.</span><span class="n">Jacobian_polar</span><span class="p">()</span> <span class="c1"># Jacobian of the slow time system (in polar coordinates)</span>
+<span class="linenos">50</span><span class="n">J</span>   <span class="o">=</span> <span class="n">ss</span><span class="o">.</span><span class="n">jacobian_polar</span><span class="p">()</span> <span class="c1"># Jacobian of the slow time system (in polar coordinates)</span>
 <span class="linenos">51</span><span class="n">JSS</span> <span class="o">=</span> <span class="n">J</span><span class="o">.</span><span class="n">applyfunc</span><span class="p">(</span><span class="k">lambda</span> <span class="n">expr</span><span class="p">:</span> <span class="n">expr</span><span class="o">.</span><span class="n">subs</span><span class="p">(</span><span class="n">ss</span><span class="o">.</span><span class="n">sub</span><span class="o">.</span><span class="n">sub_solve_LC</span><span class="p">)</span><span class="o">.</span><span class="n">subs</span><span class="p">(</span><span class="n">ss</span><span class="o">.</span><span class="n">sub</span><span class="o">.</span><span class="n">sub_scaling_back</span><span class="p">))</span> <span class="c1"># Jacobian evaluated on the steady state solution</span>
 <span class="linenos">52</span><span class="n">eigvals</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">JSS</span><span class="o">.</span><span class="n">eigenvals</span><span class="p">()</span><span class="o">.</span><span class="n">keys</span><span class="p">())</span>                    <span class="c1"># Eigenvalues</span>
 <span class="linenos">53</span><span class="n">eigvecs</span> <span class="o">=</span> <span class="nb">list</span><span class="p">([</span><span class="n">item</span><span class="p">[</span><span class="mi">2</span><span class="p">][</span><span class="mi">0</span><span class="p">]</span> <span class="k">for</span> <span class="n">item</span> <span class="ow">in</span> <span class="n">JSS</span><span class="o">.</span><span class="n">eigenvects</span><span class="p">()])</span> <span class="c1"># Eigenvectors</span>
@@ -223,7 +224,7 @@ This configuration is very close from that studied by Nayfeh and Mook <span clas
 <span class="linenos">62</span>         <span class="p">(</span><span class="n">mu</span><span class="p">,</span> <span class="mf">0.3</span><span class="p">)]</span>
 <span class="linenos">63</span>
 <span class="linenos">64</span><span class="c1"># Limit cycle</span>
-<span class="linenos">65</span><span class="n">LC</span> <span class="o">=</span> <span class="n">MMS</span><span class="o">.</span><span class="n">visualisation</span><span class="o">.</span><span class="n">Limit_cycle</span><span class="p">(</span><span class="n">mms</span><span class="p">,</span> <span class="n">ss</span><span class="p">,</span> <span class="n">param</span><span class="p">)</span>
+<span class="linenos">65</span><span class="n">LC</span> <span class="o">=</span> <span class="n">MMS</span><span class="o">.</span><span class="n">visualisation</span><span class="o">.</span><span class="n">LimitCycle</span><span class="p">(</span><span class="n">mms</span><span class="p">,</span> <span class="n">ss</span><span class="p">,</span> <span class="n">param</span><span class="p">)</span>
 <span class="linenos">66</span><span class="n">fig</span> <span class="o">=</span> <span class="n">LC</span><span class="o">.</span><span class="n">plot_PP</span><span class="p">(</span><span class="n">c</span><span class="o">=</span><span class="s2">"k"</span><span class="p">)</span>
 <span class="linenos">67</span><span class="n">ax</span> <span class="o">=</span> <span class="n">fig</span><span class="o">.</span><span class="n">get_axes</span><span class="p">()[</span><span class="mi">0</span><span class="p">]</span>
 <span class="linenos">68</span>
@@ -231,7 +232,7 @@ This configuration is very close from that studied by Nayfeh and Mook <span clas
 <span class="linenos">70</span><span class="n">param_IC</span> <span class="o">=</span> <span class="p">[(</span><span class="nb">list</span><span class="p">(</span><span class="n">mms</span><span class="o">.</span><span class="n">sol_transient</span><span class="o">.</span><span class="n">IC</span><span class="p">[</span><span class="s2">"a"</span><span class="p">]</span><span class="o">.</span><span class="n">values</span><span class="p">())[</span><span class="mi">0</span><span class="p">],</span> <span class="mf">0.5</span><span class="p">),</span>
 <span class="linenos">71</span>            <span class="p">(</span><span class="nb">list</span><span class="p">(</span><span class="n">mms</span><span class="o">.</span><span class="n">sol_transient</span><span class="o">.</span><span class="n">IC</span><span class="p">[</span><span class="s2">"beta"</span><span class="p">]</span><span class="o">.</span><span class="n">values</span><span class="p">())[</span><span class="mi">0</span><span class="p">],</span> <span class="mi">0</span><span class="p">)]</span>
 <span class="linenos">72</span><span class="n">param_transient</span> <span class="o">=</span> <span class="n">param</span> <span class="o">+</span> <span class="p">[(</span><span class="n">mms</span><span class="o">.</span><span class="n">t</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">linspace</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">60</span><span class="p">,</span> <span class="mi">10000</span><span class="p">))]</span> <span class="o">+</span> <span class="n">param_IC</span>
-<span class="linenos">73</span><span class="n">TR_in</span> <span class="o">=</span> <span class="n">MMS</span><span class="o">.</span><span class="n">visualisation</span><span class="o">.</span><span class="n">Transient_response</span><span class="p">(</span><span class="n">mms</span><span class="p">,</span> <span class="n">param_transient</span><span class="p">)</span>
+<span class="linenos">73</span><span class="n">TR_in</span> <span class="o">=</span> <span class="n">MMS</span><span class="o">.</span><span class="n">visualisation</span><span class="o">.</span><span class="n">TransientResponse</span><span class="p">(</span><span class="n">mms</span><span class="p">,</span> <span class="n">param_transient</span><span class="p">)</span>
 <span class="linenos">74</span><span class="n">ax</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">TR_in</span><span class="o">.</span><span class="n">x</span><span class="p">,</span> <span class="n">TR_in</span><span class="o">.</span><span class="n">dxdt</span><span class="p">,</span> <span class="n">c</span><span class="o">=</span><span class="s2">"tab:blue"</span><span class="p">)</span>
 <span class="linenos">75</span><span class="n">ax</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">TR_in</span><span class="o">.</span><span class="n">x</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">TR_in</span><span class="o">.</span><span class="n">dxdt</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">marker</span><span class="o">=</span><span class="s2">"o"</span><span class="p">,</span> <span class="n">mfc</span><span class="o">=</span><span class="s2">"tab:blue"</span><span class="p">,</span> <span class="n">mec</span><span class="o">=</span><span class="s2">"none"</span><span class="p">,</span> <span class="n">ms</span><span class="o">=</span><span class="mi">4</span><span class="p">)</span>
 <span class="linenos">76</span>
@@ -239,7 +240,7 @@ This configuration is very close from that studied by Nayfeh and Mook <span clas
 <span class="linenos">78</span><span class="n">param_IC</span> <span class="o">=</span> <span class="p">[(</span><span class="nb">list</span><span class="p">(</span><span class="n">mms</span><span class="o">.</span><span class="n">sol_transient</span><span class="o">.</span><span class="n">IC</span><span class="p">[</span><span class="s2">"a"</span><span class="p">]</span><span class="o">.</span><span class="n">values</span><span class="p">())[</span><span class="mi">0</span><span class="p">],</span> <span class="mf">3.5</span><span class="p">),</span>
 <span class="linenos">79</span>            <span class="p">(</span><span class="nb">list</span><span class="p">(</span><span class="n">mms</span><span class="o">.</span><span class="n">sol_transient</span><span class="o">.</span><span class="n">IC</span><span class="p">[</span><span class="s2">"beta"</span><span class="p">]</span><span class="o">.</span><span class="n">values</span><span class="p">())[</span><span class="mi">0</span><span class="p">],</span> <span class="mi">0</span><span class="p">)]</span>
 <span class="linenos">80</span><span class="n">param_transient</span> <span class="o">=</span> <span class="n">param</span> <span class="o">+</span> <span class="p">[(</span><span class="n">mms</span><span class="o">.</span><span class="n">t</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">linspace</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">60</span><span class="p">,</span> <span class="mi">10000</span><span class="p">))]</span> <span class="o">+</span> <span class="n">param_IC</span>
-<span class="linenos">81</span><span class="n">TR_ex</span> <span class="o">=</span> <span class="n">MMS</span><span class="o">.</span><span class="n">visualisation</span><span class="o">.</span><span class="n">Transient_response</span><span class="p">(</span><span class="n">mms</span><span class="p">,</span> <span class="n">param_transient</span><span class="p">)</span>
+<span class="linenos">81</span><span class="n">TR_ex</span> <span class="o">=</span> <span class="n">MMS</span><span class="o">.</span><span class="n">visualisation</span><span class="o">.</span><span class="n">TransientResponse</span><span class="p">(</span><span class="n">mms</span><span class="p">,</span> <span class="n">param_transient</span><span class="p">)</span>
 <span class="linenos">82</span><span class="n">ax</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">TR_ex</span><span class="o">.</span><span class="n">x</span><span class="p">,</span> <span class="n">TR_ex</span><span class="o">.</span><span class="n">dxdt</span><span class="p">,</span> <span class="n">c</span><span class="o">=</span><span class="s2">"tab:red"</span><span class="p">)</span>
 <span class="linenos">83</span><span class="n">ax</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">TR_ex</span><span class="o">.</span><span class="n">x</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">TR_ex</span><span class="o">.</span><span class="n">dxdt</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">marker</span><span class="o">=</span><span class="s2">"o"</span><span class="p">,</span> <span class="n">mfc</span><span class="o">=</span><span class="s2">"tab:red"</span><span class="p">,</span> <span class="n">mec</span><span class="o">=</span><span class="s2">"none"</span><span class="p">,</span> <span class="n">ms</span><span class="o">=</span><span class="mi">4</span><span class="p">)</span>
 <span class="linenos">84</span>

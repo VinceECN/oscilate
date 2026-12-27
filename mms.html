@@ -6,7 +6,7 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>The Method of Multiple Scales &mdash; OSCILATE 0.0.0 documentation</title>
+  <title>The Method of Multiple Scales &mdash; oscilate 1.0.7 documentation</title>
       <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=b86133f3" />
       <link rel="stylesheet" type="text/css" href="_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="_static/copybutton.css?v=76b2166b" />
@@ -14,7 +14,7 @@
   
       <script src="_static/jquery.js?v=5d32c60e"></script>
       <script src="_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="_static/documentation_options.js?v=7026087e"></script>
+      <script src="_static/documentation_options.js?v=46dfa7f5"></script>
       <script src="_static/doctools.js?v=fd6eb6e6"></script>
       <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="_static/clipboard.min.js?v=a7894cd8"></script>
@@ -37,7 +37,7 @@
           
           
           <a href="index.html" class="icon icon-home">
-            OSCILATE
+            oscilate
           </a>
 <div role="search">
   <form id="rtd-search-form" class="wy-form" action="search.html" method="get">
@@ -119,6 +119,7 @@
 <li class="toctree-l1"><a class="reference internal" href="examples.html">Application examples</a></li>
 <li class="toctree-l1"><a class="reference internal" href="sympy_basics.html">SymPy basics</a></li>
 <li class="toctree-l1"><a class="reference internal" href="citation.html">Citation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="changelog.html">Changelog</a></li>
 <li class="toctree-l1"><a class="reference internal" href="references.html">References</a></li>
 <li class="toctree-l1"><a class="reference internal" href="logo.html">Logo</a></li>
 <li class="toctree-l1"><a class="reference internal" href="license.html">License</a></li>
@@ -131,7 +132,7 @@
 
     <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
           <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
-          <a href="index.html">OSCILATE</a>
+          <a href="index.html">oscilate</a>
       </nav>
 
       <div class="wy-nav-content">
@@ -186,7 +187,7 @@
 </div></blockquote>
 </li>
 </ul>
-<p>Internal resonance relations among oscillators can be specified in a second step by expressing the <span class="math notranslate nohighlight">\(\omega_i\)</span> as a function of a reference frequency. See <a class="reference internal" href="modules.html#oscilate.MMS.dyn_sys.Dynamical_system" title="oscilate.MMS.dyn_sys.Dynamical_system"><code class="xref py py-class docutils literal notranslate"><span class="pre">Dynamical_system</span></code></a>. Detuning can also be introduced during this step.</p>
+<p>Internal resonance relations among oscillators can be specified in a second step by expressing the <span class="math notranslate nohighlight">\(\omega_i\)</span> as a function of a reference frequency. See <a class="reference internal" href="modules.html#oscilate.MMS.dyn_sys.DynamicalSystem" title="oscilate.MMS.dyn_sys.DynamicalSystem"><code class="xref py py-class docutils literal notranslate"><span class="pre">DynamicalSystem</span></code></a>. Detuning can also be introduced during this step.</p>
 <figure class="align-center" id="id10">
 <a class="reference internal image-reference" href="_images/coupled_NL_oscillators.svg"><img alt="Nonlinear system." src="_images/coupled_NL_oscillators.svg" style="width: 80%;" />
 </a>
@@ -225,7 +226,7 @@ z_{i}       &amp; = \frac{1}{2} (x_{i} - \frac{\textrm{j}}{\omega_i} \dot{x}_{i}
 <p>is the vector of complex coordinates, and functions <span class="math notranslate nohighlight">\(g_i\)</span> are related to <span class="math notranslate nohighlight">\(f_i\)</span> such that</p>
 <div class="math notranslate nohighlight">
 \[g_i(\boldsymbol{z}, \bar{\boldsymbol{z}}, \dot{\boldsymbol{z}}, t) = - \frac{\textrm{j}}{2\omega_i} f_i(\boldsymbol{x}, \dot{\boldsymbol{x}}, \ddot{\boldsymbol{x}}, t).\]</div>
-<p>The dynamical system is transformed from oscillator to complex form using <a class="reference internal" href="modules.html#oscilate.MMS.dyn_sys.Dynamical_system.complex_form" title="oscilate.MMS.dyn_sys.Dynamical_system.complex_form"><code class="xref py py-meth docutils literal notranslate"><span class="pre">complex_form()</span></code></a>.</p>
+<p>The dynamical system is transformed from oscillator to complex form using <a class="reference internal" href="modules.html#oscilate.MMS.dyn_sys.DynamicalSystem.complex_form" title="oscilate.MMS.dyn_sys.DynamicalSystem.complex_form"><code class="xref py py-meth docutils literal notranslate"><span class="pre">complex_form()</span></code></a>.</p>
 </section>
 </section>
 <section id="application-of-the-mms">
@@ -246,13 +247,13 @@ while <span class="math notranslate nohighlight">\(t_1, \; t_2,\; \cdots,\; t_{N
 \dfrac{\textrm{d}(\bullet)}{\textrm{d}t}     &amp; = \sum_{i=0}^{N_e} \epsilon^{i} \dfrac{\partial(\bullet)}{\partial t_i} + \mathcal{O}(\epsilon^{N_e+1}), \\
 \dfrac{\textrm{d}^2(\bullet)}{\textrm{d}t^2} &amp; = \sum_{j=0}^{N_e}\sum_{i=0}^{N_e} \epsilon^{i+j} \dfrac{\partial}{\partial t_j}\dfrac{\partial(\bullet)}{\partial t_i} + \mathcal{O}(\epsilon^{N_e+1}).
 \end{aligned}\end{split}\]</div>
-<p>The introduction of asymptotic series and time scales are performed using <a class="reference internal" href="modules.html#oscilate.MMS.mms_oscillator.Multiple_scales_oscillator.asymptotic_series" title="oscilate.MMS.mms_oscillator.Multiple_scales_oscillator.asymptotic_series"><code class="xref py py-meth docutils literal notranslate"><span class="pre">asymptotic_series()</span></code></a> and <a class="reference internal" href="modules.html#oscilate.MMS.mms.Multiple_scales_system.time_scales" title="oscilate.MMS.mms.Multiple_scales_system.time_scales"><code class="xref py py-meth docutils literal notranslate"><span class="pre">time_scales()</span></code></a>.</p>
+<p>The introduction of asymptotic series and time scales are performed using <a class="reference internal" href="modules.html#oscilate.MMS.mms_oscillator.MultipleScalesOscillator.asymptotic_series" title="oscilate.MMS.mms_oscillator.MultipleScalesOscillator.asymptotic_series"><code class="xref py py-meth docutils literal notranslate"><span class="pre">asymptotic_series()</span></code></a> and <a class="reference internal" href="modules.html#oscilate.MMS.mms.MultipleScalesSystem.time_scales" title="oscilate.MMS.mms.MultipleScalesSystem.time_scales"><code class="xref py py-meth docutils literal notranslate"><span class="pre">time_scales()</span></code></a>.</p>
 </section>
 <section id="scaling">
 <h3>Scaling<a class="headerlink" href="#scaling" title="Link to this heading"></a></h3>
 <p>The construction of the MMS system requires a scaling of the parameters. Most scalings are already passed to the MMS through the <cite>sub_scaling</cite> parameter.
 However, the natural frequencies also need to be scaled as they can contain both a leading order term and a detuning term.
-Natural frequencies <span class="math notranslate nohighlight">\(\omega_i\)</span> are defined as a function of the reference frequency <span class="math notranslate nohighlight">\(\omega_{\textrm{ref}}\)</span> through the <cite>ratio_omega_osc</cite> optional parameter, which is then used in <a class="reference internal" href="modules.html#oscilate.MMS.mms.Multiple_scales_system.oscillators_frequencies" title="oscilate.MMS.mms.Multiple_scales_system.oscillators_frequencies"><code class="xref py py-meth docutils literal notranslate"><span class="pre">oscillators_frequencies()</span></code></a>.
+Natural frequencies <span class="math notranslate nohighlight">\(\omega_i\)</span> are defined as a function of the reference frequency <span class="math notranslate nohighlight">\(\omega_{\textrm{ref}}\)</span> through the <cite>ratio_omega_osc</cite> optional parameter, which is then used in <a class="reference internal" href="modules.html#oscilate.MMS.mms.MultipleScalesSystem.oscillators_frequencies" title="oscilate.MMS.mms.MultipleScalesSystem.oscillators_frequencies"><code class="xref py py-meth docutils literal notranslate"><span class="pre">oscillators_frequencies()</span></code></a>.
 This allows to define internal resonance relations among the oscillators.
 If these internal resonances are not perfect, detunings can be introduced through the <cite>detunings</cite> optional parameter, which needs to be scaled and part of the <cite>sub_scaling</cite> parameter.</p>
 <p>To write the MMS system it is convenient to introduce the leading order natural frequencies</p>
@@ -262,7 +263,7 @@ If these internal resonances are not perfect, detunings can be introduced throug
 </section>
 <section id="the-multiple-scales-system">
 <h3>The multiple scales system<a class="headerlink" href="#the-multiple-scales-system" title="Link to this heading"></a></h3>
-<p>Introducing the asymptotic series, the time scales and the scaled parameters in the initial dynamical system (see <a class="reference internal" href="modules.html#oscilate.MMS.dyn_sys.Dynamical_system" title="oscilate.MMS.dyn_sys.Dynamical_system"><code class="xref py py-class docutils literal notranslate"><span class="pre">Dynamical_system</span></code></a>) results in <span class="math notranslate nohighlight">\(N_e+1\)</span> dynamical systems, each one appearing at different orders of <span class="math notranslate nohighlight">\(\epsilon\)</span>.
+<p>Introducing the asymptotic series, the time scales and the scaled parameters in the initial dynamical system (see <a class="reference internal" href="modules.html#oscilate.MMS.dyn_sys.DynamicalSystem" title="oscilate.MMS.dyn_sys.DynamicalSystem"><code class="xref py py-class docutils literal notranslate"><span class="pre">DynamicalSystem</span></code></a>) results in <span class="math notranslate nohighlight">\(N_e+1\)</span> dynamical systems, each one appearing at different orders of <span class="math notranslate nohighlight">\(\epsilon\)</span>.
 Denoting time scales derivatives as</p>
 <div class="math notranslate nohighlight">
 \[\textrm{D}_i(\bullet) = \partial (\bullet) / \partial t_i,\]</div>
@@ -307,8 +308,8 @@ Denoting time scales derivatives as</p>
 <li><p>The right-hand side term <span class="math notranslate nohighlight">\(f_{i}^{(j)}\)</span> is analogous to a forcing generated by all combinations of terms that appear on oscillator <span class="math notranslate nohighlight">\(i\)</span>’s equation at order <span class="math notranslate nohighlight">\(\epsilon^j\)</span>. This can involve lower order terms <span class="math notranslate nohighlight">\(x_{i,\ell}, \; \ell \leq j\)</span>, coupling terms <span class="math notranslate nohighlight">\(x_{k, \ell}, \; k \neq j,\; \ell \leq j\)</span>, their derivatives and cross-derivatives with respect to the time scales, and physical forcing terms. The later is responsible for the dependency on <span class="math notranslate nohighlight">\(t_0,\; t_1\)</span>. The reason why slower time scales are not involved will be explained in the following.</p></li>
 </ul>
 <p>Function <span class="math notranslate nohighlight">\(f_{i}^{(j)}\)</span> tends to get increasingly complex as the order increases because the initial equations generate more high order terms than low order ones.</p>
-<p>This operation is performed using <a class="reference internal" href="modules.html#oscilate.MMS.mms_oscillator.Multiple_scales_oscillator.compute_EqO" title="oscilate.MMS.mms_oscillator.Multiple_scales_oscillator.compute_EqO"><code class="xref py py-meth docutils literal notranslate"><span class="pre">compute_EqO()</span></code></a>.</p>
-<p>Note that internal resonance relations can be given through the <cite>ratio_omega_osc</cite> optional parameter, which is then used in <a class="reference internal" href="modules.html#oscilate.MMS.mms.Multiple_scales_system.oscillators_frequencies" title="oscilate.MMS.mms.Multiple_scales_system.oscillators_frequencies"><code class="xref py py-meth docutils literal notranslate"><span class="pre">oscillators_frequencies()</span></code></a>.</p>
+<p>This operation is performed using <a class="reference internal" href="modules.html#oscilate.MMS.mms_oscillator.MultipleScalesOscillator.compute_EqO" title="oscilate.MMS.mms_oscillator.MultipleScalesOscillator.compute_EqO"><code class="xref py py-meth docutils literal notranslate"><span class="pre">compute_EqO()</span></code></a>.</p>
+<p>Note that internal resonance relations can be given through the <cite>ratio_omega_osc</cite> optional parameter, which is then used in <a class="reference internal" href="modules.html#oscilate.MMS.mms.MultipleScalesSystem.oscillators_frequencies" title="oscilate.MMS.mms.MultipleScalesSystem.oscillators_frequencies"><code class="xref py py-meth docutils literal notranslate"><span class="pre">oscillators_frequencies()</span></code></a>.</p>
 </section>
 <section id="frequency-of-interest">
 <h3>Frequency of interest<a class="headerlink" href="#frequency-of-interest" title="Link to this heading"></a></h3>
@@ -352,7 +353,7 @@ Note that in most situations, forcing does not appear at leading order (i.e. for
 \boldsymbol{A}(\boldsymbol{t}_s)^\intercal &amp; = [A_0(\boldsymbol{t}_s), A_1(\boldsymbol{t}_s), \cdots, A_{N-1}(\boldsymbol{t}_s)], \\
 \boldsymbol{B}^\intercal &amp; = [B_0, B_1, \cdots, B_{N-1}].
 \end{split}\end{split}\]</div>
-<p>The leading order solutions are defined in <a class="reference internal" href="modules.html#oscilate.MMS.mms_oscillator.Multiple_scales_oscillator.sol_order_0" title="oscilate.MMS.mms_oscillator.Multiple_scales_oscillator.sol_order_0"><code class="xref py py-meth docutils literal notranslate"><span class="pre">sol_order_0()</span></code></a>.</p>
+<p>The leading order solutions are defined in <a class="reference internal" href="modules.html#oscilate.MMS.mms_oscillator.MultipleScalesOscillator.sol_order_0" title="oscilate.MMS.mms_oscillator.MultipleScalesOscillator.sol_order_0"><code class="xref py py-meth docutils literal notranslate"><span class="pre">sol_order_0()</span></code></a>.</p>
 </section>
 <section id="higher-order-solutions">
 <h4>Higher order solutions<a class="headerlink" href="#higher-order-solutions" title="Link to this heading"></a></h4>
@@ -377,9 +378,9 @@ After cancelation of the secular terms, each oscillator’s equation can be solv
 their slow time derivatives <span class="math notranslate nohighlight">\(\textrm{D}_i\boldsymbol{A}(\boldsymbol{t}_s), \; i=1, ..., N_e\)</span>, and forcing terms if any (including the hard forcing amplitudes <span class="math notranslate nohighlight">\(\boldsymbol{B}\)</span>).</p>
 <p>This process is repeated successively at each order, i.e. the computed solutions are introduced in the next higher order system of equations,
 secular terms are cancelled and the next higher order solutions are computed.</p>
-<p>The secular terms are identified in <a class="reference internal" href="modules.html#oscilate.MMS.mms_oscillator.Multiple_scales_oscillator.secular_analysis" title="oscilate.MMS.mms_oscillator.Multiple_scales_oscillator.secular_analysis"><code class="xref py py-meth docutils literal notranslate"><span class="pre">secular_analysis()</span></code></a> and the leading order solutions are computed in <a class="reference internal" href="modules.html#oscilate.MMS.mms_oscillator.Multiple_scales_oscillator.sol_higher_order" title="oscilate.MMS.mms_oscillator.Multiple_scales_oscillator.sol_higher_order"><code class="xref py py-meth docutils literal notranslate"><span class="pre">sol_higher_order()</span></code></a>.
-Note that <a class="reference internal" href="modules.html#oscilate.MMS.mms_oscillator.Multiple_scales_oscillator.sol_higher_order" title="oscilate.MMS.mms_oscillator.Multiple_scales_oscillator.sol_higher_order"><code class="xref py py-meth docutils literal notranslate"><span class="pre">sol_higher_order()</span></code></a> is applied on equations with only <span class="math notranslate nohighlight">\(t_0\)</span> as the independent variable so as to allow the use of <a class="reference external" href="https://docs.sympy.org/latest/modules/solvers/ode.html#sympy.solvers.ode.dsolve" title="(in SymPy v1.14.0)"><code class="xref py py-func docutils literal notranslate"><span class="pre">dsolve()</span></code></a>.
-This is enforced using <a class="reference internal" href="modules.html#oscilate.MMS.mms_oscillator.Multiple_scales_oscillator.system_t0" title="oscilate.MMS.mms_oscillator.Multiple_scales_oscillator.system_t0"><code class="xref py py-meth docutils literal notranslate"><span class="pre">system_t0()</span></code></a>, which temporarily ignores the dependency of <span class="math notranslate nohighlight">\(\boldsymbol{A}(\boldsymbol{t}_s)\)</span> on the slow time scales.</p>
+<p>The secular terms are identified in <a class="reference internal" href="modules.html#oscilate.MMS.mms_oscillator.MultipleScalesOscillator.secular_analysis" title="oscilate.MMS.mms_oscillator.MultipleScalesOscillator.secular_analysis"><code class="xref py py-meth docutils literal notranslate"><span class="pre">secular_analysis()</span></code></a> and the leading order solutions are computed in <a class="reference internal" href="modules.html#oscilate.MMS.mms_oscillator.MultipleScalesOscillator.sol_higher_order" title="oscilate.MMS.mms_oscillator.MultipleScalesOscillator.sol_higher_order"><code class="xref py py-meth docutils literal notranslate"><span class="pre">sol_higher_order()</span></code></a>.
+Note that <a class="reference internal" href="modules.html#oscilate.MMS.mms_oscillator.MultipleScalesOscillator.sol_higher_order" title="oscilate.MMS.mms_oscillator.MultipleScalesOscillator.sol_higher_order"><code class="xref py py-meth docutils literal notranslate"><span class="pre">sol_higher_order()</span></code></a> is applied on equations with only <span class="math notranslate nohighlight">\(t_0\)</span> as the independent variable so as to allow the use of <a class="reference external" href="https://docs.sympy.org/latest/modules/solvers/ode.html#sympy.solvers.ode.dsolve" title="(in SymPy v1.14.0)"><code class="xref py py-func docutils literal notranslate"><span class="pre">dsolve()</span></code></a>.
+This is enforced using <a class="reference internal" href="modules.html#oscilate.MMS.mms_oscillator.MultipleScalesOscillator.system_t0" title="oscilate.MMS.mms_oscillator.MultipleScalesOscillator.system_t0"><code class="xref py py-meth docutils literal notranslate"><span class="pre">system_t0()</span></code></a>, which temporarily ignores the dependency of <span class="math notranslate nohighlight">\(\boldsymbol{A}(\boldsymbol{t}_s)\)</span> on the slow time scales.</p>
 </section>
 <section id="secular-analysis">
 <h4>Secular analysis<a class="headerlink" href="#secular-analysis" title="Link to this heading"></a></h4>
@@ -403,7 +404,7 @@ It is thus possible to use the secular conditions in order to express the <span 
 \textrm{D}_{N_e} A_i(\boldsymbol{t}_s) &amp; = f_{A_i}^{(N_e)}(\boldsymbol{A}, t_1).
 \end{cases}\end{split}\]</div>
 <p><span class="math notranslate nohighlight">\(f_{A_i}^{(j)}(\boldsymbol{A}, t_1)\)</span> are functions governing the modulation of <span class="math notranslate nohighlight">\(A_i\)</span> with respect to the slow time <span class="math notranslate nohighlight">\(t_j\)</span>.
-Note the dependency of <span class="math notranslate nohighlight">\(f_{A_i}^{(j)}\)</span> on <span class="math notranslate nohighlight">\(t_1\)</span> due to the possible presence of forcing. The complex modulation equations are derived in <a class="reference internal" href="modules.html#oscilate.MMS.mms_oscillator.Multiple_scales_oscillator.secular_analysis" title="oscilate.MMS.mms_oscillator.Multiple_scales_oscillator.secular_analysis"><code class="xref py py-meth docutils literal notranslate"><span class="pre">secular_analysis()</span></code></a>.</p>
+Note the dependency of <span class="math notranslate nohighlight">\(f_{A_i}^{(j)}\)</span> on <span class="math notranslate nohighlight">\(t_1\)</span> due to the possible presence of forcing. The complex modulation equations are derived in <a class="reference internal" href="modules.html#oscilate.MMS.mms_oscillator.MultipleScalesOscillator.secular_analysis" title="oscilate.MMS.mms_oscillator.MultipleScalesOscillator.secular_analysis"><code class="xref py py-meth docutils literal notranslate"><span class="pre">secular_analysis()</span></code></a>.</p>
 <p>The above system of <span class="math notranslate nohighlight">\(1^\textrm{st}\)</span> order PDE can theoretically be solved to obtain the complex amplitudes <span class="math notranslate nohighlight">\(\boldsymbol{A}\)</span>.
 However, this approach is not the prefered one as</p>
 <ul class="simple">
@@ -458,7 +459,7 @@ The modulation functions on polar coordinates are therefore defined as</p>
 \end{cases}\end{split}\]</div>
 <p>The modulation equations system on the polar coordinates involves only real variables, but functions <span class="math notranslate nohighlight">\(\hat{f}_{a_i}^{(j)}\)</span> and <span class="math notranslate nohighlight">\(\hat{f}_{\phi_i}^{(j)}\)</span> are
 still nonautonomous due to the explicit dependency on <span class="math notranslate nohighlight">\(t_1\)</span>.</p>
-<p>The polar coordinates are introduced in <a class="reference internal" href="modules.html#oscilate.MMS.mms.Multiple_scales_system.polar_coordinates" title="oscilate.MMS.mms.Multiple_scales_system.polar_coordinates"><code class="xref py py-meth docutils literal notranslate"><span class="pre">polar_coordinates()</span></code></a>. The real modulation equations are only computed for the autonomous system, as described below.</p>
+<p>The polar coordinates are introduced in <a class="reference internal" href="modules.html#oscilate.MMS.mms.MultipleScalesSystem.polar_coordinates" title="oscilate.MMS.mms.MultipleScalesSystem.polar_coordinates"><code class="xref py py-meth docutils literal notranslate"><span class="pre">polar_coordinates()</span></code></a>. The real modulation equations are only computed for the autonomous system, as described below.</p>
 </section>
 <section id="autonomous-phase-coordinates">
 <h4>Autonomous phase coordinates<a class="headerlink" href="#autonomous-phase-coordinates" title="Link to this heading"></a></h4>
@@ -509,8 +510,8 @@ a_{N-1} \textrm{D}_{N_e} \beta_{N-1}(\boldsymbol{t}_s) &amp; = f_{\beta_{N-1}}^{
 <p>The above system is the key result of the application of the MMS as it governs the modulation of leading order amplitudes and phases, on which all higher order solutions depend.
 It can be solved numerically or analytically, if analytical solutions exist, though it is generally not the case. An analytical resolution is shown in <a class="reference internal" href="examples/VdP.html#example-vdp"><span class="std std-ref">Van der Pol oscillator</span></a>.
 The modulation system can also be rewritten in a more compact form as discussed in the following.</p>
-<p>The autonomous phase coordinates are introduced in <a class="reference internal" href="modules.html#oscilate.MMS.mms.Multiple_scales_system.autonomous_phases" title="oscilate.MMS.mms.Multiple_scales_system.autonomous_phases"><code class="xref py py-meth docutils literal notranslate"><span class="pre">autonomous_phases()</span></code></a> and the modulation equations are computed in <a class="reference internal" href="modules.html#oscilate.MMS.mms.Multiple_scales_system.modulation_equations" title="oscilate.MMS.mms.Multiple_scales_system.modulation_equations"><code class="xref py py-meth docutils literal notranslate"><span class="pre">modulation_equations()</span></code></a>.</p>
-<p>All solutions previously computed using the complex amplitudes <span class="math notranslate nohighlight">\(\boldsymbol{A}(\boldsymbol{t}_s)\)</span> can be rewritten in terms of the polar coordinates <span class="math notranslate nohighlight">\(\boldsymbol{a}(\boldsymbol{t}_s),\; \boldsymbol{\beta}(\boldsymbol{t}_s)\)</span> using <a class="reference internal" href="modules.html#oscilate.MMS.mms.Multiple_scales_system.sol_x_polar" title="oscilate.MMS.mms.Multiple_scales_system.sol_x_polar"><code class="xref py py-meth docutils literal notranslate"><span class="pre">sol_x_polar()</span></code></a>.</p>
+<p>The autonomous phase coordinates are introduced in <a class="reference internal" href="modules.html#oscilate.MMS.mms.MultipleScalesSystem.autonomous_phases" title="oscilate.MMS.mms.MultipleScalesSystem.autonomous_phases"><code class="xref py py-meth docutils literal notranslate"><span class="pre">autonomous_phases()</span></code></a> and the modulation equations are computed in <a class="reference internal" href="modules.html#oscilate.MMS.mms.MultipleScalesSystem.modulation_equations" title="oscilate.MMS.mms.MultipleScalesSystem.modulation_equations"><code class="xref py py-meth docutils literal notranslate"><span class="pre">modulation_equations()</span></code></a>.</p>
+<p>All solutions previously computed using the complex amplitudes <span class="math notranslate nohighlight">\(\boldsymbol{A}(\boldsymbol{t}_s)\)</span> can be rewritten in terms of the polar coordinates <span class="math notranslate nohighlight">\(\boldsymbol{a}(\boldsymbol{t}_s),\; \boldsymbol{\beta}(\boldsymbol{t}_s)\)</span> using <a class="reference internal" href="modules.html#oscilate.MMS.mms.MultipleScalesSystem.sol_x_polar" title="oscilate.MMS.mms.MultipleScalesSystem.sol_x_polar"><code class="xref py py-meth docutils literal notranslate"><span class="pre">sol_x_polar()</span></code></a>.</p>
 </section>
 <section id="reconstituted-equations">
 <h4>Reconstituted equations<a class="headerlink" href="#reconstituted-equations" title="Link to this heading"></a></h4>
@@ -535,7 +536,7 @@ f_{\beta_i}(\boldsymbol{a}, \boldsymbol{\beta}) &amp; = \sum_{j=1}^{N_e} \epsilo
 \end{cases}\end{split}\]</div>
 <p>The MMS system then obtained represents a nonlinear autonomous system of <span class="math notranslate nohighlight">\(2N\)</span> coupled <span class="math notranslate nohighlight">\(1^{\textrm{st}}\)</span> order PDEs, with the physical time <span class="math notranslate nohighlight">\(t\)</span> as the independent variable.
 Like the time scales-dependent modulation equations, they can be solved numerically or analytically, if analytical solutions exist.</p>
-<p>These physical time-dependent modulation equations are also computed in <a class="reference internal" href="modules.html#oscilate.MMS.mms.Multiple_scales_system.modulation_equations" title="oscilate.MMS.mms.Multiple_scales_system.modulation_equations"><code class="xref py py-meth docutils literal notranslate"><span class="pre">modulation_equations()</span></code></a>.</p>
+<p>These physical time-dependent modulation equations are also computed in <a class="reference internal" href="modules.html#oscilate.MMS.mms.MultipleScalesSystem.modulation_equations" title="oscilate.MMS.mms.MultipleScalesSystem.modulation_equations"><code class="xref py py-meth docutils literal notranslate"><span class="pre">modulation_equations()</span></code></a>.</p>
 <p>Note that after reintroduction of the physical time, the leading order, homogeneous solution for oscillator <span class="math notranslate nohighlight">\(i\)</span> takes the form</p>
 <div class="math notranslate nohighlight">
 \[x^{\textrm{h}}_{i,0}(t) = a_i(t) \cos\left( \frac{r_i}{r_{\textrm{MMS}}} \omega t - \beta_i(t)\right).\]</div>
@@ -597,7 +598,7 @@ z_{i,0}^\textrm{p}(t_0, t_1) &amp; = B_{i,+} e^{\textrm{j} \omega t} + B_{i,-} e
 \boldsymbol{B}_\pm^\intercal &amp; = [B_{0,\pm}, B_{1,\pm}, \cdots, B_{N-1,\pm}], \\
 \boldsymbol{B}^\intercal &amp; = [\boldsymbol{B}_+^\intercal, \boldsymbol{B}_-^\intercal].
 \end{split}\end{split}\]</div>
-<p>The leading order solutions are defined in <a class="reference internal" href="modules.html#oscilate.MMS.mms_complex.Multiple_scales_complex.sol_order_0" title="oscilate.MMS.mms_complex.Multiple_scales_complex.sol_order_0"><code class="xref py py-meth docutils literal notranslate"><span class="pre">sol_order_0()</span></code></a>.</p>
+<p>The leading order solutions are defined in <a class="reference internal" href="modules.html#oscilate.MMS.mms_complex.MultipleScalesComplex.sol_order_0" title="oscilate.MMS.mms_complex.MultipleScalesComplex.sol_order_0"><code class="xref py py-meth docutils literal notranslate"><span class="pre">sol_order_0()</span></code></a>.</p>
 </section>
 <section id="id6">
 <h4>Higher order solutions<a class="headerlink" href="#id6" title="Link to this heading"></a></h4>
@@ -633,7 +634,7 @@ their slow time derivatives <span class="math notranslate nohighlight">\(\textrm
 <p>There is a choice left for the higher order homogeneous solutions. With the present complex approach, it is relevant to set these to zero so as to fully capture oscillations at <span class="math notranslate nohighlight">\(e^{+\textrm{j} \omega_{i,0} t_0}\)</span> through the leading order term. Their amplitude in the full solutions <span class="math notranslate nohighlight">\(z_i\)</span> are thus simply the complex amplitudes <span class="math notranslate nohighlight">\(A_i\)</span>.</p>
 <p>As with the oscillator form, the process described above is repeated successively at each order, i.e. the computed solutions are introduced in the next higher order system of equations,
 secular terms are cancelled and the next higher order solutions are computed.</p>
-<p>The secular terms are identified in <a class="reference internal" href="modules.html#oscilate.MMS.mms_complex.Multiple_scales_complex.secular_analysis" title="oscilate.MMS.mms_complex.Multiple_scales_complex.secular_analysis"><code class="xref py py-meth docutils literal notranslate"><span class="pre">secular_analysis()</span></code></a> and the leading order solutions are computed in <a class="reference internal" href="modules.html#oscilate.MMS.mms_complex.Multiple_scales_complex.sol_higher_order" title="oscilate.MMS.mms_complex.Multiple_scales_complex.sol_higher_order"><code class="xref py py-meth docutils literal notranslate"><span class="pre">sol_higher_order()</span></code></a>.</p>
+<p>The secular terms are identified in <a class="reference internal" href="modules.html#oscilate.MMS.mms_complex.MultipleScalesComplex.secular_analysis" title="oscilate.MMS.mms_complex.MultipleScalesComplex.secular_analysis"><code class="xref py py-meth docutils literal notranslate"><span class="pre">secular_analysis()</span></code></a> and the leading order solutions are computed in <a class="reference internal" href="modules.html#oscilate.MMS.mms_complex.MultipleScalesComplex.sol_higher_order" title="oscilate.MMS.mms_complex.MultipleScalesComplex.sol_higher_order"><code class="xref py py-meth docutils literal notranslate"><span class="pre">sol_higher_order()</span></code></a>.</p>
 </section>
 <section id="secular-analysis-and-modulation-equations">
 <h4>Secular analysis and modulation equations<a class="headerlink" href="#secular-analysis-and-modulation-equations" title="Link to this heading"></a></h4>
@@ -645,7 +646,7 @@ secular terms are cancelled and the next higher order solutions are computed.</p
 \textrm{D}_{N_e} A_i(\boldsymbol{t}_s) &amp; = f_{A_i}^{(N_e)}(\boldsymbol{A}, t_1),
 \end{cases}\end{split}\]</div>
 <p>with a structure similar to that of the oscillator form. From there on, the derivation of modulation equations is unchanged. Still, one must keep in mind that these modulation equations will govern the amplitude and phase evolution of the complex coordinates, only indirectly that of the oscillators’ motion.</p>
-<p>The complex modulation equations are derived in <a class="reference internal" href="modules.html#oscilate.MMS.mms_complex.Multiple_scales_complex.secular_analysis" title="oscilate.MMS.mms_complex.Multiple_scales_complex.secular_analysis"><code class="xref py py-meth docutils literal notranslate"><span class="pre">secular_analysis()</span></code></a>.</p>
+<p>The complex modulation equations are derived in <a class="reference internal" href="modules.html#oscilate.MMS.mms_complex.MultipleScalesComplex.secular_analysis" title="oscilate.MMS.mms_complex.MultipleScalesComplex.secular_analysis"><code class="xref py py-meth docutils literal notranslate"><span class="pre">secular_analysis()</span></code></a>.</p>
 </section>
 <section id="reconstruction-of-the-oscillators-motion">
 <h4>Reconstruction of the oscillators’ motion<a class="headerlink" href="#reconstruction-of-the-oscillators-motion" title="Link to this heading"></a></h4>
@@ -653,7 +654,7 @@ secular terms are cancelled and the next higher order solutions are computed.</p
 <div class="math notranslate nohighlight">
 \[x_{i,j}(\boldsymbol{t}) = z_{i,j}(\boldsymbol{t}) + \bar{z}_{i,j}(\boldsymbol{t}).\]</div>
 <p>At this stage, the complex form approach branches back with the oscillator form one.</p>
-<p>The oscillators’ motion is retrieved using <a class="reference internal" href="modules.html#oscilate.MMS.mms_complex.Multiple_scales_complex.sol_xO" title="oscilate.MMS.mms_complex.Multiple_scales_complex.sol_xO"><code class="xref py py-meth docutils literal notranslate"><span class="pre">sol_xO()</span></code></a>.</p>
+<p>The oscillators’ motion is retrieved using <a class="reference internal" href="modules.html#oscilate.MMS.mms_complex.MultipleScalesComplex.sol_xO" title="oscilate.MMS.mms_complex.MultipleScalesComplex.sol_xO"><code class="xref py py-meth docutils literal notranslate"><span class="pre">sol_xO()</span></code></a>.</p>
 </section>
 </section>
 </section>
@@ -703,8 +704,8 @@ This yields an implicit solution for <span class="math notranslate nohighlight">
 <li><p>end up with a polynomial of order 2 in <span class="math notranslate nohighlight">\(\sigma\)</span> and <span class="math notranslate nohighlight">\(F\)</span></p></li>
 </ol>
 <p>These difficulties become more pronounced when the system involves several oscillators, in which case the amplitudes and phases may only be <strong>computed numerically</strong>.</p>
-<p>To facilitate the derivation of an analytical solution, it is possible to consider the <strong>backbone curve</strong> (bbc) of the forced solution rather than the forced solution itself.
-This bbc is computed in the absence of damping and forcing, therefore simplifying the system. Typically, this reduces the number of phase terms appearing.
+<p>To facilitate the derivation of an analytical solution, it is possible to consider the <strong>backbone curve</strong> (BBC) of the forced solution rather than the forced solution itself.
+This BBC is computed in the absence of damping and forcing, therefore simplifying the system. Typically, this reduces the number of phase terms appearing.
 The solving procedure is then the same as that described previously.</p>
 </section>
 </section>

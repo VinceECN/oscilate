@@ -3,9 +3,9 @@ README
 
 Presentation
 ------------
-The **OSCILATE** project allows the application of the **Method of Multiple Scales** (MMS) to a nonlinear equation or systems of :math:`N` coupled nonlinear equations.
+The **oscilate** project allows the application of the **Method of Multiple Scales** (MMS) to a nonlinear equation or systems of :math:`N` coupled nonlinear equations.
 
-The source codes for **OSCILATE** (Oscillators' nonlinear analysis through SymboliC ImpLementATion of the mEthod of multiple scales) are hosted on `GitHub <https://github.com/VinceECN/OSCILATE>`_.
+The source codes for **oscilate** (Oscillators' nonlinear analysis through SymboliC ImpLementATion of the mEthod of multiple scales) are hosted on `GitHub <https://github.com/VinceECN/oscilate>`_.
 
 
 Nonlinear systems considered
@@ -48,15 +48,13 @@ Details on the Method of Multiple Scales are given in :doc:`mms`.
 Overview
 --------
 
-The package associated to the **OSCILATE** project is called :mod:`oscilate`. 
-It is organised as follows:
+The :mod:`oscilate` package is organised as follows:
 
 .. code-block:: text
 
    oscilate
    │   sympy_functions.py
    │   __init__.py
-   │   __version__.py
    │
    └───MMS
            dyn_sys.py
@@ -89,17 +87,17 @@ Solver
 ~~~~~~
 The :py:mod:`oscilate.MMS` module embeds 5 main classes:
 
-- :py:class:`oscilate.MMS.dyn_sys.Dynamical_system` : the dynamical system considered
+- :py:class:`oscilate.MMS.dyn_sys.DynamicalSystem` : the dynamical system considered
 
-- :py:class:`oscilate.MMS.mms.Multiple_scales_system` : the system obtained after applying the MMS to the dynamical system
+- :py:class:`oscilate.MMS.mms.MultipleScalesSystem` : the system obtained after applying the MMS to the dynamical system
 
-- :py:class:`oscilate.MMS.mms_oscillator.Multiple_scales_oscillator` : a sub-class of :py:class:`oscilate.MMS.mms.Multiple_scales_system` to treat the system's equations in oscillator form (classical approach)
+- :py:class:`oscilate.MMS.mms_oscillator.MultipleScalesOscillator` : a sub-class of :py:class:`oscilate.MMS.mms.MultipleScalesSystem` to treat the system's equations in oscillator form (classical approach)
 
-- :py:class:`oscilate.MMS.mms_complex.Multiple_scales_complex` : a sub-class of :py:class:`oscilate.MMS.mms.Multiple_scales_system` to treat the system's equations in complex form (alternative approach)
+- :py:class:`oscilate.MMS.mms_complex.MultipleScalesComplex` : a sub-class of :py:class:`oscilate.MMS.mms.MultipleScalesSystem` to treat the system's equations in complex form (alternative approach)
 
-- :py:class:`oscilate.MMS.steady_state.Steady_state` : the MMS results evaluated at steady state and (if computed) the system's response and its stability. 
+- :py:class:`oscilate.MMS.steady_state.SteadyState` : the MMS results evaluated at steady state and (if computed) the system's response and its stability. 
 
-These classes are described in details in the :doc:`Modules <modules>` section of the `documentation <https://vinceECN.github.io/OSCILATE/>`_.
+These classes are described in details in the :doc:`Modules <modules>` section of the `documentation <https://vinceecn.github.io/oscilate/>`_.
 A visual description of their interconnection with other classes is provided in :doc:`architecture`.
 
 Examples
@@ -157,7 +155,7 @@ This code is provided as-is and has been tested on a limited number of nonlinear
 Other test cases might trigger bugs or unexpected behavior that I am not yet aware of.
 If you encounter any issues, find a bug, or have suggestions for improvements, please feel free to:
 
-- Open an issue on the `GitHub repository <https://github.com/VinceECN/OSCILATE>`_,
+- Open an issue on the `GitHub repository <https://github.com/VinceECN/oscilate>`_,
 
 - Propose a solution,
 

@@ -6,7 +6,7 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>README &mdash; OSCILATE 0.0.0 documentation</title>
+  <title>README &mdash; oscilate 1.0.7 documentation</title>
       <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=b86133f3" />
       <link rel="stylesheet" type="text/css" href="_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="_static/copybutton.css?v=76b2166b" />
@@ -14,7 +14,7 @@
   
       <script src="_static/jquery.js?v=5d32c60e"></script>
       <script src="_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="_static/documentation_options.js?v=7026087e"></script>
+      <script src="_static/documentation_options.js?v=46dfa7f5"></script>
       <script src="_static/doctools.js?v=fd6eb6e6"></script>
       <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="_static/clipboard.min.js?v=a7894cd8"></script>
@@ -25,7 +25,7 @@
     <link rel="index" title="Index" href="genindex.html" />
     <link rel="search" title="Search" href="search.html" />
     <link rel="next" title="The Method of Multiple Scales" href="mms.html" />
-    <link rel="prev" title="OSCILATE documentation" href="index.html" /> 
+    <link rel="prev" title="oscilate documentation" href="index.html" /> 
 </head>
 
 <body class="wy-body-for-nav"> 
@@ -37,7 +37,7 @@
           
           
           <a href="index.html" class="icon icon-home">
-            OSCILATE
+            oscilate
           </a>
 <div role="search">
   <form id="rtd-search-form" class="wy-form" action="search.html" method="get">
@@ -71,6 +71,7 @@
 <li class="toctree-l1"><a class="reference internal" href="examples.html">Application examples</a></li>
 <li class="toctree-l1"><a class="reference internal" href="sympy_basics.html">SymPy basics</a></li>
 <li class="toctree-l1"><a class="reference internal" href="citation.html">Citation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="changelog.html">Changelog</a></li>
 <li class="toctree-l1"><a class="reference internal" href="references.html">References</a></li>
 <li class="toctree-l1"><a class="reference internal" href="logo.html">Logo</a></li>
 <li class="toctree-l1"><a class="reference internal" href="license.html">License</a></li>
@@ -83,7 +84,7 @@
 
     <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
           <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
-          <a href="index.html">OSCILATE</a>
+          <a href="index.html">oscilate</a>
       </nav>
 
       <div class="wy-nav-content">
@@ -105,8 +106,8 @@
 <h1>README<a class="headerlink" href="#readme" title="Link to this heading"></a></h1>
 <section id="presentation">
 <h2>Presentation<a class="headerlink" href="#presentation" title="Link to this heading"></a></h2>
-<p>The <strong>OSCILATE</strong> project allows the application of the <strong>Method of Multiple Scales</strong> (MMS) to a nonlinear equation or systems of <span class="math notranslate nohighlight">\(N\)</span> coupled nonlinear equations.</p>
-<p>The source codes for <strong>OSCILATE</strong> (Oscillators’ nonlinear analysis through SymboliC ImpLementATion of the mEthod of multiple scales) are hosted on <a class="reference external" href="https://github.com/VinceECN/OSCILATE">GitHub</a>.</p>
+<p>The <strong>oscilate</strong> project allows the application of the <strong>Method of Multiple Scales</strong> (MMS) to a nonlinear equation or systems of <span class="math notranslate nohighlight">\(N\)</span> coupled nonlinear equations.</p>
+<p>The source codes for <strong>oscilate</strong> (Oscillators’ nonlinear analysis through SymboliC ImpLementATion of the mEthod of multiple scales) are hosted on <a class="reference external" href="https://github.com/VinceECN/oscilate">GitHub</a>.</p>
 </section>
 <section id="nonlinear-systems-considered">
 <h2>Nonlinear systems considered<a class="headerlink" href="#nonlinear-systems-considered" title="Link to this heading"></a></h2>
@@ -143,12 +144,10 @@ Detuning can also be introduced during this step.</p>
 </section>
 <section id="overview">
 <h2>Overview<a class="headerlink" href="#overview" title="Link to this heading"></a></h2>
-<p>The package associated to the <strong>OSCILATE</strong> project is called <code class="xref py py-mod docutils literal notranslate"><span class="pre">oscilate</span></code>.
-It is organised as follows:</p>
+<p>The <code class="xref py py-mod docutils literal notranslate"><span class="pre">oscilate</span></code> package is organised as follows:</p>
 <div class="highlight-text notranslate"><div class="highlight"><pre><span></span>oscilate
 │   sympy_functions.py
 │   __init__.py
-│   __version__.py
 │
 └───MMS
         dyn_sys.py
@@ -176,13 +175,13 @@ It is organised as follows:</p>
 <h3>Solver<a class="headerlink" href="#solver" title="Link to this heading"></a></h3>
 <p>The <code class="xref py py-mod docutils literal notranslate"><span class="pre">oscilate.MMS</span></code> module embeds 5 main classes:</p>
 <ul class="simple">
-<li><p><a class="reference internal" href="modules.html#oscilate.MMS.dyn_sys.Dynamical_system" title="oscilate.MMS.dyn_sys.Dynamical_system"><code class="xref py py-class docutils literal notranslate"><span class="pre">oscilate.MMS.dyn_sys.Dynamical_system</span></code></a> : the dynamical system considered</p></li>
-<li><p><a class="reference internal" href="modules.html#oscilate.MMS.mms.Multiple_scales_system" title="oscilate.MMS.mms.Multiple_scales_system"><code class="xref py py-class docutils literal notranslate"><span class="pre">oscilate.MMS.mms.Multiple_scales_system</span></code></a> : the system obtained after applying the MMS to the dynamical system</p></li>
-<li><p><a class="reference internal" href="modules.html#oscilate.MMS.mms_oscillator.Multiple_scales_oscillator" title="oscilate.MMS.mms_oscillator.Multiple_scales_oscillator"><code class="xref py py-class docutils literal notranslate"><span class="pre">oscilate.MMS.mms_oscillator.Multiple_scales_oscillator</span></code></a> : a sub-class of <a class="reference internal" href="modules.html#oscilate.MMS.mms.Multiple_scales_system" title="oscilate.MMS.mms.Multiple_scales_system"><code class="xref py py-class docutils literal notranslate"><span class="pre">oscilate.MMS.mms.Multiple_scales_system</span></code></a> to treat the system’s equations in oscillator form (classical approach)</p></li>
-<li><p><a class="reference internal" href="modules.html#oscilate.MMS.mms_complex.Multiple_scales_complex" title="oscilate.MMS.mms_complex.Multiple_scales_complex"><code class="xref py py-class docutils literal notranslate"><span class="pre">oscilate.MMS.mms_complex.Multiple_scales_complex</span></code></a> : a sub-class of <a class="reference internal" href="modules.html#oscilate.MMS.mms.Multiple_scales_system" title="oscilate.MMS.mms.Multiple_scales_system"><code class="xref py py-class docutils literal notranslate"><span class="pre">oscilate.MMS.mms.Multiple_scales_system</span></code></a> to treat the system’s equations in complex form (alternative approach)</p></li>
-<li><p><a class="reference internal" href="modules.html#oscilate.MMS.steady_state.Steady_state" title="oscilate.MMS.steady_state.Steady_state"><code class="xref py py-class docutils literal notranslate"><span class="pre">oscilate.MMS.steady_state.Steady_state</span></code></a> : the MMS results evaluated at steady state and (if computed) the system’s response and its stability.</p></li>
+<li><p><a class="reference internal" href="modules.html#oscilate.MMS.dyn_sys.DynamicalSystem" title="oscilate.MMS.dyn_sys.DynamicalSystem"><code class="xref py py-class docutils literal notranslate"><span class="pre">oscilate.MMS.dyn_sys.DynamicalSystem</span></code></a> : the dynamical system considered</p></li>
+<li><p><a class="reference internal" href="modules.html#oscilate.MMS.mms.MultipleScalesSystem" title="oscilate.MMS.mms.MultipleScalesSystem"><code class="xref py py-class docutils literal notranslate"><span class="pre">oscilate.MMS.mms.MultipleScalesSystem</span></code></a> : the system obtained after applying the MMS to the dynamical system</p></li>
+<li><p><a class="reference internal" href="modules.html#oscilate.MMS.mms_oscillator.MultipleScalesOscillator" title="oscilate.MMS.mms_oscillator.MultipleScalesOscillator"><code class="xref py py-class docutils literal notranslate"><span class="pre">oscilate.MMS.mms_oscillator.MultipleScalesOscillator</span></code></a> : a sub-class of <a class="reference internal" href="modules.html#oscilate.MMS.mms.MultipleScalesSystem" title="oscilate.MMS.mms.MultipleScalesSystem"><code class="xref py py-class docutils literal notranslate"><span class="pre">oscilate.MMS.mms.MultipleScalesSystem</span></code></a> to treat the system’s equations in oscillator form (classical approach)</p></li>
+<li><p><a class="reference internal" href="modules.html#oscilate.MMS.mms_complex.MultipleScalesComplex" title="oscilate.MMS.mms_complex.MultipleScalesComplex"><code class="xref py py-class docutils literal notranslate"><span class="pre">oscilate.MMS.mms_complex.MultipleScalesComplex</span></code></a> : a sub-class of <a class="reference internal" href="modules.html#oscilate.MMS.mms.MultipleScalesSystem" title="oscilate.MMS.mms.MultipleScalesSystem"><code class="xref py py-class docutils literal notranslate"><span class="pre">oscilate.MMS.mms.MultipleScalesSystem</span></code></a> to treat the system’s equations in complex form (alternative approach)</p></li>
+<li><p><a class="reference internal" href="modules.html#oscilate.MMS.steady_state.SteadyState" title="oscilate.MMS.steady_state.SteadyState"><code class="xref py py-class docutils literal notranslate"><span class="pre">oscilate.MMS.steady_state.SteadyState</span></code></a> : the MMS results evaluated at steady state and (if computed) the system’s response and its stability.</p></li>
 </ul>
-<p>These classes are described in details in the <a class="reference internal" href="modules.html"><span class="doc">Modules</span></a> section of the <a class="reference external" href="https://vinceECN.github.io/OSCILATE/">documentation</a>.
+<p>These classes are described in details in the <a class="reference internal" href="modules.html"><span class="doc">Modules</span></a> section of the <a class="reference external" href="https://vinceecn.github.io/oscilate/">documentation</a>.
 A visual description of their interconnection with other classes is provided in <a class="reference internal" href="architecture.html"><span class="doc">Main module architecture</span></a>.</p>
 </section>
 <section id="examples">
@@ -230,7 +229,7 @@ Here are possibilities:</p>
 Other test cases might trigger bugs or unexpected behavior that I am not yet aware of.
 If you encounter any issues, find a bug, or have suggestions for improvements, please feel free to:</p>
 <ul class="simple">
-<li><p>Open an issue on the <a class="reference external" href="https://github.com/VinceECN/OSCILATE">GitHub repository</a>,</p></li>
+<li><p>Open an issue on the <a class="reference external" href="https://github.com/VinceECN/oscilate">GitHub repository</a>,</p></li>
 <li><p>Propose a solution,</p></li>
 <li><p>Contact me directly at [<a class="reference external" href="mailto:vincent&#46;mahe&#37;&#52;&#48;ec-nantes&#46;fr">vincent<span>&#46;</span>mahe<span>&#64;</span>ec-nantes<span>&#46;</span>fr</a>].</p></li>
 </ul>
@@ -247,7 +246,7 @@ If you encounter any issues, find a bug, or have suggestions for improvements, p
            </div>
           </div>
           <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
-        <a href="index.html" class="btn btn-neutral float-left" title="OSCILATE documentation" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="index.html" class="btn btn-neutral float-left" title="oscilate documentation" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
         <a href="mms.html" class="btn btn-neutral float-right" title="The Method of Multiple Scales" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
     </div>
 

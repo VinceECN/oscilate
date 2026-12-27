@@ -66,7 +66,7 @@ The script below allows to
      \epsilon^{3} \left(\frac{\tilde{F} \cos{\left(\beta_{0} \right)}}{2 \omega_{0} a_{0}} - \frac{123 \tilde{\gamma}^{3} a_{0}^{6}}{8192 \omega_{0}^{5}}\right) a_{0} + \frac{15 \epsilon^{2} \tilde{\gamma}^{2} a_{0}^{5}}{256 \omega_{0}^{3}} + \epsilon \left(\sigma - \frac{3 \tilde{\gamma} a_{0}^{2}}{8 \omega_{0}}\right) a_{0}.
 
 - Evaluate the MMS results at steady state. The solutions are stored in ``ss.sol`` (e.g., ``ss.sol.fa``, ``ss.sol.fbeta``).
-- Compute the forced response and the backbone curve. These results are stored in ``ss.sol_forced`` and ``ss.sol_bbc`` (e.g., ``ss.sol_forced.sigma``, ``ss.sol_forced.F``, ``ss.sol_bbc.omega``).
+- Compute the forced response and the backbone curve. These results are stored in ``ss.sol_forced`` and ``ss.sol_BBC`` (e.g., ``ss.sol_forced.sigma``, ``ss.sol_forced.F``, ``ss.sol_BBC.omega``).
 - Evaluate the stability of the computed forced solution. The stability results are stored in ``ss.sol_forced.stab`` (e.g., ``ss.sol_forced.stab.eigvals``, ``ss.sol_forced.stab.bif_a``).
 - Evaluate the steady-state results for given numerical values of the parameters and plot the results.
 

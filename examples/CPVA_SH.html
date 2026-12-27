@@ -6,7 +6,7 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Subharmonic response of parametrically excited coupled centrifugal pendulums in 1:1 internal resonance &mdash; OSCILATE 0.0.0 documentation</title>
+  <title>Subharmonic response of parametrically excited coupled centrifugal pendulums in 1:1 internal resonance &mdash; oscilate 1.0.7 documentation</title>
       <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=b86133f3" />
       <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
@@ -14,7 +14,7 @@
   
       <script src="../_static/jquery.js?v=5d32c60e"></script>
       <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../_static/documentation_options.js?v=7026087e"></script>
+      <script src="../_static/documentation_options.js?v=46dfa7f5"></script>
       <script src="../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -37,7 +37,7 @@
           
           
           <a href="../index.html" class="icon icon-home">
-            OSCILATE
+            oscilate
           </a>
 <div role="search">
   <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
@@ -75,6 +75,7 @@
 </li>
 <li class="toctree-l1"><a class="reference internal" href="../sympy_basics.html">SymPy basics</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../citation.html">Citation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../changelog.html">Changelog</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../references.html">References</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../logo.html">Logo</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../license.html">License</a></li>
@@ -87,7 +88,7 @@
 
     <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
           <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
-          <a href="../index.html">OSCILATE</a>
+          <a href="../index.html">oscilate</a>
       </nav>
 
       <div class="wy-nav-content">
@@ -249,7 +250,7 @@ f_2(\boldsymbol{\zeta}, \dot{\boldsymbol{\zeta}}, \ddot{\boldsymbol{\zeta}}, t) 
 <span class="linenos"> 48</span><span class="n">Eq2</span> <span class="o">=</span> <span class="n">ddz2</span> <span class="o">+</span> <span class="n">nP</span><span class="o">**</span><span class="mi">2</span><span class="o">*</span><span class="n">z2</span> <span class="o">-</span> <span class="n">f2</span>
 <span class="linenos"> 49</span>
 <span class="linenos"> 50</span><span class="n">kwargs_dyn</span> <span class="o">=</span> <span class="nb">dict</span><span class="p">(</span><span class="n">F</span><span class="o">=</span><span class="n">T1</span><span class="p">,</span> <span class="n">fF</span><span class="o">=</span><span class="p">[</span><span class="n">fF1</span><span class="p">,</span> <span class="n">fF2</span><span class="p">])</span>
-<span class="linenos"> 51</span><span class="n">dyn</span> <span class="o">=</span> <span class="n">MMS</span><span class="o">.</span><span class="n">Dynamical_system</span><span class="p">(</span><span class="n">t</span><span class="p">,</span> <span class="p">[</span><span class="n">z1</span><span class="p">,</span> <span class="n">z2</span><span class="p">],</span> <span class="p">[</span><span class="n">Eq1</span><span class="p">,</span> <span class="n">Eq2</span><span class="p">],</span> <span class="p">[</span><span class="n">nP</span><span class="p">,</span> <span class="n">nP</span><span class="p">],</span> <span class="o">**</span><span class="n">kwargs_dyn</span><span class="p">)</span>
+<span class="linenos"> 51</span><span class="n">dyn</span> <span class="o">=</span> <span class="n">MMS</span><span class="o">.</span><span class="n">DynamicalSystem</span><span class="p">(</span><span class="n">t</span><span class="p">,</span> <span class="p">[</span><span class="n">z1</span><span class="p">,</span> <span class="n">z2</span><span class="p">],</span> <span class="p">[</span><span class="n">Eq1</span><span class="p">,</span> <span class="n">Eq2</span><span class="p">],</span> <span class="p">[</span><span class="n">nP</span><span class="p">,</span> <span class="n">nP</span><span class="p">],</span> <span class="o">**</span><span class="n">kwargs_dyn</span><span class="p">)</span>
 <span class="linenos"> 52</span>
 <span class="linenos"> 53</span><span class="c1"># Initialisation of the MMS sytem</span>
 <span class="linenos"> 54</span><span class="n">eps</span>            <span class="o">=</span> <span class="n">symbols</span><span class="p">(</span><span class="sa">r</span><span class="s2">"\epsilon"</span><span class="p">,</span> <span class="n">real</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">positive</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span> <span class="c1"># Small parameter epsilon</span>
@@ -261,14 +262,14 @@ f_2(\boldsymbol{\zeta}, \dot{\boldsymbol{\zeta}}, \ddot{\boldsymbol{\zeta}}, t) 
 <span class="linenos"> 60</span><span class="n">scaling</span>        <span class="o">=</span> <span class="p">(</span><span class="mi">1</span> <span class="p">,</span> <span class="mi">1</span><span class="p">,</span>      <span class="mi">1</span><span class="p">,</span>  <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span>
 <span class="linenos"> 61</span><span class="n">param_scaled</span><span class="p">,</span> <span class="n">sub_scaling</span> <span class="o">=</span> <span class="n">MMS</span><span class="o">.</span><span class="n">scale_parameters</span><span class="p">(</span><span class="n">param_to_scale</span><span class="p">,</span> <span class="n">scaling</span><span class="p">,</span> <span class="n">eps</span><span class="p">)</span>
 <span class="linenos"> 62</span>
-<span class="linenos"> 63</span><span class="n">mms</span> <span class="o">=</span> <span class="n">MMS</span><span class="o">.</span><span class="n">Multiple_scales_oscillator</span><span class="p">(</span><span class="n">dyn</span><span class="p">,</span> <span class="n">eps</span><span class="p">,</span> <span class="n">Ne</span><span class="p">,</span> <span class="n">omega_ref</span><span class="p">,</span> <span class="n">sub_scaling</span><span class="p">,</span>
+<span class="linenos"> 63</span><span class="n">mms</span> <span class="o">=</span> <span class="n">MMS</span><span class="o">.</span><span class="n">MultipleScalesOscillator</span><span class="p">(</span><span class="n">dyn</span><span class="p">,</span> <span class="n">eps</span><span class="p">,</span> <span class="n">Ne</span><span class="p">,</span> <span class="n">omega_ref</span><span class="p">,</span> <span class="n">sub_scaling</span><span class="p">,</span>
 <span class="linenos"> 64</span>                                     <span class="n">ratio_omegaMMS</span><span class="o">=</span><span class="n">ratio_omegaMMS</span><span class="p">)</span>
 <span class="linenos"> 65</span>
 <span class="linenos"> 66</span><span class="c1"># Application of the MMS</span>
 <span class="linenos"> 67</span><span class="n">mms</span><span class="o">.</span><span class="n">apply_MMS</span><span class="p">()</span>
 <span class="linenos"> 68</span>
 <span class="linenos"> 69</span><span class="c1"># Evaluation at steady state</span>
-<span class="linenos"> 70</span><span class="n">ss</span> <span class="o">=</span> <span class="n">MMS</span><span class="o">.</span><span class="n">Steady_state</span><span class="p">(</span><span class="n">mms</span><span class="p">)</span>
+<span class="linenos"> 70</span><span class="n">ss</span> <span class="o">=</span> <span class="n">MMS</span><span class="o">.</span><span class="n">SteadyState</span><span class="p">(</span><span class="n">mms</span><span class="p">)</span>
 <span class="linenos"> 71</span>
 <span class="linenos"> 72</span><span class="c1"># Substitute parameters</span>
 <span class="linenos"> 73</span><span class="n">cc</span> <span class="o">=</span> <span class="n">symbols</span><span class="p">(</span><span class="sa">r</span><span class="s2">"c_c"</span><span class="p">,</span> <span class="n">real</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">positive</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
@@ -295,7 +296,7 @@ f_2(\boldsymbol{\zeta}, \dot{\boldsymbol{\zeta}}, \ddot{\boldsymbol{\zeta}}, t) 
 <span class="linenos"> 94</span><span class="c1"># Solve the evolution equations for a given dof</span>
 <span class="linenos"> 95</span><span class="n">solve_dof</span> <span class="o">=</span> <span class="mi">0</span> <span class="c1"># dof to solve for</span>
 <span class="linenos"> 96</span><span class="n">ss</span><span class="o">.</span><span class="n">solve_forced</span><span class="p">(</span><span class="n">solve_dof</span><span class="o">=</span><span class="n">solve_dof</span><span class="p">)</span>
-<span class="linenos"> 97</span><span class="n">ss</span><span class="o">.</span><span class="n">solve_bbc</span><span class="p">(</span><span class="n">solve_dof</span><span class="o">=</span><span class="n">solve_dof</span><span class="p">,</span> <span class="n">c</span><span class="o">=</span><span class="n">param_scaled</span><span class="p">[</span><span class="o">-</span><span class="mi">2</span><span class="p">])</span>
+<span class="linenos"> 97</span><span class="n">ss</span><span class="o">.</span><span class="n">solve_BBC</span><span class="p">(</span><span class="n">solve_dof</span><span class="o">=</span><span class="n">solve_dof</span><span class="p">,</span> <span class="n">c</span><span class="o">=</span><span class="n">param_scaled</span><span class="p">[</span><span class="o">-</span><span class="mi">2</span><span class="p">])</span>
 <span class="linenos"> 98</span>
 <span class="linenos"> 99</span><span class="c1"># Stability analysis </span>
 <span class="linenos">100</span><span class="n">kwargs_stab</span> <span class="o">=</span> <span class="nb">dict</span><span class="p">(</span><span class="n">coord</span><span class="o">=</span><span class="s2">"cartesian"</span><span class="p">,</span> <span class="n">rewrite_polar</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">eigenvalues</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">bifurcation_curves</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> 

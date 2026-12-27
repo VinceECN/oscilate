@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>oscilate.sympy_functions &mdash; OSCILATE 0.0.0 documentation</title>
+  <title>oscilate.sympy_functions &mdash; oscilate 1.0.7 documentation</title>
       <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=b86133f3" />
       <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../../_static/copybutton.css?v=76b2166b" />
@@ -13,7 +13,7 @@
   
       <script src="../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../_static/documentation_options.js?v=7026087e"></script>
+      <script src="../../_static/documentation_options.js?v=46dfa7f5"></script>
       <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -32,7 +32,7 @@
           
           
           <a href="../../index.html" class="icon icon-home">
-            OSCILATE
+            oscilate
           </a>
 <div role="search">
   <form id="rtd-search-form" class="wy-form" action="../../search.html" method="get">
@@ -52,6 +52,7 @@
 <li class="toctree-l1"><a class="reference internal" href="../../examples.html">Application examples</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../sympy_basics.html">SymPy basics</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../citation.html">Citation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../changelog.html">Changelog</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../references.html">References</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../logo.html">Logo</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../license.html">License</a></li>
@@ -64,7 +65,7 @@
 
     <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
           <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
-          <a href="../../index.html">OSCILATE</a>
+          <a href="../../index.html">oscilate</a>
       </nav>
 
       <div class="wy-nav-content">
@@ -84,20 +85,23 @@
              
   <h1>Source code for oscilate.sympy_functions</h1><div class="highlight"><pre>
 <span></span><span class="c1"># -*- coding: utf-8 -*-</span>
-<span class="sd">"""</span>
-<span class="sd">Started on Wed Apr  9 13:39:41 2025</span>
+<span class="sa">r</span><span class="sd">"""</span>
+<span class="sd">Sympy helpers used by the Method of Multiple Scales and its analyses.</span>
 
-<span class="sd">@author: Vincent MAHE</span>
-
-<span class="sd">Sympy functions useful to the use of MMS functions.</span>
+<span class="sd">* Substitutions: :func:`sub_deep` (repeated substitutions, until the expression no longer changes).</span>
+<span class="sd">* Polynomials: :func:`solve_poly2` (roots of a polynomial of degree 2), :func:`polynomial_terms`,</span>
+<span class="sd">  :func:`check_solvability`, :func:`get_exponent`.</span>
+<span class="sd">* Block-diagonal matrices: :func:`get_block_diagonal_indices`, :func:`is_block_diagonal`.</span>
+<span class="sd">* Conversion to numpy: :func:`sympy_to_numpy`.</span>
 <span class="sd">"""</span>
 
 <span class="c1">#%% Imports</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">copy</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">sympy</span><span class="w"> </span><span class="kn">import</span> <span class="n">sqrt</span><span class="p">,</span> <span class="n">solve</span><span class="p">,</span> <span class="n">lambdify</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">warnings</span>
 
-<span class="c1">#%% Functions</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sympy</span><span class="w"> </span><span class="kn">import</span> <span class="n">lambdify</span><span class="p">,</span> <span class="n">solve</span><span class="p">,</span> <span class="n">sqrt</span>
+
+<span class="c1">#%% Substitutions</span>
 <div class="viewcode-block" id="sub_deep">
 <a class="viewcode-back" href="../../modules.html#oscilate.sympy_functions.sub_deep">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">sub_deep</span><span class="p">(</span><span class="n">expr</span><span class="p">,</span> <span class="n">sub</span><span class="p">):</span>
@@ -131,6 +135,8 @@
     <span class="k">return</span> <span class="n">expr_sub</span></div>
 
 
+
+<span class="c1">#%% Polynomials</span>
 <div class="viewcode-block" id="solve_poly2">
 <a class="viewcode-back" href="../../modules.html#oscilate.sympy_functions.solve_poly2">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">solve_poly2</span><span class="p">(</span><span class="n">poly</span><span class="p">,</span> <span class="n">x</span><span class="p">):</span>
@@ -139,14 +145,14 @@
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
-<span class="sd">    poly: sympy.Expr</span>
+<span class="sd">    poly : sympy.Expr</span>
 <span class="sd">        polynomial whose roots are to be computed</span>
-<span class="sd">    x: sympy.Symbol</span>
+<span class="sd">    x : sympy.Symbol</span>
 <span class="sd">        Variable of the polynomial</span>
 <span class="sd">        </span>
 <span class="sd">    Returns</span>
 <span class="sd">    -------</span>
-<span class="sd">    x_sol: list of sympy.Expr</span>
+<span class="sd">    x_sol : list of sympy.Expr</span>
 <span class="sd">        list containing the two roots of the polynomial</span>
 
 <span class="sd">    Notes</span>
@@ -216,7 +222,7 @@
 
 <span class="sd">    Returns</span>
 <span class="sd">    -------</span>
-<span class="sd">    dic_x: dict</span>
+<span class="sd">    dic_x : dict</span>
 <span class="sd">        The polynomial terms.</span>
 
 <span class="sd">    Notes</span>
@@ -288,10 +294,16 @@
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
-<span class="sd">    expr: sympy.Expr</span>
+<span class="sd">    expr : sympy.Expr</span>
 <span class="sd">        The expression in which one wants to identify the exponent of x.</span>
-<span class="sd">    x: sympy.Symbol</span>
+<span class="sd">    x : sympy.Symbol</span>
 <span class="sd">        The variable whose exponent is to be known.</span>
+
+<span class="sd">    Returns</span>
+<span class="sd">    -------</span>
+<span class="sd">    n : int, sympy.Rational or float</span>
+<span class="sd">        Exponent of `x`: 0 if `expr` is a number, 1 if it is `x`, :math:`n` if it is :math:`x^n`, and ``inf``</span>
+<span class="sd">        otherwise.</span>
 <span class="sd">    """</span>
     <span class="c1"># This assumes expr is a power of x</span>
     <span class="k">if</span> <span class="n">expr</span><span class="o">.</span><span class="n">is_Number</span><span class="p">:</span>
@@ -305,6 +317,8 @@
         <span class="k">return</span> <span class="nb">float</span><span class="p">(</span><span class="s1">'inf'</span><span class="p">)</span>  <span class="c1"># Handle unexpected expressions</span></div>
 
 
+
+<span class="c1">#%% Block-diagonal matrices</span>
 <div class="viewcode-block" id="get_block_diagonal_indices">
 <a class="viewcode-back" href="../../modules.html#oscilate.sympy_functions.get_block_diagonal_indices">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">get_block_diagonal_indices</span><span class="p">(</span><span class="n">matrix</span><span class="p">,</span> <span class="n">block_sizes</span><span class="p">):</span>
@@ -313,9 +327,9 @@
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
-<span class="sd">    matrix: sympy.Matrix</span>
+<span class="sd">    matrix : sympy.Matrix</span>
 <span class="sd">        The matrix to check for block diagonality.</span>
-<span class="sd">    block_sizes: int or list of int</span>
+<span class="sd">    block_sizes : int or list of int</span>
 <span class="sd">        Size(s) of the diagonal blocks.</span>
 
 <span class="sd">    Returns</span>
@@ -349,9 +363,9 @@
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
-<span class="sd">    matrix: sympy.Matrix</span>
+<span class="sd">    matrix : sympy.Matrix</span>
 <span class="sd">        The matrix to check for block diagonality.</span>
-<span class="sd">    block_sizes: int or list of int</span>
+<span class="sd">    block_sizes : int or list of int</span>
 <span class="sd">        Size(s) of the diagonal blocks.</span>
 
 <span class="sd">    Returns</span>
@@ -378,6 +392,8 @@
     <span class="k">return</span> <span class="kc">True</span></div>
 
 
+
+<span class="c1">#%% Conversion to numpy</span>
 <div class="viewcode-block" id="sympy_to_numpy">
 <a class="viewcode-back" href="../../modules.html#oscilate.sympy_functions.sympy_to_numpy">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">sympy_to_numpy</span><span class="p">(</span><span class="n">expr_sy</span><span class="p">,</span> <span class="n">param</span><span class="p">):</span>
