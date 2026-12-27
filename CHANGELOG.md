@@ -34,6 +34,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `solve_forced` on an oscillator that is not forced, `stability_analysis_forced` before `solve_forced`,
   `bifurcation_curves` and `trace_curves` without a stability analysis or with an unknown `sol_type`, and
   `solve_poly2` on a polynomial that is not of degree 2 (it returned `None`).
+- The solution is rewritten in polar form without `simplify` (new method `polar_form`): 10 to 60 times
+  faster (e.g. 25 s -> 0.6 s for the Duffing oscillator in complex form at `Ne=5`), and the result is a sum
+  of harmonics (a term in `sin(omega t)**2` could appear before).
 - `solve_forced` starts a new forced response (`ss.sol_forced`), replacing the previous one and its stability
   analysis.
 - **Breaking:** classes renamed in PascalCase (acronyms in capitals): `Dynamical_system` -> `DynamicalSystem`,

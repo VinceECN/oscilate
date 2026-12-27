@@ -37,8 +37,8 @@ import itertools
 import logging
 from typing import TYPE_CHECKING, Union
 
-from sympy import (Expr, Function, I, Mod, Rational, Symbol, atan, cos, dsolve, exp, im, re, simplify, sin,
-                   solve, sqrt, symbols, sympify, tan)
+from sympy import (Add, Expr, Function, I, Mod, Mul, Rational, Symbol, atan, cos, dsolve, exp, im, re, simplify,
+                   sin, solve, sqrt, symbols, sympify, tan)
 from sympy.simplify.fu import TR5, TR8, TR10
 
 logger = logging.getLogger(__name__)   # progress messages (see oscilate.messages)
@@ -787,10 +787,6 @@ class MultipleScalesSystem:
         if orders_polar != list(range(self.Ne+1)):
             logger.info(f"   Orders rewritten in polar form: {orders_polar} (the other orders are not)")
 
-        # Prepare substitutions
-        sub_t_back = [ (item[1], item[0]) for item in self.sub.sub_t]
-        sub_sigma  = [ (self.eps*self.sigma, self.omega-self.omegaMMS)]
-        
         # Prepare the collection of sin and cos terms
         harmonics = self.find_harmonics()
         collect_h = [sin(h*self.omega*self.t) for h in harmonics] + [cos(h*self.omega*self.t) for h in harmonics]
@@ -801,14 +797,7 @@ class MultipleScalesSystem:
         for ix in range(self.ndof):
             xO_polar.append([])
             for io in orders_polar:
-                xO_polar[ix][io] = ( TR10(TR8((self.sol.xO[ix][io]
-                                        .subs(self.sub.sub_A).doit().expand()
-                                        .subs(self.sub.sub_phi).doit()) 
-                                      .rewrite(cos).simplify()) 
-                                      .subs(self.sub.sub_tS_to_t_func).subs(sub_t_back).subs(sub_sigma).simplify()) 
-                                      .expand()
-                                      .collect(collect_h)
-                                   )
+                xO_polar[ix][io] = self.polar_form(self.sol.xO[ix][io]).collect(collect_h)
                                       
             x[ix] = sum([self.eps**(io+self.eps_pow_0) * xO_polar[ix][io] for io in range(self.Ne+1)])
             x[ix] = x[ix].expand().collect(collect_h) # Factor by the cos and sin terms
@@ -817,6 +806,58 @@ class MultipleScalesSystem:
         self.sol.xO_polar  = xO_polar
         self.sol.x         = x
         self.sol.orders_polar = orders_polar
+    
+    def polar_form(self, xO):
+        r"""
+        Rewrite a solution order in polar coordinates, with :math:`\cos` and :math:`\sin` functions of :math:`t`.
+
+        Parameters
+        ----------
+        xO : sympy.Expr
+            A solution order, real sum of terms :math:`C e^{\textrm{j} \theta}` of the complex amplitudes.
+
+        Returns
+        -------
+        xO_polar : sympy.Expr
+            The solution order in terms of the polar amplitudes and phases, functions of :math:`t`.
+
+        Notes
+        -----
+        The complex amplitudes are written in polar form, then each term :math:`C e^{\textrm{j} \theta}` is
+        replaced by its real part :math:`\Re(C) \cos\theta - \Im(C) \sin\theta`, which is exact as `xO` is
+        real. The time scales and the detuning are then written in terms of :math:`t` and :math:`\omega`, and
+        the cosines and sines of sums are expanded. This avoids :func:`sympy.simplify`, which is slow on the
+        higher orders.
+        """
+        
+        # Substitutions to the physical time and frequency
+        sub_t_back = [(item[1], item[0]) for item in self.sub.sub_t]
+        sub_sigma  = [(self.eps*self.sigma, self.omega-self.omegaMMS)]
+        def to_time(expr):
+            return expr.subs(self.sub.sub_tS_to_t_func).subs(sub_t_back).subs(sub_sigma)
+        
+        # Polar amplitudes and phases
+        xO = xO.subs(self.sub.sub_A).doit().expand().subs(self.sub.sub_phi).doit().expand()
+        
+        # Real part of each complex term C exp(j theta)
+        terms = []
+        for term in Add.make_args(xO): # terms making up a sum in xO
+            coeff, theta = [], 0
+            for factor in Mul.make_args(term): # factors making up a product in term
+                if factor.func == exp: # If the factor is an exponential, take its real part
+                    # Treat the argument of the exponential as a sum and split it into terms that contain/don't contain I
+                    arg_real, arg_imag = factor.args[0].expand().as_independent(I, as_Add=True) 
+                    coeff.append(exp(arg_real)) # The real part goes to the coefficient
+                    theta += arg_imag/I         # The imaginary part increments the argument
+                else:
+                    coeff.append(factor)
+            
+            coeff_re, coeff_im = Mul(*coeff).as_real_imag()                           # Multiply all coefficients and split into Re(coeff) and Im(coeff)
+            theta = to_time(theta.expand()).expand() if theta != 0 else theta         # Inject physical time back into theta
+            terms.append(to_time(coeff_re)*cos(theta) - to_time(coeff_im)*sin(theta)) # Re(C) cos(theta) - Im(C) sin(theta)
+
+        # Add all terms and separate sums in the arguments of sine and cosine
+        return TR10(Add(*terms)).expand()
     
     def find_harmonics(self):
         """

@@ -32,7 +32,9 @@ Tests of the multiple scales system (:mod:`oscilate.MMS.mms`): what is shared by
   - for both forms and orders (internal consistency), against the solution in complex form ``mms.sol.xO``,
     transformed here independently (:math:`A = a e^{\textrm{j}\phi} / 2`, :math:`\phi = \sigma t_1 - \beta`,
     :math:`t_j = \epsilon^j t`), evaluated at a numerical point;
-  - choice of the orders rewritten (`orders_polar`).
+  - choice of the orders rewritten (`orders_polar`);
+  - the harmonics are kept: no power of :math:`\cos(\omega t)` or :math:`\sin(\omega t)` (system with quadratic
+    nonlinearities in 1:2 internal resonance, slow).
 
 * **Transient response** of the Van der Pol oscillator (independent reference, Nayfeh):
   :math:`a(t) = 2 / \sqrt{1 + (4 / a_i^2 - 1) e^{-\epsilon \mu t}}`, frequency :math:`\omega_0`.
@@ -44,7 +46,7 @@ The parameters :math:`\gamma, F, c, \mu` are the scaled ones, unless stated othe
 import copy
 
 import pytest
-from sympy import Function, I, Rational, cos, exp, expand, simplify, sin, sqrt, symbols
+from sympy import Function, I, Pow, Rational, cos, exp, expand, simplify, sin, sqrt, symbols
 
 from oscilate import MMS
 from oscilate.MMS.mms import (chain_rule_d2fdt2, chain_rule_dfdt, SolHarmonics, cartesian_to_polar,
@@ -291,6 +293,37 @@ def test_polar_solution_matches_the_complex_solution(duffing, form, Ne):
 
     assert abs(x_complex.imag) < TOL_NUMERICAL
     assert x_polar == pytest.approx(x_complex, abs=TOL_NUMERICAL)
+
+
+def test_polar_solution_keeps_the_harmonics(request):
+    r"""
+    The polar solution is a sum of harmonics: no power of a cosine or sine of the time remains. System of
+    ``examples/quadratic_12.py`` (quadratic nonlinearities, 1:2 internal resonance), whose second oscillator has a
+    term in :math:`a_0^2` that a simplification can write with :math:`\sin^2(\omega t)`. Slow (a few seconds).
+    """
+    if not request.config.getoption("--runslow"):
+        pytest.skip("slow system (quadratic nonlinearities): run with --runslow")
+    
+    # System
+    omega0, omega1, F, mu0, mu1 = symbols(r"\omega_0, \omega_1, F, \mu_0, \mu_1", real=True, positive=True)
+    alpha0, alpha1, eta0, eta1, sigma1 = symbols(r"\alpha_0, \alpha_1, \eta_0, \eta_1, \sigma_1", real=True)
+    t   = symbols("t")
+    x0  = Function("x_0", real=True)(t)
+    x1  = Function("x_1", real=True)(t)
+    eps = symbols(r"\epsilon", real=True, positive=True)
+    Eq0 = x0.diff(t, 2) + omega0**2*x0 + 2*mu0*x0.diff(t) + alpha0*x0*x1
+    Eq1 = x1.diff(t, 2) + omega1**2*x1 + 2*mu1*x1.diff(t) + alpha1*x0**2
+    dyn = MMS.DynamicalSystem(t, [x0, x1], [Eq0, Eq1], [omega0, omega1], fF=[eta0, eta1], F=F)
+    
+    # MMS, all the orders rewritten in polar form
+    _, sub_scaling = MMS.scale_parameters((F, eta0, eta1, mu0, mu1, sigma1, alpha0, alpha1),
+                                          (0, 1, 2, 1, 1, 1, 0, 0), eps)
+    mms = MMS.MultipleScalesOscillator(dyn, eps, 1, omega0, sub_scaling, ratio_omegaMMS=2,
+                                       ratio_omega_osc=[1, 2], detunings=[0, sigma1], eps_pow_0=1)
+    mms.apply_MMS(orders_polar="all")
+    
+    for x in mms.sol.x:
+        assert not [power for power in x.atoms(Pow) if power.base.func in (cos, sin) and power.base.has(t)]
 
 
 @pytest.mark.parametrize("orders_polar, expected", [("all", [0, 1]), (0, [0]), (1, [1]), ([0, 1], [0, 1])])
