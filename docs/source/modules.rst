@@ -52,3 +52,9 @@ sympy_functions Module
    :members:
    :undoc-members:
    :show-inheritance:
+
+messages Module
+---------------
+.. automodule:: oscilate.messages
+   :members:
+   :show-inheritance:

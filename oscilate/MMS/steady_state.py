@@ -34,6 +34,8 @@ Typical use::
 """
 
 #%% Imports
+import logging
+import warnings
 from typing import TYPE_CHECKING, Union
 
 from sympy import (Expr, Matrix, Rational, Symbol, cos, det, eye, pi, simplify, sin, solve, sqrt, srepr,
@@ -42,6 +44,8 @@ from sympy.simplify.fu import TR10
 
 from .. import sympy_functions as sfun
 from .mms import SolHarmonics, cartesian_to_polar
+
+logger = logging.getLogger(__name__)   # progress messages (see oscilate.messages)
 
 #%% Containers of the substitutions, forcing, coordinates, solutions and stability
 class SubstitutionsSS:
@@ -420,7 +424,7 @@ class SteadyState:
         """
         
         # Information
-        print('Initialisation of the steady state analysis')
+        logger.info('Initialisation of the steady state analysis')
         
         # Small parameter
         self.eps = mms.eps
@@ -517,7 +521,7 @@ class SteadyState:
         
         # Check if the modulation equations are autonomous
         if 't_1' in srepr(fa) or 't_1' in srepr(fbeta):
-            print("The modulation equations do not form an autonomous system")
+            warnings.warn("The modulation equations do not form an autonomous system (they depend on t_1).")
 
     def substitution_solve_dof(self, solve_dof):
         r"""
@@ -558,8 +562,13 @@ class SteadyState:
         Returns
         -------
         None
-            Stores ``sol_forced.solve_dof`` and ``sub.sub_solve_forced``, and the results of
-            :meth:`solve_phase`, :meth:`solve_sigma`, :meth:`solve_a` and :meth:`solve_F`.
+            Stores a new ``sol_forced`` (replacing a previous forced response, with its stability analysis),
+            with ``sol_forced.solve_dof``, and ``sub.sub_solve_forced``, and the results of :meth:`solve_phase`, :meth:`solve_sigma`, :meth:`solve_a` and :meth:`solve_F`.
+
+        Raises
+        ------
+        ValueError
+            If the oscillator `solve_dof` is not forced.
 
         Notes
         -----
@@ -584,16 +593,19 @@ class SteadyState:
             return
         
         # Information
-        print('Computing the forced response for oscillator {}'.format(solve_dof))
+        logger.info('Computing the forced response for oscillator {}'.format(solve_dof))
         
-        # Store the oscillator that is solved for
+        # Store the oscillator that is solved for, in a new forced response (replacing a previous one)
+        self.sol_forced = SolForced()
         self.sol_forced.solve_dof = solve_dof
         
         # Set the other oscillator's amplitudes to zero
         self.sub.sub_solve_forced = self.substitution_solve_dof(solve_dof)
         
-        # Phase response
+        # Phase response (stop if no analytical solution was found)
         self.solve_phase()
+        if not "sin_phase" in self.sol_forced.__dict__.keys():
+            return
         
         # Frequency (detuning) response
         self.solve_sigma()
@@ -614,6 +626,11 @@ class SteadyState:
         None
             Stores ``sol_forced.fa``, ``sol_forced.fbeta``, ``sol_forced.sin_phase``, ``sol_forced.cos_phase``
             and ``sub.sub_phase``.
+
+        Raises
+        ------
+        ValueError
+            If the oscillator is not forced.
         """
         
         # Evaluate the modulation equations for a single oscillator responding
@@ -623,6 +640,9 @@ class SteadyState:
         # Collect sin and cos terms in the modulation equations
         collect_sin_cos = list(fa_dof.atoms(cos, sin)) + list(fbeta_dof.atoms(cos, sin))
         collect_sin_cos = [item for item in collect_sin_cos if item.has(self.coord.beta[self.sol_forced.solve_dof])]
+        if not collect_sin_cos:   # no forcing term, so no phase in the modulation equations
+            raise ValueError(f"Oscillator {self.sol_forced.solve_dof} is not forced: there is no forced response "
+                             f"to compute for it.")
     
         def sort_key(expr):
             """
@@ -653,11 +673,12 @@ class SteadyState:
         # Check the possibility to solve using standard procedure (quadratic sum) -> enforce the presence of 3 keys : {1, sin(phase), cos(phase)}
         if ( (len(list(list(dic_fa.keys()) + list(dic_fbeta.keys()))) > 4) or # cos and sin terms both appear in the same expression 
              (collect_sin_cos[0].args != collect_sin_cos[1].args) ): # Too many phases involved
-            print('    No analytical solution implemented for this problem')
+            warnings.warn(f"No analytical solution implemented for the phase of oscillator "
+                          f"{self.sol_forced.solve_dof}: the forced response is not computed.")
             return
     
         # Compute the expression of sin/cos as a function of the amplitude
-        print('   Computing the phase response')
+        logger.info('   Computing the phase response')
         
         if collect_sin_cos[0] in dic_fa: # sin in fa
             if 1 in dic_fa.keys():
@@ -681,8 +702,8 @@ class SteadyState:
                 sin_phase = sympify(0)
         
         else:
-            print("   oscillator {} is not forced".format(self.sol_forced.solve_dof))
-            return
+            raise ValueError(f"Oscillator {self.sol_forced.solve_dof} is not forced: there is no forced response "
+                             f"to compute for it.")
     
         # Store the solutions
         self.sol_forced.fa    = fa_dof
@@ -710,10 +731,13 @@ class SteadyState:
         Eq_sig = (sin_phase**2).expand() + (cos_phase**2).expand() - 1
     
         # Solve
-        print('   Computing the frequency response')
-        sol_sigma = sfun.solve_poly2(Eq_sig, self.sigma)
-        if sol_sigma != None:
+        if sfun.check_solvability(Eq_sig, self.sigma):
+            logger.info('   Computing the frequency response')
+            sol_sigma = sfun.solve_poly2(Eq_sig, self.sigma)
             sol_sigma = [sol_sigma_i.simplify() for sol_sigma_i in sol_sigma]
+        else:
+            warnings.warn("The frequency response is not computed: the equation in sigma is not of degree 2.")
+            sol_sigma = None
         
         # Store the solution
         self.sol_forced.Eq_sig = Eq_sig
@@ -742,11 +766,12 @@ class SteadyState:
         
         # Solve
         if set(Eq_a.collect(a, evaluate=False).keys()) in [set([1, a**4]), set([1, a**2, a**4])]:
-            print("   Computing the response with respect to the oscillator's amplitude")
+            logger.info("   Computing the response with respect to the oscillator's amplitude")
             sol_a2 = sfun.solve_poly2(Eq_a, a**2)
             sol_a2 = [sol_a2_i.simplify() for sol_a2_i in sol_a2]
         else:
-            print("   Not computing the response with respect to the oscillator's amplitude as the equation to solve is not of 2nd degree")
+            logger.info("   Not computing the response with respect to the oscillator's amplitude: the equation "
+                        "to solve is not of degree 2")
             sol_a2 = None
         
         # Store the solutions
@@ -777,13 +802,14 @@ class SteadyState:
         
         # Solve
         if set(Eq_F.collect(F, evaluate=False).keys()) in [set([1, F**2]), set([1, F, F**2])]:
-            print('   Computing the response with respect to the forcing amplitude - 2nd order polynomial in F')
+            logger.info('   Computing the response with respect to the forcing amplitude - 2nd order polynomial in F')
             sol_F = abs(sfun.solve_poly2(Eq_F, F)[1])
         elif set(Eq_F.collect(F, evaluate=False).keys()) == set([1, F**2, F**4]):
-            print('   Computing the response with respect to the forcing amplitude - 2nd order polynomial in F**2')
+            logger.info('   Computing the response with respect to the forcing amplitude - 2nd order polynomial in F**2')
             sol_F = [sqrt(abs(F2)) for F2 in sfun.solve_poly2(Eq_F, F**2)]
         else:
-            print('   Not computing the response with respect to the forcing amplitude as the equation to solve is not of 2nd degree')
+            logger.info("   Not computing the response with respect to the forcing amplitude: the equation to "
+                        "solve is not of degree 2")
             sol_F = None
 
         # Store the solutions
@@ -830,7 +856,7 @@ class SteadyState:
             return
         
         # Information
-        print('Computing the backbone curve for oscillator {}'.format(solve_dof))
+        logger.info('Computing the backbone curve for oscillator {}'.format(solve_dof))
         
         # Store the oscillator that is solved for
         self.sol_BBC.solve_dof = solve_dof
@@ -953,7 +979,7 @@ class SteadyState:
             return
         
         # Information
-        print('Computing the limit cycle for oscillator {}'.format(solve_dof))
+        logger.info('Computing the limit cycle for oscillator {}'.format(solve_dof))
         
         # Store the oscillator that is solved for
         self.sol_LC.solve_dof = solve_dof
@@ -1173,7 +1199,7 @@ class SteadyState:
             substitution_OK = self.check_cartesian_substitutions(a, beta, fp, fq)
         
         if not substitution_OK:
-            print("   The substitution from polar to cartesian coordinates is incomplete")
+            warnings.warn("The substitution from polar to cartesian coordinates is incomplete.")
         
         # Store the modulation equations
         self.sol.fp = fp
@@ -1333,6 +1359,11 @@ class SteadyState:
             ``blocks_tr``,
             ``blocks_eigvals``, ``blocks_bif_a``, ``blocks_bif_sig``, ``blocks_tr_a``, ``blocks_tr_sig``).
             Updates ``sub.sub_solve_forced``.
+
+        Raises
+        ------
+        ValueError
+            If no forced response was computed (:meth:`solve_forced`).
         """
 
         # Keyword arguments of the bifurcation and trace curves
@@ -1341,18 +1372,17 @@ class SteadyState:
         
         # Check if a solution has been computed
         if not "sigma" in self.sol_forced.__dict__.keys():
-            print("There is no solution to evaluate the stability of.")
-            return
+            raise ValueError("There is no forced response to evaluate the stability of: call solve_forced() first.")
         
         # Information
-        print("Evaluating the stability of the solution of oscillator {}".format(self.sol_forced.solve_dof))
+        logger.info("Evaluating the stability of the solution of oscillator {}".format(self.sol_forced.solve_dof))
         
         # Create a Stability instance
         self.sol_forced.stab = Stability()
 
         # Introduce the cartesian coordinates and modulation equations
         if coord == "cartesian":
-            print("   Rewritting the system in cartesian coordinates")
+            logger.info("   Rewriting the system in cartesian coordinates")
 
             self.sol_forced.stab.analysis_coord = "cartesian"
             self.cartesian_coordinates()
@@ -1362,7 +1392,7 @@ class SteadyState:
             self.sol_forced.stab.analysis_coord = "polar"
         
         # Compute the Jacobian
-        print("   Computing the Jacobian")
+        logger.info("   Computing the Jacobian")
         if coord=="cartesian":
             J = self.jacobian_cartesian()
         else:
@@ -1400,7 +1430,7 @@ class SteadyState:
             
             # Write the results in polar form
             if rewrite_polar:
-                print("   Expressing the stability results in polar coordinates")
+                logger.info("   Expressing the stability results in polar coordinates")
                 Jsol     = cartesian_to_polar(Jsol, self.sub.sub_polar, sub_phase=self.sub.sub_phase)
                 tr_Jsol  = cartesian_to_polar(tr_Jsol, self.sub.sub_polar, sub_phase=self.sub.sub_phase)
                 det_Jsol = cartesian_to_polar(det_Jsol, self.sub.sub_polar, sub_phase=self.sub.sub_phase)
@@ -1421,7 +1451,7 @@ class SteadyState:
 
         # Analyse the blocks of Jsol
         if analyse_blocks:
-            print("   Block analysis")
+            logger.info("   Block analysis")
 
             if coord == "cartesian":
                 Jsol = self.sol_forced.stab.Jsolc
@@ -1465,7 +1495,7 @@ class SteadyState:
                         self.sol_forced.stab.blocks_tr_sig.append(tr_sigA)
 
             else:
-                print("Trying to perform a block analysis while the Jacobian is not block-diagonal")
+                warnings.warn("The Jacobian is not block-diagonal: the block analysis is not performed.")
 
     def eigenvalues(self, A, detA=None, trA=None):
         r"""
@@ -1488,7 +1518,7 @@ class SteadyState:
             The eigenvalues of :math:`\textrm{A}`.
         """
 
-        print("   Computing eigenvalues")
+        logger.info("   Computing eigenvalues")
         
         if A.shape == (2,2) and (detA, trA) != (None, None):
             eigvals = [Rational(1,2)* (trA - sqrt(trA**2 - 4*detA)), 
@@ -1533,12 +1563,17 @@ class SteadyState:
         bif_sig : list
             The bifurcation curves for :math:`\sigma`. 
 
+        Raises
+        ------
+        ValueError
+            If `sol_type` is unknown, or if no stability analysis was performed on the solution.
+
         Notes
         -----
         Simple bifurcations are associated to real eigenvalues of the Jacobian matrix crossing the imaginary axis, hence passing through 0. As the determinant is the product of the eigenvalues, the zeros of the determinant give the bifurcation points of the system. 
         """
         
-        print("   Computing bifurcation curves")
+        logger.info("   Computing bifurcation curves")
 
         # Get the solution to evaluate the stability of
         if sol_type=="forced": 
@@ -1548,12 +1583,11 @@ class SteadyState:
         elif sol_type=="LC":
             sol = self.sol_LC
         else:
-            "Wrong solution type"
+            raise ValueError(f"Unknown solution type {sol_type!r}. Use 'forced', 'BBC' or 'LC'.")
 
         # Check if a stability analysis was performed
-        if not "Jsol" in sol.stab.__dict__.keys():
-            print("There was no stability analysis performed.")
-            return
+        if not "stab" in sol.__dict__.keys() or not "Jsol" in sol.stab.__dict__.keys():
+            raise ValueError(f"No stability analysis was performed on the {sol_type} solution.")
 
         # Check if the stability analysis is expressed in polar coordinates
         if "p" in self.coord.__dict__.keys():
@@ -1561,8 +1595,9 @@ class SteadyState:
             symbols_det = list(detJ.atoms(Symbol)) 
             for cartesian_coordinate in cartesian_coordinates:
                 if cartesian_coordinate in symbols_det:
-                    print("Substitutions from cartesian back to polar coordinates were incomplete. \n ",
-                          "Try other substitutions manually or compute the Jacobian's determinant using block partitions if possible")
+                    warnings.warn("The substitutions from cartesian back to polar coordinates are incomplete: try "
+                                  "other substitutions manually, or compute the determinant of the Jacobian with "
+                                  "its blocks if possible.")
 
         # Compute the bifurcation curves from the determinant of the Jacobian
         if var_a and sfun.check_solvability(detJ, self.coord.a[sol.solve_dof]**2):
@@ -1607,9 +1642,14 @@ class SteadyState:
             The trace curves for :math:`a_i^2`.
         tr_sig : list
             The trace curves for :math:`\sigma`. 
+        Raises
+        ------
+        ValueError
+            If `sol_type` is unknown, or if no stability analysis was performed on the solution.
+
         """
         
-        print("   Computing trace curves")
+        logger.info("   Computing trace curves")
 
         # Get the solution to evaluate the stability of
         if sol_type=="forced": 
@@ -1619,12 +1659,11 @@ class SteadyState:
         elif sol_type=="LC":
             sol = self.sol_LC
         else:
-            "Wrong solution type"
+            raise ValueError(f"Unknown solution type {sol_type!r}. Use 'forced', 'BBC' or 'LC'.")
 
         # Check if a stability analysis was performed
-        if not "Jsol" in sol.stab.__dict__.keys():
-            print("There was no stability analysis performed.")
-            return
+        if not "stab" in sol.__dict__.keys() or not "Jsol" in sol.stab.__dict__.keys():
+            raise ValueError(f"No stability analysis was performed on the {sol_type} solution.")
 
         # Check if the stability analysis is expressed in polar coordinates
         if "p" in self.coord.__dict__.keys():
@@ -1632,8 +1671,9 @@ class SteadyState:
             symbols_tr = list(trJ.atoms(Symbol)) 
             for cartesian_coordinate in cartesian_coordinates:
                 if cartesian_coordinate in symbols_tr:
-                    print("Substitutions from cartesian back to polar coordinates were incomplete. \n ",
-                          "Try other substitutions manually or compute the Jacobian's  trace using block partitions if possible")
+                    warnings.warn("The substitutions from cartesian back to polar coordinates are incomplete: try "
+                                  "other substitutions manually, or compute the trace of the Jacobian with "
+                                  "its blocks if possible.")
 
         # Add curves related to the trace of the Jacobian if it is not a constant
         if var_a and self.coord.a[sol.solve_dof] in trJ.atoms(Symbol):

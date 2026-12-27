@@ -13,6 +13,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   1 min; `--runslow` adds the slow systems, `--examples` the tests of the examples.
 - `CITATION.cff` (citation metadata for GitHub and Zenodo).
 - The changelog in the documentation.
+- `oscilate.verbose()` (module `oscilate.messages`) turns the progress messages off (`verbose(False)`) or on,
+  or sets their level (`verbose("DEBUG")`).
 
 ### Changed
 - The project is called oscilate (no capital letters), like the package: new URLs of the repository
@@ -25,6 +27,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The logo reads "oscilate", and its text is converted to paths (displayed the same without its fonts).
 - Documentation: module docstrings (notations, workflow), numpy-style docstrings completed (types, defaults,
   stored results), architecture diagram with the new class names.
+- Messages: the progress messages are written with `logging` (shown by default, as before); doubtful or
+  incomplete results give a warning (`warnings.warn`).
+- **Breaking:** the calls that cannot give a result raise a `ValueError` instead of printing a message and
+  returning: `sol_x_polar` with an order above `Ne`, `MultipleScalesComplex` on a system not in complex form,
+  `solve_forced` on an oscillator that is not forced, `stability_analysis_forced` before `solve_forced`,
+  `bifurcation_curves` and `trace_curves` without a stability analysis or with an unknown `sol_type`, and
+  `solve_poly2` on a polynomial that is not of degree 2 (it returned `None`).
+- `solve_forced` starts a new forced response (`ss.sol_forced`), replacing the previous one and its stability
+  analysis.
 - **Breaking:** classes renamed in PascalCase (acronyms in capitals): `Dynamical_system` -> `DynamicalSystem`,
   `Multiple_scales_system` -> `MultipleScalesSystem`, `Multiple_scales_oscillator` -> `MultipleScalesOscillator`,
   `Multiple_scales_complex` -> `MultipleScalesComplex`, `Steady_state` -> `SteadyState`, `Backbone_curve` ->
@@ -43,6 +54,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `solve_transient` without initial conditions: the default dict of initial conditions was shared by all the
   calls (filled by the first one). The mutable defaults of `solve_bbc` (`c`) and `stability_analysis_forced`
   (`kwargs_bif`) are replaced by `None` as well.
+
+- `solve_forced` on an oscillator that is not forced failed with an `IndexError`; it stops after the phase if
+  no analytical solution is found (it failed in `solve_sigma`).
 
 ### Removed
 - `setup.cfg`, `update_version.py` and `oscilate/__version__.py`.

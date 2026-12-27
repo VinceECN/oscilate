@@ -64,6 +64,11 @@ def solve_poly2(poly, x):
     x_sol : list of sympy.Expr
         list containing the two roots of the polynomial
 
+    Raises
+    ------
+    ValueError
+        If the polynomial is not of degree 2 in `x` (:func:`check_solvability`).
+
     Notes
     -----
     The polynomial of degree 2 takes the form
@@ -81,8 +86,7 @@ def solve_poly2(poly, x):
 
     # Check the solvability
     if not check_solvability(poly, x):
-        print("The polynomial cannot be solved")
-        return None
+        raise ValueError(f"The polynomial {poly} is not of degree 2 in {x}: it cannot be solved.")
 
     # Polynomial terms
     dic_x = polynomial_terms(poly, x)
@@ -110,8 +114,7 @@ def solve_poly2(poly, x):
         x_sol = solve(poly.expand(), x)
 
     else:
-        x_sol = []
-        print('Trying to use solve_poly2() with a polynomial different from p(x) = a*x**2 + b*x + c')
+        raise ValueError(f"The polynomial {poly} is not of the form a*x**2 + b*x + c in x = {x}.")
         
     return x_sol
 

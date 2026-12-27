@@ -57,6 +57,7 @@ import copy
 import pytest
 from sympy import Abs, Matrix, Symbol, cos, expand, series, simplify, sin, sqrt
 
+from oscilate import MMS
 from oscilate.MMS.mms import cartesian_to_polar
 
 #%% Parameters of the tests
@@ -330,6 +331,65 @@ def test_block_analysis(duffing, duffing_stability):
     assert len(stability.blocks) == 1
     assert _is_zero(stability.blocks_det[0] - _reference_determinant(system))
     assert _is_zero(stability.blocks_tr[0] + system.eps*system.c)
+
+
+#%% Errors and warnings
+def test_oscillator_not_forced(duffing):
+    """
+    Forced response of an oscillator whose modulation equations have no forcing term: ValueError.
+    """
+    system = duffing("oscillator", NE_FIRST_ORDER)
+    ss = copy.deepcopy(system.ss)
+    ss.sol.fa    = [-system.eps*system.c*system.a/2]
+    ss.sol.fbeta = [system.eps*system.sigma*system.a]
+    with pytest.raises(ValueError, match="not forced"):
+        ss.solve_forced(solve_dof=0)
+
+
+def test_phase_without_analytical_solution(duffing):
+    """
+    Modulation equations with both sin(beta) and cos(beta) in the equation on a: a warning, and the forced
+    response is not computed (no error).
+    """
+    system = duffing("oscillator", NE_FIRST_ORDER)
+    ss = copy.deepcopy(system.ss)
+    a, beta, F = system.a, system.beta, system.F
+    ss.sol.fa    = [system.eps*(-system.c*a/2 + F*sin(beta) + F*cos(beta))]
+    ss.sol.fbeta = [system.eps*(system.sigma*a + F*cos(beta))]
+    with pytest.warns(UserWarning, match="No analytical solution"):
+        ss.solve_forced(solve_dof=0)
+    assert "sigma" not in vars(ss.sol_forced)
+
+
+def test_stability_before_the_forced_response(duffing):
+    """
+    Stability analysis with no forced response computed: ValueError.
+    """
+    ss = MMS.SteadyState(duffing("oscillator", NE_FIRST_ORDER).mms)
+    with pytest.raises(ValueError, match="solve_forced"):
+        ss.stability_analysis_forced()
+
+
+@pytest.mark.parametrize("curves", ("bifurcation_curves", "trace_curves"))
+def test_curves_without_stability_analysis(duffing, curves):
+    """
+    Bifurcation or trace curves of a solution with no stability analysis: ValueError.
+    """
+    system = duffing("oscillator", NE_FIRST_ORDER)
+    ss = copy.deepcopy(system.ss)
+    with pytest.raises(ValueError, match="No stability analysis"):
+        getattr(ss, curves)(system.eps*system.sigma, sol_type="BBC")
+
+
+@pytest.mark.parametrize("curves", ("bifurcation_curves", "trace_curves"))
+def test_curves_of_an_unknown_solution_type(duffing, duffing_stability, curves):
+    """
+    Bifurcation or trace curves with an unknown solution type: ValueError.
+    """
+    system = duffing("oscillator", NE_FIRST_ORDER)
+    ss = copy.deepcopy(duffing_stability("oscillator", NE_FIRST_ORDER, "polar"))
+    with pytest.raises(ValueError, match="Unknown solution type"):
+        getattr(ss, curves)(system.eps*system.sigma, sol_type="unknown")
 
 
 #%% Duffing oscillator: polar -> Cartesian -> polar

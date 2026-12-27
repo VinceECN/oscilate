@@ -51,6 +51,7 @@ The organisation of the ``oscilate`` package is depicted below
 .. code-block:: text
 
    oscilate
+   │   messages.py
    │   sympy_functions.py
    │   __init__.py
    │
@@ -63,7 +64,7 @@ The organisation of the ``oscilate`` package is depicted below
            visualisation.py
            __init__.py
 
-It contains two modules:
+It contains two modules and a module of messages:
 
 - The ``MMS`` module is the MMS solver. . It is divided into six sub-modules: 
 
@@ -73,6 +74,7 @@ It contains two modules:
   - The ``oscilate.MMS.visualisation`` sub-module contains numerical evaluation and plotting functions,
   
 - The ``sympy_functions`` module contains additional functions that are not directly related to the MMS but which are used in ``MMS``.
+- The ``messages`` module sets up the progress messages of the computations, shown by default: ``oscilate.verbose(False)`` hides them.
 
 Solver
 ------

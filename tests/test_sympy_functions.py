@@ -102,9 +102,10 @@ def test_solve_poly2_in_a_power_of_the_variable():
 
 def test_solve_poly2_rejects_higher_degrees():
     """
-    A cubic is not solved: None is returned.
+    A cubic is not solved: ValueError.
     """
-    assert sfun.solve_poly2(x**3 + x + 1, x) is None
+    with pytest.raises(ValueError, match="not of degree 2"):
+        sfun.solve_poly2(x**3 + x + 1, x)
 
 
 #%% Terms and degrees of polynomials

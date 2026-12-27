@@ -32,12 +32,16 @@ Typical use::
 """
 
 #%% Imports
+import logging
+import warnings
 from typing import TYPE_CHECKING
 
 from sympy import Expr, Function, I, Rational, Symbol, dsolve, exp, solve, symbols, sympify
 
 from .. import sympy_functions as sfun
 from .mms import ForcingMMS, MultipleScalesSystem, chain_rule_dfdt
+
+logger = logging.getLogger(__name__)   # progress messages (see oscilate.messages)
 
 #%% Coordinates container
 class CoordMMSComplex:
@@ -96,6 +100,12 @@ class MultipleScalesComplex(MultipleScalesSystem):
     ----------
     dynamical_system, eps, Ne, omega_ref, sub_scaling, ratio_omegaMMS, eps_pow_0, ratio_omega_osc, detunings
         See :class:`~oscilate.MMS.mms.MultipleScalesSystem`.
+
+    Raises
+    ------
+    ValueError
+        If the dynamical system is not written in complex form
+        (:meth:`~oscilate.MMS.dyn_sys.DynamicalSystem.complex_form`).
     """
 
     # Class-level annotations for pyreverse
@@ -121,12 +131,12 @@ class MultipleScalesComplex(MultipleScalesSystem):
         super().__init__(dynamical_system, eps, Ne, omega_ref, sub_scaling, ratio_omegaMMS=ratio_omegaMMS, eps_pow_0=eps_pow_0, ratio_omega_osc=ratio_omega_osc, detunings=detunings)
         
         # Information
-        print('   Complex form (1st order complex differential equations)')
+        logger.info('   Complex form (1st order complex differential equations)')
 
         # Check that the dynamical system is in the appropriate form
         if not "complex" in dynamical_system.form:
-            print("The dynamical system is not written in complex form")
-            return
+            raise ValueError("The dynamical system is not written in complex form: call its method complex_form() "
+                             "before the MMS.")
         
         # Coordinates
         self.coord = CoordMMSComplex(self)
@@ -509,7 +519,7 @@ class MultipleScalesComplex(MultipleScalesSystem):
         """
         
         # Information
-        print('Definition of leading order multiple scales solutions')
+        logger.info('Definition of leading order multiple scales solutions')
         
         # Initialisation
         zO0    = [] # leading order solutions
@@ -540,7 +550,7 @@ class MultipleScalesComplex(MultipleScalesSystem):
                     sub_B.append( (self.coord.B[ix][1], zO0_p_ix.coeff(exp_keys[0])) ) # exp(-I omega0 t0) solution
                     sub_B.append( (self.coord.B[ix][0], zO0_p_ix.coeff(exp_keys[1])) ) # exp(-I omega0 t0) solution
                 else:
-                    print("Static hard forcing is currently not handled")
+                    warnings.warn(f"Static hard forcing is currently not handled (oscillator {ix}).")
                 
                 # Rewrite the particular solution in terms of B for the sake of readability and computational efficiency
                 zO0_p_ix = ( self.coord.B[ix][0] * exp(I*self.omega*self.t)  .subs([self.sub.sub_omega]).expand().subs(self.sub.sub_t).expand() + 
@@ -576,7 +586,7 @@ class MultipleScalesComplex(MultipleScalesSystem):
         """
         
         # Information
-        print("Secular analysis")
+        logger.info("Secular analysis")
         
         # Initialisations - secular analysis
         DA_sol     = [] # Solutions Di(Aj) cancelling the secular terms for each oscillator j, in terms of Aj 
@@ -593,7 +603,7 @@ class MultipleScalesComplex(MultipleScalesSystem):
         # Computation of the secular terms, DA solutions, equations with the secular terms cancelled and x solutions in terms of A
         for io in range(1,self.Ne+1):
             
-            print('   Analysing the secular terms at order {}'.format(io))
+            logger.info('   Analysing the secular terms at order {}'.format(io))
             
             # Substitutions from z(t0, t1, ...) to z(t0) at order io to use sy.dsolve() in the following
             sub_zO_t0 = [ (self.zO[ix][io], self.zO_t0[ix][io]) for ix in range(self.ndof) ]
@@ -631,7 +641,7 @@ class MultipleScalesComplex(MultipleScalesSystem):
                 self.EqO_t0[ix].append(EqO_t0_sec[ix].subs(sub_DA_sol[ix]).doit().simplify())
             
             # Compute the z solution at order io in terms of the amplitudes A
-            print('   Computing the higher order solutions at order {}'.format(io))
+            logger.info('   Computing the higher order solutions at order {}'.format(io))
             for ix in range(self.ndof): 
                 self.sol_higher_order(self.EqO_t0, self.zO_t0, io, ix)
             

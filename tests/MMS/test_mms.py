@@ -316,6 +316,15 @@ def test_orders_polar_true_means_all(duffing):
     assert mms.sol.orders_polar == [0, 1]
 
 
+def test_orders_polar_above_the_truncation_order(duffing):
+    """
+    Rewriting an order above Ne in polar form: ValueError.
+    """
+    mms = copy.deepcopy(duffing("oscillator", NE_FIRST_ORDER).mms)
+    with pytest.raises(ValueError, match="truncation order"):
+        mms.sol_x_polar(orders_polar=NE_FIRST_ORDER + 1)
+
+
 @pytest.mark.xfail(strict=True, reason="sol_x_polar appends an extra empty list to xO_polar (dev/todo.md, 4.4)")
 @pytest.mark.parametrize("form", FORMS)
 def test_polar_solutions_one_list_per_oscillator(duffing, form):

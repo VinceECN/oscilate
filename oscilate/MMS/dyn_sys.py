@@ -21,9 +21,12 @@ Typical use::
 """
 
 #%% Imports
+import logging
 from typing import TYPE_CHECKING, Union
 
 from sympy import Expr, Function, I, Symbol, sympify
+
+logger = logging.getLogger(__name__)   # progress messages (see oscilate.messages)
 
 #%% Forcing class
 class Forcing:
@@ -102,7 +105,7 @@ class DynamicalSystem:
         """
         
         # Information
-        print('Creation of the dynamical system')
+        logger.info('Creation of the dynamical system')
         
         # Time
         self.t = t

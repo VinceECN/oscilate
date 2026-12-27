@@ -34,11 +34,14 @@ Workflow
 
 #%% Imports
 import itertools
+import logging
 from typing import TYPE_CHECKING, Union
 
 from sympy import (Expr, Function, I, Mod, Rational, Symbol, atan, cos, dsolve, exp, im, re, simplify, sin,
                    solve, sqrt, symbols, sympify, tan)
 from sympy.simplify.fu import TR5, TR8, TR10
+
+logger = logging.getLogger(__name__)   # progress messages (see oscilate.messages)
 
 #%% Scaling of the parameters
 def scale_parameters(param, scaling, eps):
@@ -429,7 +432,7 @@ class MultipleScalesSystem:
         """
         
         # Information
-        print('Initialisation of the multiple scales sytem')
+        logger.info('Initialisation of the multiple scales system')
         
         # Order of the method
         self.eps = eps
@@ -656,7 +659,7 @@ class MultipleScalesSystem:
         """
         
         # Information
-        print('Computing the modulation equations')
+        logger.info('Computing the modulation equations')
 
         # Initialisation
         sec_re    = [[] for dummy in range(self.ndof)] # Real part of the secular terms
@@ -761,10 +764,15 @@ class MultipleScalesSystem:
         -------
         None
             Stores ``sol.xO_polar``, ``sol.x`` and ``sol.orders_polar``.
+
+        Raises
+        ------
+        ValueError
+            If an order to rewrite exceeds the truncation order ``Ne``.
         """
         
         # Information
-        print("Rewritting the solutions in polar form")
+        logger.info("Rewriting the solutions in polar form")
         
         # Orders to rewrite
         if orders_polar=="all":
@@ -772,12 +780,12 @@ class MultipleScalesSystem:
         elif not isinstance(orders_polar, list):
             orders_polar = [orders_polar]
         if max(orders_polar)>self.Ne:
-            print("Trying to rewrite a solution order that exceeds the maximum order computed.")
-            return
+            raise ValueError(f"The orders to rewrite in polar form, {orders_polar}, exceed the truncation order "
+                             f"Ne = {self.Ne}.")
         
         # Test if all solution orders are rewritten
         if orders_polar != list(range(self.Ne+1)):
-            print("All solution orders were not rewritten in polar form")
+            logger.info(f"   Orders rewritten in polar form: {orders_polar} (the other orders are not)")
 
         # Prepare substitutions
         sub_t_back = [ (item[1], item[0]) for item in self.sub.sub_t]
@@ -879,7 +887,7 @@ class MultipleScalesSystem:
             return
         
         # Information
-        print('Computing the transient response for oscillator {}'.format(solve_dof))
+        logger.info('Computing the transient response for oscillator {}'.format(solve_dof))
         
         # Store the oscillator that is solved for
         self.sol_transient.solve_dof = solve_dof

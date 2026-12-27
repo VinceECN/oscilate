@@ -5,7 +5,8 @@ oscilate: Oscillators' nonlinear analysis through SymboliC ImpLementATion of the
 Subpackages and modules:
 
 * :mod:`oscilate.MMS`: the Method of Multiple Scales and the analysis of its results;
-* :mod:`oscilate.sympy_functions`: sympy helpers.
+* :mod:`oscilate.sympy_functions`: sympy helpers;
+* :mod:`oscilate.messages`: progress messages, shown by default and turned off with :func:`verbose`.
 
 Typical use::
 
@@ -22,5 +23,7 @@ except PackageNotFoundError:   # source tree used without being installed
     __version__ = "unknown"
 
 #%% Public API
+from . import messages
+from .messages import verbose
 from . import MMS
 from . import sympy_functions

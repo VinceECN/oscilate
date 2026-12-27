@@ -22,6 +22,7 @@ The complex form solves first-order equations on :math:`z = z_0 + \epsilon z_1 +
 import pytest
 from sympy import Derivative, Function, I, conjugate, exp, expand, simplify
 
+from oscilate import MMS
 from oscilate.sympy_functions import sub_deep
 
 #%% Parameters of the tests
@@ -154,6 +155,18 @@ def test_solutions_solve_the_equations_at_each_order(duffing, Ne):
     system = duffing(FORM, Ne)
     for order in range(Ne + 1):
         assert _is_zero(_residual(system, order)), f"The solutions do not solve the equation at order {order}."
+
+
+def test_system_not_in_complex_form(duffing_symbols):
+    """
+    The MMS in complex form on a system in oscillator form (complex_form() not called): ValueError.
+    """
+    s   = duffing_symbols
+    Eq  = s.x.diff(s.t, 2) + s.omega0**2*s.x + s.gamma*s.x**3 + s.c*s.x.diff(s.t)
+    dyn = MMS.DynamicalSystem(s.t, s.x, Eq, s.omega0, F=s.F)
+    param_scaled, sub_scaling = MMS.scale_parameters((s.gamma, s.F, s.c), (1, 1, 1), s.eps)
+    with pytest.raises(ValueError, match="complex form"):
+        MMS.MultipleScalesComplex(dyn, s.eps, NE_FIRST_ORDER, s.omega0, sub_scaling)
 
 
 @pytest.mark.parametrize("Ne", NE_ORDERS)

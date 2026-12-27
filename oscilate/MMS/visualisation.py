@@ -23,6 +23,7 @@ Typical use::
 """
 
 #%% Imports
+import logging
 from typing import TYPE_CHECKING, Union
 
 import matplotlib.pyplot as plt
@@ -32,6 +33,8 @@ from sympy.physics.vector.printing import vlatex
 
 from .. import sympy_functions as sfun
 from .mms import rescale
+
+logger = logging.getLogger(__name__)   # progress messages (see oscilate.messages)
 
 #%% Backbone curve class
 class BackboneCurve:
@@ -65,7 +68,7 @@ class BackboneCurve:
     def __init__(self, mms, ss, dyn, param):
         
         # Information
-        print("Converting sympy BBC expressions to numpy")
+        logger.info("Converting sympy BBC expressions to numpy")
 
         # Construct a dictionary of substitutions
         param_dic = {}
@@ -177,7 +180,7 @@ class FrequencyResponseCurve:
     def __init__(self, mms, ss, dyn, param, bif=True):
         
         # Information
-        print("Converting sympy FRC expressions to numpy")
+        logger.info("Converting sympy FRC expressions to numpy")
 
         # Construct a dictionary of substitutions
         param_dic = {}
@@ -332,7 +335,7 @@ class AmplitudeResponseCurve:
     def __init__(self, mms, ss, dyn, param):
         
         # Information
-        print("Converting sympy ARC expressions to numpy")
+        logger.info("Converting sympy ARC expressions to numpy")
 
         # Construct a dictionary of substitutions
         param_dic = {}
@@ -465,7 +468,7 @@ class TransientResponse:
     def __init__(self, mms, param):
         
         # Information
-        print("Converting sympy transient response expressions to numpy")
+        logger.info("Converting sympy transient response expressions to numpy")
 
         # Construct a dictionary of substitutions
         param_dic = {}
@@ -607,7 +610,7 @@ class LimitCycle:
     def __init__(self, mms, ss, param, Npts=1000):
         
         # Information
-        print("Converting sympy limit cycle expressions to numpy")
+        logger.info("Converting sympy limit cycle expressions to numpy")
 
         # Construct a dictionary of substitutions
         param_dic = {}
