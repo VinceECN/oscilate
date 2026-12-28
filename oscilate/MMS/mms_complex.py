@@ -164,34 +164,6 @@ class MultipleScalesComplex(MultipleScalesSystem):
     _SECULAR_FACTOR   = I                  # factor of the secular terms (real/imag parts as in the oscillator form)
     _HARMONICS        = True               # harmonics extracted by apply_MMS
 
-    @property
-    def _uO(self):
-        return self.zO
-
-    @property
-    def _uO_t0(self):
-        return self.zO_t0
-
-    @_uO_t0.setter
-    def _uO_t0(self, value):
-        self.zO_t0 = value
-
-    @property
-    def _sol_uO(self):
-        return self.sol.zO
-
-    @property
-    def _sub_u(self):
-        return self.sub.sub_z
-
-    @property
-    def _sub_uO_t(self):
-        return self.sub.sub_zO_t
-
-    @property
-    def _sub_uO(self):
-        return self.sub.sub_zO
-
     def _variables(self, dynamical_system):
         return dynamical_system.z
 

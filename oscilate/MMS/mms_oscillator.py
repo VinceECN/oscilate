@@ -140,34 +140,6 @@ class MultipleScalesOscillator(MultipleScalesSystem):
     _SECULAR_FACTOR   = 1                  # factor of the secular terms
     _HARMONICS        = False              # harmonics extracted by apply_MMS
 
-    @property
-    def _uO(self):
-        return self.xO
-
-    @property
-    def _uO_t0(self):
-        return self.xO_t0
-
-    @_uO_t0.setter
-    def _uO_t0(self, value):
-        self.xO_t0 = value
-
-    @property
-    def _sol_uO(self):
-        return self.sol.xO
-
-    @property
-    def _sub_u(self):
-        return self.sub.sub_x
-
-    @property
-    def _sub_uO_t(self):
-        return self.sub.sub_xO_t
-
-    @property
-    def _sub_uO(self):
-        return self.sub.sub_xO
-
     def _variables(self, dynamical_system):
         return dynamical_system.x
 

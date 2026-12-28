@@ -407,14 +407,14 @@ class MultipleScalesSystem:
     -----
     The steps of the MMS common to the oscillator and complex forms are written here once, in terms of generic
     unknowns :math:`u`: :math:`x` in oscillator form, :math:`z` in complex form. The subclasses give what depends
-    on the form through the following hooks.
+    on the form through the following hooks. The Notes of each of these methods say where the two forms differ.
 
     * Class attributes: ``_NAME`` (``"x"`` or ``"z"``), ``_ASSUMPTION`` (real or complex unknowns),
       ``_DERIVATIVE_ORDER`` (order of the time derivatives in the equations: 2 or 1), ``_SECULAR_FACTOR``
       (factor of the secular terms: 1 or :math:`\textrm{j}`) and ``_HARMONICS`` (harmonics extracted by
       :meth:`apply_MMS`).
-    * Properties giving the unknowns and substitutions stored under their public names: ``_uO`` (``xO`` or
-      ``zO``), ``_uO_t0`` (``xO_t0`` or ``zO_t0``), ``_sol_uO`` (``sol.xO`` or ``sol.zO``), ``_sub_u``,
+    * Properties of this class giving the unknowns and substitutions stored under their public names, built
+      from ``_NAME`` (see the docstring of ``_uO``): ``_uO`` (``xO`` or ``zO``), ``_uO_t0`` (``xO_t0`` or ``zO_t0``), ``_sol_uO`` (``sol.xO`` or ``sol.zO``), ``_sub_u``,
       ``_sub_uO_t`` and ``_sub_uO`` (``sub.sub_x``, ``sub.sub_xO_t``, ``sub.sub_xO`` or their ``z`` counterparts).
     * Methods: ``_variables``, ``_equations`` and ``_forcing_coeffs`` (coordinates, equations and forcing
       coefficients of the dynamical system in the form), ``_operator_O0`` (operator of the leading-order
@@ -570,7 +570,46 @@ class MultipleScalesSystem:
                 self.sub.sub_omegas.append( (self.omegas[ix], self.omegas[ix]) )
                 self.omegas_O0.append( self.omegas[ix] )
         
-        
+    @property
+    def _uO(self):
+        r"""
+        Terms of the series of the unknowns: ``xO`` in oscillator form, ``zO`` in complex form.
+
+        Notes
+        -----
+        This property and the following ones give the methods written here access to the attributes of the
+        form under their public names. ``getattr(self, self._NAME + "O")`` returns the attribute whose name is
+        ``self._NAME + "O"``, i.e. ``self.xO`` if ``_NAME`` is ``"x"`` and ``self.zO`` if it is ``"z"``.
+        The object returned is the attribute itself, not a copy, so appending to it modifies the attribute.
+        ``setattr`` stores a new attribute the same way. This relies on the names of the attributes following
+        the same pattern in both forms.
+        """
+        return getattr(self, self._NAME + "O")
+
+    @property
+    def _uO_t0(self):   # self.xO_t0 or self.zO_t0
+        return getattr(self, self._NAME + "O_t0")
+
+    @_uO_t0.setter
+    def _uO_t0(self, value):
+        setattr(self, self._NAME + "O_t0", value)
+
+    @property
+    def _sol_uO(self):   # self.sol.xO or self.sol.zO
+        return getattr(self.sol, self._NAME + "O")
+
+    @property
+    def _sub_u(self):   # self.sub.sub_x or self.sub.sub_z
+        return getattr(self.sub, "sub_" + self._NAME)
+
+    @property
+    def _sub_uO_t(self):   # self.sub.sub_xO_t or self.sub.sub_zO_t
+        return getattr(self.sub, "sub_" + self._NAME + "O_t")
+
+    @property
+    def _sub_uO(self):   # self.sub.sub_xO or self.sub.sub_zO
+        return getattr(self.sub, "sub_" + self._NAME + "O")
+
     def apply_MMS(self, orders_polar=0):
         r"""
         Apply the MMS. 
@@ -709,6 +748,10 @@ class MultipleScalesSystem:
          
            .. math::
             x_i(\boldsymbol{t}) = x_{i,0}(\boldsymbol{t}) + \epsilon x_{i,1}(\boldsymbol{t}) + \epsilon^2 x_{i,2}(\boldsymbol{t}) + \cdots + \epsilon^{N_e} x_{i,N_e}(\boldsymbol{t}). 
+
+        Oscillator form: real terms :math:`x_{i,j}` replacing ``dynamical_system.x``, and chain rule on the first
+        and second time derivatives. Complex form: complex terms :math:`z_{i,j}` replacing ``dynamical_system.z``,
+        and first derivatives only.
         """
         
         # Initialisation (unknowns u: x in oscillator form, z in complex form)
@@ -765,15 +808,8 @@ class MultipleScalesSystem:
         .. math::
             f_{F,i}(\boldsymbol{x}(t), \dot{\boldsymbol{x}}(t), \ddot{\boldsymbol{x}}(t)) F \cos(\omega t), \quad i=1,...,N.
 
-        In complex form, they are, after the complex transformation,
-
-        .. math::
-            f_{F_z,i}(\boldsymbol{z}(t), \dot{\boldsymbol{z}}(t)) F \cos(\omega t), \quad i=1,...,N,
-
-        where
-
-        .. math::
-            f_{F_z,i}(\boldsymbol{z}(t), \dot{\boldsymbol{z}}(t)) = - \frac{\mathrm{j}}{2 \omega_i} f_{F,i}(\boldsymbol{x}(\boldsymbol{z}(t)), \dot{\boldsymbol{\boldsymbol{z}(t)}}(t), \ddot{\boldsymbol{\boldsymbol{z}(t), \dot{\boldsymbol{z}}(t)}}(t)).
+        In complex form, the coefficients are :math:`f_{F_z,i}(\boldsymbol{z}(t), \dot{\boldsymbol{z}}(t))`,
+        computed by :meth:`~oscilate.MMS.dyn_sys.DynamicalSystem.complex_coordinates`.
         
         Rewriting them involves
 
@@ -787,7 +823,9 @@ class MultipleScalesSystem:
         
            .. math::
             \cos(\omega t) = \frac{1}{2} e^{\mathrm{j}(\omega_{\textrm{MMS}} + \epsilon \sigma)t} + cc = \frac{1}{2} e^{\mathrm{j}(\omega_{\textrm{MMS}}t_0 + \sigma t_1)} + cc.
-        
+
+        Oscillator form: coefficients ``forcing.fF``, series of :math:`x`. Complex form: coefficients
+        ``forcing.fFz``, series of :math:`z`.
         """
         
         # Get the expression of the forcing frequency
@@ -855,6 +893,11 @@ class MultipleScalesSystem:
         -------
         None
             Stores ``EqO``.
+
+        Notes
+        -----
+        Oscillator form: equations ``dynamical_system.Eq``, series of :math:`x`. Complex form: equations
+        ``dynamical_system.Eqz``, series of :math:`z`.
         """
     
         # Equations with every epsilon appearing
@@ -907,7 +950,9 @@ class MultipleScalesSystem:
         The higher order equations are rewritten in terms of temporary coordinates :math:`\tilde{x}_{i,j}(t_0)` in place of :math:`x_{i,j}(\boldsymbol{t})`, with :math:`i,j` denoting the oscillator number and :math:`\epsilon` order, respectively (:math:`\tilde{z}_{i,j}(t_0)` in complex form). 
         This is equivalent to temporary considering that :math:`\boldsymbol{A}(\boldsymbol{t}_s)` does not depend on the slow times, which is of no consequence as there are no slow time derivatives appearing in the higher order equations at this stage. 
         Indeed, they were either substituted using the complex modulation equations, or they disappeared when eliminating the secular terms. 
-        
+
+        Oscillator form: real :math:`\tilde{x}_{i,j}(t_0)`, stored in ``xO_t0``. Complex form: complex
+        :math:`\tilde{z}_{i,j}(t_0)`, stored in ``zO_t0``.
         """
         
         uO_t0  = [] # t0-dependent variables uij(t0) (u: x or z). Higher time scales dependency is ignored.
@@ -936,6 +981,12 @@ class MultipleScalesSystem:
         -------
         None
             Stores ``sol.sec``, ``sol.DA`` and ``EqO_t0``, and the results of :meth:`sol_higher_order`.
+
+        Notes
+        -----
+        Oscillator form: the secular term is the coefficient of :math:`e^{\mathrm{j}\omega_i t_0}`, unknowns ``xO``.
+        Complex form: it is :math:`\mathrm{j}` times this coefficient, so that its real and imaginary parts are
+        those of the oscillator form, unknowns ``zO``.
         """
         
         # Information
@@ -1022,6 +1073,12 @@ class MultipleScalesSystem:
         -------
         None
             Stores ``sol.xO`` and ``sub.sub_xO`` (``sol.zO`` and ``sub.sub_zO`` in complex form).
+
+        Notes
+        -----
+        The leading-order operator, used to choose the hint of :func:`~sympy.solvers.ode.dsolve`, is
+        :math:`\textrm{D}_0^2 + \omega_i^2` in oscillator form and :math:`\textrm{D}_0 - \mathrm{j}\omega_i` in
+        complex form.
         """
         
         # Hint for dsolve()
