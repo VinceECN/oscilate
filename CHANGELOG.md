@@ -37,6 +37,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The solution is rewritten in polar form without `simplify` (new method `polar_form`): 10 to 60 times
   faster (e.g. 25 s -> 0.6 s for the Duffing oscillator in complex form at `Ne=5`), and the result is a sum
   of harmonics (a term in `sin(omega t)**2` could appear before).
+- The steps of the MMS shared by the oscillator and complex forms (`asymptotic_series`, `forcing_MMS`,
+  `compute_EqO`, `apply_MMS`, `system_t0`, `secular_analysis`, `sol_higher_order`) are written once, in
+  `MultipleScalesSystem`; the subclasses keep the leading-order solutions and give what depends on their
+  form. The names of the results are unchanged (`mms.sol.xO`, `mms.zO`, ...), and so are the results.
 - `solve_forced` starts a new forced response (`ss.sol_forced`), replacing the previous one and its stability
   analysis.
 - **Breaking:** classes renamed in PascalCase (acronyms in capitals): `Dynamical_system` -> `DynamicalSystem`,
