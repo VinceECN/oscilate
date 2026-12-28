@@ -42,7 +42,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `MultipleScalesSystem`; the subclasses keep the leading-order solutions and give what depends on their
   form. The names of the results are unchanged (`mms.sol.xO`, `mms.zO`, ...), and so are the results.
 - The long methods `stability_analysis_forced`, `solve_phase`, `secular_analysis` and `solve_BBC` are split
-  into steps (private methods); the results are unchanged.
+  into steps (`secular_equations`, `secular_term`, `BBC_equation`, and private methods); the results are
+  unchanged.
+- **Breaking:** `stability_analysis_forced` no longer adds its substitutions to `ss.sub.sub_solve_forced`: the
+  substitutions of the solution it uses are stored in `ss.sub.sub_solve_stab`.
+- `ss.sol_BBC` and `ss.sol_LC` no longer hold a copy of the solutions of every oscillator before
+  `solve_BBC` or `solve_LC` (they were not used); their `x_harmonics` is a `SolHarmonics`.
 - `solve_forced` starts a new forced response (`ss.sol_forced`), replacing the previous one and its stability
   analysis.
 - **Breaking:** classes renamed in PascalCase (acronyms in capitals): `Dynamical_system` -> `DynamicalSystem`,
@@ -66,6 +71,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - `solve_forced` on an oscillator that is not forced failed with an `IndexError`; it stops after the phase if
   no analytical solution is found (it failed in `solve_sigma`).
+- A second stability analysis of the same forced response failed in Cartesian coordinates (`IndexError`), and
+  added the same substitutions again in polar coordinates.
+- `solve_BBC` and `solve_LC` failed when called a second time (`TypeError`).
+- With hard forcing, the solution at each order on the backbone curve (`sol_BBC.xO`) kept the coefficients
+  `B` of the particular solution instead of their expressions.
 
 ### Removed
 - `setup.cfg`, `update_version.py` and `oscilate/__version__.py`.

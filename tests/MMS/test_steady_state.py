@@ -248,6 +248,26 @@ def test_duffing_backbone_second_order_xmax(duffing, form):
                  - eps**2*21*gamma**2/(256*omega0**3)*X**4)
     assert _is_zero(_omega_of_xmax(system, X) - reference)
 
+def test_backbone_solution_at_each_order_with_hard_forcing(request, duffing_symbols):
+    r"""
+    With hard forcing, the coefficients :math:`B` of the particular solution are substituted in the solution
+    at each order on the backbone curve, as in the solution (dev/todo.md, 4.15). Duffing oscillator in
+    subharmonic resonance of order 3, first order. Slow (a few seconds).
+    """
+    if not request.config.getoption("--runslow"):
+        pytest.skip("slow system (subharmonic resonance): run with --runslow")
+    s   = duffing_symbols
+    Eq  = s.x.diff(s.t, 2) + s.omega0**2*s.x + s.gamma*s.x**3 + s.c*s.x.diff(s.t)
+    dyn = MMS.DynamicalSystem(s.t, s.x, Eq, s.omega0, F=s.F)
+    param_scaled, sub_scaling = MMS.scale_parameters((s.gamma, s.F, s.c), (1, 0, 1), s.eps)
+    mms = MMS.MultipleScalesOscillator(dyn, s.eps, 1, s.omega0, sub_scaling, ratio_omegaMMS=3)
+    mms.apply_MMS()
+    ss = MMS.SteadyState(mms)
+    ss.solve_BBC(solve_dof=0, c=param_scaled[2])
+    B = [B_i for B_i, _ in ss.sub.sub_B]
+    assert B
+    assert not any(xio.has(B_i) for xio in ss.sol_BBC.xO for B_i in B)
+
 
 #%% Duffing oscillator: stability in polar coordinates
 def test_polar_jacobian_on_the_solution(duffing, duffing_stability):
@@ -331,6 +351,63 @@ def test_block_analysis(duffing, duffing_stability):
     assert len(stability.blocks) == 1
     assert _is_zero(stability.blocks_det[0] - _reference_determinant(system))
     assert _is_zero(stability.blocks_tr[0] + system.eps*system.c)
+
+
+
+#%% Repeated calls
+@pytest.mark.parametrize("coord", ("polar", "cartesian"))
+def test_stability_analysis_twice(duffing, coord):
+    """
+    A second stability analysis of the same forced response gives the same determinant (dev/todo.md, 4.12).
+    """
+    ss = MMS.SteadyState(duffing("oscillator", NE_FIRST_ORDER).mms)
+    ss.solve_forced(solve_dof=0)
+    ss.stability_analysis_forced(coord=coord)
+    det_first = ss.sol_forced.stab.det_Jsol
+    ss.stability_analysis_forced(coord=coord)
+    assert _is_zero(ss.sol_forced.stab.det_Jsol - det_first)
+
+
+def test_stability_keeps_the_forced_substitutions(duffing):
+    """
+    The stability analysis does not change the substitutions of the forced response (dev/todo.md, 4.12).
+    """
+    ss = MMS.SteadyState(duffing("oscillator", NE_FIRST_ORDER).mms)
+    ss.solve_forced(solve_dof=0)
+    sub_solve_forced = list(ss.sub.sub_solve_forced)
+    ss.stability_analysis_forced(coord="cartesian")
+    assert ss.sub.sub_solve_forced == sub_solve_forced
+
+
+def test_backbone_curve_twice(duffing):
+    """
+    A second backbone curve of the same oscillator gives the same frequency and maximum displacement
+    (dev/todo.md, 4.13).
+    """
+    system = duffing("oscillator", NE_FIRST_ORDER)
+    ss = MMS.SteadyState(system.mms)
+    ss.solve_BBC(solve_dof=0, c=system.c)
+    omega_first, xmax_first = ss.sol_BBC.omega, ss.sol_BBC.xmax
+    ss.solve_BBC(solve_dof=0, c=system.c)
+    assert _is_zero(ss.sol_BBC.omega - omega_first)
+    assert _is_zero(ss.sol_BBC.xmax - xmax_first)
+
+
+def test_limit_cycle_twice(duffing):
+    """
+    A second limit cycle of the same oscillator gives the same amplitude and maximum displacement
+    (dev/todo.md, 4.13). Modulation equations with a limit cycle of amplitude 2 replace those of the Duffing
+    oscillator.
+    """
+    system = duffing("oscillator", NE_FIRST_ORDER)
+    ss = copy.deepcopy(system.ss)
+    ss.sol.fa    = [system.eps*system.c*system.a*(1 - system.a**2/4)/2]
+    ss.sol.fbeta = [-system.eps*system.sigma*system.a]
+    ss.solve_LC(solve_dof=0)
+    xmax_first = ss.sol_LC.xmax
+    ss.solve_LC(solve_dof=0)
+    assert _is_zero(ss.sol_LC.a - 2)
+    assert _is_zero(ss.sol_LC.xmax - xmax_first)
 
 
 #%% Errors and warnings

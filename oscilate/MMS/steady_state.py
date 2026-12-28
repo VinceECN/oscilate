@@ -66,6 +66,9 @@ class SubstitutionsSS:
     sub_solve_forced, sub_solve_BBC, sub_solve_LC : list of tuple
         Substitutions used to solve for the forced response, the backbone curve and the limit cycles (zero
         amplitude of the other oscillators, solutions found).
+    sub_solve_stab : list of tuple
+        Substitutions of the forced response used in its stability analysis: ``sub_solve_forced`` and the
+        solutions of the phase (and, in Cartesian coordinates, of the other coordinates and of the forcing).
     sub_phase : list of tuple
         :math:`\sin\beta` and :math:`\cos\beta` to their solutions.
     sub_free : list of tuple
@@ -86,6 +89,7 @@ class SubstitutionsSS:
         sub_solve_forced    : list[tuple[Expr]]
         sub_solve_BBC       : list[tuple[Expr]]
         sub_solve_LC        : list[tuple[Expr]]
+        sub_solve_stab      : list[tuple[Expr]]
     
     def __init__(self, mms):
         
@@ -249,7 +253,7 @@ class SolBBC:
         Detuning and frequency as functions of the amplitude.
     xO, x : list of sympy.Expr, sympy.Expr
         Solution at each order, and solution, on the backbone curve.
-    x_harmonics : list of SolHarmonics
+    x_harmonics : SolHarmonics
         Harmonics of the solution.
     xmax : sympy.Expr
         Maximum displacement.
@@ -265,21 +269,13 @@ class SolBBC:
         sigma       : Expr
         solve_dof   : Union[int, None]
         x           : Expr
-        x_harmonics : list[SolHarmonics] 
+        x_harmonics : SolHarmonics
         xmax        : Expr
         xO          : list[Expr]
 
     def __init__(self, ss, mms):
         
-        self.xO = []
-        self.x  = []
-        self.x_harmonics = []
         self.orders_polar = mms.sol.orders_polar
-
-        for ix in range(ss.ndof):
-            self.xO.append( [xio.subs(mms.sub.sub_B).subs(ss.sub.sub_SS) for xio in mms.sol.xO_polar[ix]] )
-            self.x.append( mms.sol.x[ix].subs(mms.sub.sub_B).subs(ss.sub.sub_SS) )
-            self.x_harmonics.append( SolHarmonics(self.x[-1], mms.omega, mms.t) )
             
 
 class SolLC:
@@ -303,7 +299,7 @@ class SolLC:
         Detuning and frequency of the limit cycle.
     xO, x : list of sympy.Expr, sympy.Expr
         Solution at each order, and solution, on the limit cycle.
-    x_harmonics : list of SolHarmonics
+    x_harmonics : SolHarmonics
         Harmonics of the solution.
     xmax : sympy.Expr
         Maximum displacement.
@@ -320,21 +316,13 @@ class SolLC:
         sigma       : Expr
         solve_dof   : Union[int, None]
         x           : Expr
-        x_harmonics : list[SolHarmonics] 
+        x_harmonics : SolHarmonics
         xmax        : Expr
         xO          : list[Expr]
 
     def __init__(self, ss, mms):
         
-        self.xO = []
-        self.x  = []
-        self.x_harmonics = []
         self.orders_polar = mms.sol.orders_polar
-
-        for ix in range(ss.ndof):
-            self.xO.append( [xio.subs(mms.sub.sub_B).subs(ss.sub.sub_SS) for xio in mms.sol.xO_polar[ix]] )
-            self.x.append( mms.sol.x[ix].subs(mms.sub.sub_B).subs(ss.sub.sub_SS) )
-            self.x_harmonics.append( SolHarmonics(self.x[-1], mms.omega, mms.t) )
 
 class Stability:
     r"""
@@ -856,12 +844,9 @@ class SteadyState:
         # Store the oscillator that is solved for
         self.sol_BBC.solve_dof = solve_dof
 
-        # Set every oscillator amplitude to 0 except the one to solve for
-        self.sub.sub_solve_BBC = self.substitution_solve_dof(solve_dof)
-
-        # Phase solution
+        # Set every oscillator amplitude to 0 except the one to solve for, and the phase to its solution
         self.sol_BBC.beta = self.ratio_omega_osc[solve_dof] / self.ratio_omegaMMS * pi/2
-        self.sub.sub_solve_BBC.append((self.coord.beta[solve_dof], self.sol_BBC.beta))
+        sub_solve = self.substitution_solve_dof(solve_dof) + [(self.coord.beta[solve_dof], self.sol_BBC.beta)]
         
         # Substitutions for the free response
         if c is None:
@@ -871,7 +856,7 @@ class SteadyState:
         sub_free = [(self.forcing.F,0), *[(ci, 0) for ci in c]]
             
         # Compute the BBC equation
-        Eq_BBC = self.BBC_equation(sub_free)
+        Eq_BBC, self.sub.sub_solve_BBC = self.BBC_equation(sub_solve, sub_free)
 
         # Compute the backbone curve
         self.sol_BBC.sigma = solve(Eq_BBC, self.sigma)[0].expand().collect(self.coord.a[solve_dof])
@@ -899,11 +884,13 @@ class SteadyState:
         None
             Stores ``sol_BBC.xO`` and ``sol_BBC.x``.
         """
-        harmonics = self.sol_BBC.x_harmonics[self.sol_BBC.solve_dof].harmonics
+        solve_dof = self.sol_BBC.solve_dof
+        harmonics = self.sol.x_harmonics[solve_dof].harmonics
         collect_h = [sin(h*self.omega*self.t) for h in harmonics] + [cos(h*self.omega*self.t) for h in harmonics]
+        sub_beta  = [(self.coord.beta[solve_dof], self.sol_BBC.beta)]
 
-        self.sol_BBC.xO = [xio.subs(self.coord.beta[self.sol_BBC.solve_dof], self.sol_BBC.beta).subs(self.sub.sub_free).simplify() for xio in self.sol.xO[self.sol_BBC.solve_dof]] 
-        self.sol_BBC.x  = self.sol_BBC.x[self.sol_BBC.solve_dof].subs(self.coord.beta[self.sol_BBC.solve_dof], self.sol_BBC.beta).subs(self.sub.sub_free).simplify().expand().collect(collect_h)
+        self.sol_BBC.xO = [xio.subs(self.sub.sub_B).subs(sub_beta).subs(self.sub.sub_free).simplify() for xio in self.sol.xO[solve_dof]] 
+        self.sol_BBC.x  = self.sol.x[solve_dof].subs(self.sub.sub_B).subs(sub_beta).subs(self.sub.sub_free).simplify().expand().collect(collect_h)
 
     def solve_BBC_xmax(self):
         r"""
@@ -936,12 +923,15 @@ class SteadyState:
         tmax = self.sol_BBC.beta * self.ratio_omegaMMS / (self.ratio_omega_osc[self.sol_BBC.solve_dof]*self.omega)
         self.sol_BBC.xmax = self.sol_BBC.x.subs(self.t, tmax)
 
-    def BBC_equation(self, sub_free):
+    def BBC_equation(self, sub_solve, sub_free):
         r"""
         Write the equation of the backbone curve, :math:`f_{\beta_i} = 0` on the phase of the backbone curve.
 
         Parameters
         ----------
+        sub_solve : list of tuple
+            Substitutions setting the amplitudes of the other oscillators to 0 and the phase to that of the
+            backbone curve.
         sub_free : list of tuple
             Substitutions setting the forcing amplitude and the damping terms to 0.
 
@@ -949,7 +939,9 @@ class SteadyState:
         -------
         Eq_BBC : sympy.Expr
             The equation of the backbone curve, in terms of :math:`\sigma` and :math:`a_i`.
-            Updates ``sub.sub_solve_BBC``.
+        sub_solve_BBC : list of tuple
+            `sub_solve`, followed by the substitutions of the coefficients :math:`B` of the particular solution,
+            and of the forcing amplitude and damping terms.
 
         Notes
         -----
@@ -961,17 +953,17 @@ class SteadyState:
         """
         solve_dof = self.sol_BBC.solve_dof
         if self.forcing.f_order != 0 and self.ratio_omegaMMS>=1: # using the free response
-            self.sub.sub_solve_BBC += self.sub.sub_B + sub_free
+            sub_solve_BBC = sub_solve + self.sub.sub_B + sub_free
         else:  # The backbone curve can be affected by the forcing (superharmonic resonance)
-            self.sub.sub_solve_BBC += self.sub.sub_B 
-            Eq_F   = self.sol.fa[solve_dof].subs(self.sub.sub_solve_BBC)
+            sub_solve_BBC = sub_solve + self.sub.sub_B 
+            Eq_F   = self.sol.fa[solve_dof].subs(sub_solve_BBC)
             sol_F_BBC = solve(Eq_F, self.forcing.F)
             if sol_F_BBC:
                 F_BBC   = abs(sol_F_BBC[0])
-                self.sub.sub_solve_BBC += [(self.forcing.F, F_BBC)]
+                sub_solve_BBC = sub_solve_BBC + [(self.forcing.F, F_BBC)]
             else:
-                self.sub.sub_solve_BBC += sub_free
-        return self.sol.fbeta[solve_dof].subs(self.sub.sub_solve_BBC)
+                sub_solve_BBC = sub_solve_BBC + sub_free
+        return self.sol.fbeta[solve_dof].subs(sub_solve_BBC), sub_solve_BBC
 
     def solve_LC(self, solve_dof=None, betai=0):
         r"""
@@ -1060,11 +1052,13 @@ class SteadyState:
         None
             Stores ``sol_LC.xO`` and ``sol_LC.x``.
         """
-        harmonics = self.sol_LC.x_harmonics[self.sol_LC.solve_dof].harmonics
+        solve_dof = self.sol_LC.solve_dof
+        harmonics = self.sol.x_harmonics[solve_dof].harmonics
         collect_h = [sin(h*self.omega*self.t) for h in harmonics] + [cos(h*self.omega*self.t) for h in harmonics]
+        sub_beta  = [(self.coord.beta[solve_dof], self.sol_LC.beta)]
 
-        self.sol_LC.xO = [xio.subs(self.coord.beta[self.sol_LC.solve_dof], self.sol_LC.beta).simplify() for xio in self.sol.xO[self.sol_LC.solve_dof]] 
-        self.sol_LC.x  = self.sol_LC.x[self.sol_LC.solve_dof].subs(self.coord.beta[self.sol_LC.solve_dof], self.sol_LC.beta).simplify().expand().collect(collect_h) # Using .subs(self.sub.sub_solve_LC) would result in too long expressions
+        self.sol_LC.xO = [xio.subs(self.sub.sub_B).subs(sub_beta).simplify() for xio in self.sol.xO[solve_dof]] 
+        self.sol_LC.x  = self.sol.x[solve_dof].subs(self.sub.sub_B).subs(sub_beta).simplify().expand().collect(collect_h) # Using .subs(self.sub.sub_solve_LC) would result in too long expressions
 
     def solve_LC_xmax(self):
         r"""
@@ -1375,7 +1369,8 @@ class SteadyState:
             curves (``tr_a``, ``tr_sigma``), and these quantities for each diagonal block (``blocks``,
             ``blocks_det``, ``blocks_tr``, ``blocks_eigvals``, ``blocks_bif_a``, ``blocks_bif_sig``,
             ``blocks_tr_a``, ``blocks_tr_sig``).
-            Updates ``sub.sub_solve_forced``.
+            Stores ``sub.sub_solve_stab``, the substitutions of the solution (``sub.sub_solve_forced`` is
+            unchanged).
 
         Raises
         ------
@@ -1388,7 +1383,7 @@ class SteadyState:
 
         #. ``_stability_jacobian``: the Jacobian of the modulation equations, in polar or Cartesian coordinates
            (:meth:`jacobian_polar` or :meth:`jacobian_cartesian`);
-        #. ``_stability_substitutions``: the substitutions of the forced solution;
+        #. ``_stability_substitutions``: the substitutions of the forced solution (``sub.sub_solve_stab``);
         #. ``_jacobian_on_solution``: the Jacobian on the solution, its trace and determinant, rewritten in polar
            coordinates if asked;
         #. ``_analyse_jacobian``: its eigenvalues, bifurcation curves and trace curves;
@@ -1413,10 +1408,10 @@ class SteadyState:
         J = self._stability_jacobian(coord)
 
         # Substitutions of the forced solution
-        self._stability_substitutions(coord)
+        self.sub.sub_solve_stab = self._stability_substitutions(coord)
 
         # Jacobian on the solution, its trace and determinant
-        Jsol, tr_Jsol, det_Jsol = self._jacobian_on_solution(J, coord, rewrite_polar)
+        Jsol, tr_Jsol, det_Jsol = self._jacobian_on_solution(J, self.sub.sub_solve_stab, coord, rewrite_polar)
 
         # Eigenvalues, bifurcation curves and trace curves, of the Jacobian or of its diagonal blocks
         if not analyse_blocks:
@@ -1463,7 +1458,7 @@ class SteadyState:
 
     def _stability_substitutions(self, coord):
         r"""
-        Add to ``sub.sub_solve_forced`` the substitutions of the forced solution, to evaluate the Jacobian on it.
+        Write the substitutions of the forced solution, to evaluate the Jacobian on it.
 
         Parameters
         ----------
@@ -1472,8 +1467,8 @@ class SteadyState:
 
         Returns
         -------
-        None
-            Updates ``sub.sub_solve_forced``.
+        sub_solve_stab : list of tuple
+            ``sub.sub_solve_forced`` (unchanged), followed by the substitutions of the solution.
 
         Notes
         -----
@@ -1482,23 +1477,27 @@ class SteadyState:
         and give :math:`F` from the modulation equation :math:`f_{p_i} = 0` (or :math:`f_{q_i} = 0`).
         """
         
+        sub_solve_stab = list(self.sub.sub_solve_forced)
+
         # Set every oscillator amplitude to 0 except the one solved for
         if coord=="cartesian":
             for ix in range(self.ndof):
                 if ix != self.sol_forced.solve_dof:
-                    self.sub.sub_solve_forced.extend( [(self.coord.p[ix], 0), (self.coord.q[ix], 0)] )
+                    sub_solve_stab.extend( [(self.coord.p[ix], 0), (self.coord.q[ix], 0)] )
          
         # Use the steady state solutions to perform substitutions
-        self.sub.sub_solve_forced.extend( [(self.forcing.F*self.sol_forced.sin_phase[0], self.forcing.F*self.sol_forced.sin_phase[1]),
-                                    (self.forcing.F*self.sol_forced.cos_phase[0], self.forcing.F*self.sol_forced.cos_phase[1])] )
+        sub_solve_stab.extend( [(self.forcing.F*self.sol_forced.sin_phase[0], self.forcing.F*self.sol_forced.sin_phase[1]),
+                                (self.forcing.F*self.sol_forced.cos_phase[0], self.forcing.F*self.sol_forced.cos_phase[1])] )
         
         if coord=="cartesian": 
             if self.forcing.F in self.sol.fp[self.sol_forced.solve_dof].atoms(Symbol): 
-                self.sub.sub_solve_forced.append( (self.forcing.F, solve(self.sol.fp[self.sol_forced.solve_dof].subs(self.sub.sub_solve_forced), self.forcing.F)[0]) )
+                sub_solve_stab.append( (self.forcing.F, solve(self.sol.fp[self.sol_forced.solve_dof].subs(sub_solve_stab), self.forcing.F)[0]) )
             else:
-                self.sub.sub_solve_forced.append( (self.forcing.F, solve(self.sol.fq[self.sol_forced.solve_dof].subs(self.sub.sub_solve_forced), self.forcing.F)[0]) )
+                sub_solve_stab.append( (self.forcing.F, solve(self.sol.fq[self.sol_forced.solve_dof].subs(sub_solve_stab), self.forcing.F)[0]) )
+        
+        return sub_solve_stab
 
-    def _jacobian_on_solution(self, J, coord, rewrite_polar):
+    def _jacobian_on_solution(self, J, sub_solve_stab, coord, rewrite_polar):
         r"""
         Evaluate the Jacobian on the forced solution, with its trace and determinant.
 
@@ -1506,6 +1505,8 @@ class SteadyState:
         ----------
         J : sympy.Matrix
             The Jacobian, see :meth:`_stability_jacobian`.
+        sub_solve_stab : list of tuple
+            The substitutions of the forced solution, see :meth:`_stability_substitutions`.
         coord : str
             ``"cartesian"`` or ``"polar"``, see :meth:`stability_analysis_forced`.
         rewrite_polar : bool
@@ -1524,7 +1525,7 @@ class SteadyState:
         """
 
         # Evaluate the Jacobian on the solution
-        Jsol = simplify(J.subs(self.sub.sub_solve_forced)) 
+        Jsol = simplify(J.subs(sub_solve_stab)) 
         
         # Analyse the Jacobian
         tr_Jsol  = trace(Jsol).simplify()
