@@ -56,12 +56,6 @@
   "srepr": "Symbol('a_0', positive=True)",
   "str": "a_0"
  },
- "ss.sol_LC.x": [
-  {
-   "srepr": "Add(Mul(Symbol('a_0', positive=True), sin(Symbol('\\\\beta_0', real=True)), sin(Mul(Symbol('\\\\omega', real=True), Symbol('t')))), Mul(Symbol('a_0', positive=True), cos(Symbol('\\\\beta_0', real=True)), cos(Mul(Symbol('\\\\omega', real=True), Symbol('t')))))",
-   "str": "a_0*sin(\\beta_0)*sin(\\omega*t) + a_0*cos(\\beta_0)*cos(\\omega*t)"
-  }
- ],
  "ss.sol_forced.stab.Jsol": {
   "matrix": [
    [

@@ -214,10 +214,10 @@ class SolMMS:
         Modulation equations at each order, of the amplitudes and of the autonomous phases.
     fa, fbeta : list of sympy.Expr
         Modulation equations after reconstitution: :math:`\dot{a}_i` and :math:`a_i \dot{\beta}_i`.
-    xO_polar : list of list of sympy.Expr
-        Solutions at each order in polar form (0 for the orders not rewritten).
+    xO_polar : list of list of sympy.Expr or None
+        Solutions at each order in polar form (None for the orders not rewritten).
     x : list of sympy.Expr
-        Solutions :math:`x_i` in polar form.
+        Solutions :math:`x_i` in polar form, sum of the orders rewritten.
     orders_polar : list of int
         Orders rewritten in polar form.
     x_harmonics : list of SolHarmonics
@@ -610,16 +610,16 @@ class MultipleScalesSystem:
     def _sub_uO(self):   # self.sub.sub_xO or self.sub.sub_zO
         return getattr(self.sub, "sub_" + self._NAME + "O")
 
-    def apply_MMS(self, orders_polar=0):
+    def apply_MMS(self, orders_polar="all"):
         r"""
         Apply the MMS. 
 
         Parameters
         ----------
-        orders_polar : str, int or list of int, optional
+        orders_polar : str, bool, int or list of int, optional
             The orders at which the solutions will be rewritten in polar form.
             See :meth:`~oscilate.MMS.mms.MultipleScalesSystem.sol_x_polar`.
-            Default is 0, i.e. the leading order only.
+            Default is ``"all"``, i.e. all the orders.
         
         Returns
         -------
@@ -1321,7 +1321,7 @@ class MultipleScalesSystem:
 
         # Introduce amplitudes and phases as functions of the physical time
         self.coord.at    = [ Function(r'a_{}'.format(ix), real=True, positive=True)(self.t) for ix in range(self.ndof) ]
-        self.coord.betat = [ Function(r'\beta_{}'.format(ix), real=True, positive=True)(self.t) for ix in range(self.ndof) ]
+        self.coord.betat = [ Function(r'\beta_{}'.format(ix), real=True)(self.t) for ix in range(self.ndof) ]
 
         # Substitutions from functions of the tS (time scales) to t (physical time)
         self.sub.sub_tS_to_t_func = sum([[(a, at), (beta, betat)] for (a, at, beta, betat) in zip(*list(map(self.coord.__dict__.get, ["a","at","beta","betat"])))], [])
@@ -1337,23 +1337,24 @@ class MultipleScalesSystem:
         self.sol.fa    = [ fai.subs(self.sub.sub_tS_to_t_func) for fai in fa ]
         self.sol.fbeta = [ fbetai.subs(self.sub.sub_tS_to_t_func) for fbetai in fbeta ]
 
-    def sol_x_polar(self, orders_polar=0):
+    def sol_x_polar(self, orders_polar="all"):
         r"""
         Write the solutions using the polar coordinates and :math:`\cos` and :math:`\sin` functions.
 
         Parameters
         ----------
-        orders_polar : str or int or list of int, optional
+        orders_polar : str, bool, int or list of int, optional
             The orders at which the solutions will be rewritten in polar form.
-            If ``"all"``, then all solution orders will be rewritten.
+            If ``"all"`` or `True`, then all solution orders will be rewritten.
             If `int`, then only a single order will be rewritten.
             If `list` of `int`, then the listed orders will be rewritten.
-            Default is 0, so only the leading order solution will be rewritten.
+            Default is ``"all"``.
 
         Returns
         -------
         None
-            Stores ``sol.xO_polar``, ``sol.x`` and ``sol.orders_polar``.
+            Stores ``sol.xO_polar`` (None for the orders not rewritten), ``sol.x`` (sum of the orders
+            rewritten) and ``sol.orders_polar``.
 
         Raises
         ------
@@ -1365,7 +1366,7 @@ class MultipleScalesSystem:
         logger.info("Rewriting the solutions in polar form")
         
         # Orders to rewrite
-        if orders_polar=="all":
+        if orders_polar is True or orders_polar=="all":   # True is not the order 1
             orders_polar = list(range(self.Ne+1))
         elif not isinstance(orders_polar, list):
             orders_polar = [orders_polar]
@@ -1382,14 +1383,13 @@ class MultipleScalesSystem:
         collect_h = [sin(h*self.omega*self.t) for h in harmonics] + [cos(h*self.omega*self.t) for h in harmonics]
         
         # Rewrite the solutions
-        xO_polar = [[sympify(0)] * (self.Ne + 1) for dof in range(self.ndof)]
+        xO_polar = [[None] * (self.Ne + 1) for dof in range(self.ndof)]
         x        = [0 for dummy in range(self.ndof)]
         for ix in range(self.ndof):
-            xO_polar.append([])
             for io in orders_polar:
                 xO_polar[ix][io] = self.polar_form(self.sol.xO[ix][io]).collect(collect_h)
                                       
-            x[ix] = sum([self.eps**(io+self.eps_pow_0) * xO_polar[ix][io] for io in range(self.Ne+1)])
+            x[ix] = sum([self.eps**(io+self.eps_pow_0) * xO_polar[ix][io] for io in orders_polar])
             x[ix] = x[ix].expand().collect(collect_h) # Factor by the cos and sin terms
             
         # Store

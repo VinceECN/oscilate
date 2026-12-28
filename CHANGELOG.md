@@ -44,6 +44,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The long methods `stability_analysis_forced`, `solve_phase`, `secular_analysis` and `solve_BBC` are split
   into steps (`secular_equations`, `secular_term`, `BBC_equation`, and private methods); the results are
   unchanged.
+- **Breaking:** `apply_MMS` and `sol_x_polar` rewrite all the orders of the solution in polar form by default
+  (`orders_polar="all"`; it was 0, the leading order only), so `mms.sol.x` is the whole solution. The orders
+  not rewritten are `None` in `mms.sol.xO_polar` (and in `ss.sol.xO`, `ss.sol_BBC.xO`, `ss.sol_LC.xO`) instead
+  of 0.
 - **Breaking:** `stability_analysis_forced` no longer adds its substitutions to `ss.sub.sub_solve_forced`: the
   substitutions of the solution it uses are stored in `ss.sub.sub_solve_stab`.
 - `ss.sol_BBC` and `ss.sol_LC` no longer hold a copy of the solutions of every oscillator before
@@ -76,6 +80,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `solve_BBC` and `solve_LC` failed when called a second time (`TypeError`).
 - With hard forcing, the solution at each order on the backbone curve (`sol_BBC.xO`) kept the coefficients
   `B` of the particular solution instead of their expressions.
+- `orders_polar=True` rewrote the order 1 only (`True == 1`); it now means `"all"`.
+- `mms.sol.xO_polar` had one list too many (empty).
+- `solve_a` did not solve an equation linear in `a**2` (e.g. the linear oscillator: `sol_forced.a2` was
+  `None`).
+- `trace_curves` failed (`UnboundLocalError`) when the trace depends on `sigma` (or on `a` with `var_a=True`).
+- The block analysis of `stability_analysis_forced` computed the trace curves with `bifurcation_curves`
+  instead of `trace_curves`.
+- The phases as functions of the time (`mms.coord.betat`) were assumed positive; they are only real, as the
+  other phases.
+- On the backbone curve and the limit cycle of an oscillator, the solution (`x`, `xO`) kept the amplitudes and
+  phases of the other oscillators (in the higher orders, through the couplings); they are now set to 0, as in
+  the equations of the backbone curve and the limit cycle.
 
 ### Removed
 - `setup.cfg`, `update_version.py` and `oscilate/__version__.py`.

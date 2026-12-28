@@ -55,7 +55,7 @@ oscillator at first order (:math:`\omega = \omega_0 + \epsilon \sigma`, scaled p
 import copy
 
 import pytest
-from sympy import Abs, Matrix, Symbol, cos, expand, series, simplify, sin, sqrt
+from sympy import Abs, Function, Matrix, Symbol, cos, expand, series, simplify, sin, sqrt, symbols
 
 from oscilate import MMS
 from oscilate.MMS.mms import cartesian_to_polar
@@ -200,8 +200,6 @@ def test_linear_forced_response(linear):
         assert any(_is_zero(branch - reference) for branch in branches)
 
 
-@pytest.mark.xfail(strict=True, reason="solve_a only solves equations with a^4 terms; the linear equation in a^2 "
-                                       "of the linear oscillator is not solved (dev/todo.md, 4.5)")
 def test_linear_amplitude(linear):
     """
     Linear oscillator: a^2 = F^2 / (omega0^2 (c^2 + 4 sigma^2)).
@@ -269,6 +267,44 @@ def test_backbone_solution_at_each_order_with_hard_forcing(request, duffing_symb
     assert not any(xio.has(B_i) for xio in ss.sol_BBC.xO for B_i in B)
 
 
+def test_backbone_curve_of_one_of_two_oscillators(request):
+    r"""
+    On the backbone curve of an oscillator, the amplitudes of the other oscillators are 0, in the solution at
+    each order too (dev/todo.md, 4.18). Two oscillators in 1:3 internal resonance, coupled by
+    :math:`k x_0^2 x_1`, first order: the higher order of :math:`x_1` has terms in :math:`a_0`. Slow (a few
+    seconds).
+    """
+    if not request.config.getoption("--runslow"):
+        pytest.skip("slow system (two coupled oscillators): run with --runslow")
+    omega0, omega1, F, c0, c1 = symbols(r"\omega_0, \omega_1, F, c_0, c_1", real=True, positive=True)
+    gamma, k = symbols(r"\gamma, k", real=True)
+    t   = symbols("t")
+    eps = symbols(r"\epsilon", real=True, positive=True)
+    x0  = Function("x_0", real=True)(t)
+    x1  = Function("x_1", real=True)(t)
+    Eq0 = x0.diff(t, 2) + omega0**2*x0 + c0*x0.diff(t) + gamma*x0**3
+    Eq1 = x1.diff(t, 2) + omega1**2*x1 + c1*x1.diff(t) + gamma*x1**3 + k*x0**2*x1
+    dyn = MMS.DynamicalSystem(t, [x0, x1], [Eq0, Eq1], [omega0, omega1], fF=[0, 1], F=F)
+    param_scaled, sub_scaling = MMS.scale_parameters((gamma, k, F, c0, c1), (1, 1, 1, 1, 1), eps)
+    mms = MMS.MultipleScalesOscillator(dyn, eps, 1, omega1, sub_scaling, ratio_omega_osc=[3, 1])
+    mms.apply_MMS()
+    ss = MMS.SteadyState(mms)
+    ss.solve_BBC(solve_dof=1, c=param_scaled[3:])
+    a0, beta0 = ss.coord.a[0], ss.coord.beta[0]
+    assert not ss.sol_BBC.x.has(a0) and not ss.sol_BBC.x.has(beta0)
+    assert not any(xio.has(a0) for xio in ss.sol_BBC.xO)
+
+
+def test_steady_state_with_the_leading_order_only(duffing):
+    """
+    With only the leading order in polar form, the other orders are None in the steady state and on the
+    backbone curve (dev/todo.md, 4.1).
+    """
+    ss = duffing("oscillator", NE_FIRST_ORDER).ss
+    assert ss.sol.xO[0][0] is not None and ss.sol.xO[0][1] is None
+    assert ss.sol_BBC.xO[0] is not None and ss.sol_BBC.xO[1] is None
+
+
 #%% Duffing oscillator: stability in polar coordinates
 def test_polar_jacobian_on_the_solution(duffing, duffing_stability):
     """
@@ -330,8 +366,6 @@ def test_no_trace_curve_for_a_constant_trace(duffing_stability):
     assert duffing_stability("oscillator", NE_FIRST_ORDER, "polar").sol_forced.stab.tr_sigma == []
 
 
-@pytest.mark.xfail(strict=True, raises=UnboundLocalError,
-                   reason="trace_curves adds to tr_sig and tr_a before defining them (dev/todo.md, 4.6)")
 def test_trace_curves_of_a_trace_depending_on_sigma(duffing, duffing_stability):
     """
     A trace eps (sigma - c) vanishes on the trace curve sigma = c.
@@ -351,6 +385,21 @@ def test_block_analysis(duffing, duffing_stability):
     assert len(stability.blocks) == 1
     assert _is_zero(stability.blocks_det[0] - _reference_determinant(system))
     assert _is_zero(stability.blocks_tr[0] + system.eps*system.c)
+
+def test_block_trace_curves(duffing, monkeypatch):
+    """
+    The block analysis computes the trace curves of each block with trace_curves (dev/todo.md, 4.11).
+    """
+    ss = MMS.SteadyState(duffing("oscillator", NE_FIRST_ORDER).mms)
+    ss.solve_forced(solve_dof=0)
+    traces = []
+    trace_curves = ss.trace_curves
+    def recorded_trace_curves(trJ, **kwargs):
+        traces.append(trJ)
+        return trace_curves(trJ, **kwargs)
+    monkeypatch.setattr(ss, "trace_curves", recorded_trace_curves)
+    ss.stability_analysis_forced(coord="polar", trace_curves=True, analyse_blocks=True)
+    assert traces == ss.sol_forced.stab.blocks_tr
 
 
 
@@ -408,6 +457,7 @@ def test_limit_cycle_twice(duffing):
     ss.solve_LC(solve_dof=0)
     assert _is_zero(ss.sol_LC.a - 2)
     assert _is_zero(ss.sol_LC.xmax - xmax_first)
+
 
 
 #%% Errors and warnings

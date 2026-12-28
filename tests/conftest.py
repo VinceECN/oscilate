@@ -135,7 +135,7 @@ def _build_duffing(form, Ne, polar=False):
     # Scaling and MMS (leading order of the solution rewritten in polar form)
     param_scaled, sub_scaling = MMS.scale_parameters((s.gamma, s.F, s.c), (1, Ne, Ne), s.eps)
     mms = FORMS[form](dyn, s.eps, Ne, s.omega0, sub_scaling)
-    mms.apply_MMS()
+    mms.apply_MMS(orders_polar=0)
 
     # Steady state: forced response and backbone curve
     ss = MMS.SteadyState(mms)
@@ -200,7 +200,7 @@ def _build_linear():
     dyn = MMS.DynamicalSystem(s.t, s.x, Eq, s.omega0, F=s.F)
     param_scaled, sub_scaling = MMS.scale_parameters((s.F, s.c), (1, 1), s.eps)
     mms = MMS.MultipleScalesOscillator(dyn, s.eps, 1, s.omega0, sub_scaling)
-    mms.apply_MMS()
+    mms.apply_MMS(orders_polar=0)
     ss = MMS.SteadyState(mms)
     ss.solve_forced(solve_dof=0)
     return types.SimpleNamespace(
@@ -234,7 +234,7 @@ def _build_van_der_pol():
     dyn = MMS.DynamicalSystem(t, x, Eq, omega0, F=0)
     param_scaled, sub_scaling = MMS.scale_parameters((mu,), (1,), eps)
     mms = MMS.MultipleScalesOscillator(dyn, eps, 1, omega0, sub_scaling)
-    mms.apply_MMS()
+    mms.apply_MMS(orders_polar=0)
 
     # Transient response
     mms.solve_transient(solve_dof=0)

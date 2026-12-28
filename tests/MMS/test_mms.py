@@ -44,6 +44,7 @@ The parameters :math:`\gamma, F, c, \mu` are the scaled ones, unless stated othe
 
 #%% Imports
 import copy
+import inspect
 
 import pytest
 from sympy import Function, I, Pow, Rational, cos, exp, expand, simplify, sin, sqrt, symbols
@@ -263,6 +264,17 @@ def test_reconstitution(duffing, form, Ne):
     assert _is_zero(sol.fbeta[0] - fbeta.subs(sub.sub_tS_to_t_func))
 
 
+def test_phase_of_time_can_be_negative(duffing):
+    """
+    The phase as a function of t is real but not assumed positive, as the phases of the slow times
+    (dev/todo.md, 4.7).
+    """
+    coord = duffing("oscillator", NE_FIRST_ORDER).mms.coord
+    assert coord.betat[0].is_real
+    assert coord.betat[0].is_positive is None
+    assert coord.beta[0].is_positive is None
+
+
 #%% Solution in polar form
 def test_polar_solution_first_order(duffing):
     """
@@ -329,24 +341,33 @@ def test_polar_solution_keeps_the_harmonics(request):
 @pytest.mark.parametrize("orders_polar, expected", [("all", [0, 1]), (0, [0]), (1, [1]), ([0, 1], [0, 1])])
 def test_orders_polar(duffing, orders_polar, expected):
     """
-    Orders rewritten in polar form: "all", a single order, or a list. The orders not rewritten are not in x.
+    Orders rewritten in polar form: "all", a single order, or a list. The orders not rewritten are None in
+    xO_polar.
     """
     mms = copy.deepcopy(duffing("oscillator", NE_FIRST_ORDER).mms)
     mms.sol_x_polar(orders_polar=orders_polar)
     assert mms.sol.orders_polar == expected
     for order in range(mms.Ne + 1):
-        assert (mms.sol.xO_polar[0][order] != 0) == (order in expected)
+        assert (mms.sol.xO_polar[0][order] is not None) == (order in expected)
 
 
-@pytest.mark.xfail(strict=True, reason="orders_polar=True is read as the order 1; it should mean 'all' "
-                                       "(dev/todo.md, item 4.1)")
 def test_orders_polar_true_means_all(duffing):
     """
-    orders_polar=True rewrites all the orders, as "all".
+    orders_polar=True rewrites all the orders, as "all" (dev/todo.md, 4.1).
     """
     mms = copy.deepcopy(duffing("oscillator", NE_FIRST_ORDER).mms)
     mms.sol_x_polar(orders_polar=True)
     assert mms.sol.orders_polar == [0, 1]
+
+
+def test_all_orders_polar_by_default(duffing):
+    """
+    By default, all the orders are rewritten in polar form, by sol_x_polar and apply_MMS (dev/todo.md, 4.1).
+    """
+    mms = copy.deepcopy(duffing("oscillator", NE_FIRST_ORDER).mms)
+    mms.sol_x_polar()
+    assert mms.sol.orders_polar == [0, 1]
+    assert inspect.signature(MMS.MultipleScalesSystem.apply_MMS).parameters["orders_polar"].default == "all"
 
 
 def test_orders_polar_above_the_truncation_order(duffing):
@@ -358,7 +379,6 @@ def test_orders_polar_above_the_truncation_order(duffing):
         mms.sol_x_polar(orders_polar=NE_FIRST_ORDER + 1)
 
 
-@pytest.mark.xfail(strict=True, reason="sol_x_polar appends an extra empty list to xO_polar (dev/todo.md, 4.4)")
 @pytest.mark.parametrize("form", FORMS)
 def test_polar_solutions_one_list_per_oscillator(duffing, form):
     """

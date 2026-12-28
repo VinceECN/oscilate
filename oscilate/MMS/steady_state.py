@@ -159,7 +159,8 @@ class SolSS:
     Attributes
     ----------
     xO, x : list of list of sympy.Expr, list of sympy.Expr
-        Solutions at each order and solutions, in polar form, at steady state.
+        Solutions at each order and solutions, in polar form, at steady state (None for the orders not
+        rewritten in polar form, see :meth:`~oscilate.MMS.mms.MultipleScalesSystem.sol_x_polar`).
     x_harmonics : list of SolHarmonics
         Harmonics of the solutions.
     orders_polar : list of int
@@ -191,7 +192,7 @@ class SolSS:
         self.orders_polar = mms.sol.orders_polar
 
         for ix in range(ss.ndof):
-            self.xO.append( [xio.subs(ss.sub.sub_SS) for xio in mms.sol.xO_polar[ix]] )
+            self.xO.append( [xio.subs(ss.sub.sub_SS) if xio is not None else None for xio in mms.sol.xO_polar[ix]] )
             self.x.append( mms.sol.x[ix].subs(ss.sub.sub_SS) )
             self.x_harmonics.append( SolHarmonics(self.x[-1], mms.omega, mms.t) )
 
@@ -730,6 +731,8 @@ class SteadyState:
         r"""
         Solve the forced response in terms of the oscillator's amplitude.
         For readability, the output actually returned is :math:`a_i^2(\sigma, F)`. 
+        The equation is solved if it is a polynomial of degree 2 in :math:`a_i^2` (as for the Duffing
+        oscillator) or of degree 1 (as for the linear oscillator).
 
         Returns
         -------
@@ -748,10 +751,14 @@ class SteadyState:
         Eq_a = (Eq_a/min_power).expand()
         
         # Solve
-        if set(Eq_a.collect(a, evaluate=False).keys()) in [set([1, a**4]), set([1, a**2, a**4])]:
+        coeffs_a = Eq_a.collect(a, evaluate=False)
+        if set(coeffs_a.keys()) in [set([1, a**4]), set([1, a**2, a**4])]:
             logger.info("   Computing the response with respect to the oscillator's amplitude")
             sol_a2 = sfun.solve_poly2(Eq_a, a**2)
             sol_a2 = [sol_a2_i.simplify() for sol_a2_i in sol_a2]
+        elif set(coeffs_a.keys()) == set([1, a**2]):   # linear in a^2 (e.g. linear oscillator)
+            logger.info("   Computing the response with respect to the oscillator's amplitude")
+            sol_a2 = [_solve_linear(coeffs_a, a**2)]
         else:
             logger.info("   Not computing the response with respect to the oscillator's amplitude: the equation "
                         "to solve is not of degree 2")
@@ -877,7 +884,7 @@ class SteadyState:
 
     def solve_BBC_x(self):
         """
-        Compute the displacement :math:`x` on the backbone curve.
+        Compute the displacement :math:`x` on the backbone curve (the amplitudes of the other oscillators being 0).
 
         Returns
         -------
@@ -887,10 +894,11 @@ class SteadyState:
         solve_dof = self.sol_BBC.solve_dof
         harmonics = self.sol.x_harmonics[solve_dof].harmonics
         collect_h = [sin(h*self.omega*self.t) for h in harmonics] + [cos(h*self.omega*self.t) for h in harmonics]
-        sub_beta  = [(self.coord.beta[solve_dof], self.sol_BBC.beta)]
+        sub_solve  = self.substitution_solve_dof(solve_dof) + [(self.coord.beta[solve_dof], self.sol_BBC.beta)]   # other amplitudes 0
 
-        self.sol_BBC.xO = [xio.subs(self.sub.sub_B).subs(sub_beta).subs(self.sub.sub_free).simplify() for xio in self.sol.xO[solve_dof]] 
-        self.sol_BBC.x  = self.sol.x[solve_dof].subs(self.sub.sub_B).subs(sub_beta).subs(self.sub.sub_free).simplify().expand().collect(collect_h)
+        self.sol_BBC.xO = [xio.subs(self.sub.sub_B).subs(sub_solve).subs(self.sub.sub_free).simplify() if xio is not None else None
+                           for xio in self.sol.xO[solve_dof]] 
+        self.sol_BBC.x  = self.sol.x[solve_dof].subs(self.sub.sub_B).subs(sub_solve).subs(self.sub.sub_free).simplify().expand().collect(collect_h)
 
     def solve_BBC_xmax(self):
         r"""
@@ -1045,7 +1053,7 @@ class SteadyState:
 
     def solve_LC_x(self):
         """
-        Compute the displacement :math:`x` on the limit cycle.
+        Compute the displacement :math:`x` on the limit cycle (the amplitudes of the other oscillators being 0).
 
         Returns
         -------
@@ -1055,10 +1063,11 @@ class SteadyState:
         solve_dof = self.sol_LC.solve_dof
         harmonics = self.sol.x_harmonics[solve_dof].harmonics
         collect_h = [sin(h*self.omega*self.t) for h in harmonics] + [cos(h*self.omega*self.t) for h in harmonics]
-        sub_beta  = [(self.coord.beta[solve_dof], self.sol_LC.beta)]
+        sub_solve  = self.substitution_solve_dof(solve_dof) + [(self.coord.beta[solve_dof], self.sol_LC.beta)]   # other amplitudes 0
 
-        self.sol_LC.xO = [xio.subs(self.sub.sub_B).subs(sub_beta).simplify() for xio in self.sol.xO[solve_dof]] 
-        self.sol_LC.x  = self.sol.x[solve_dof].subs(self.sub.sub_B).subs(sub_beta).simplify().expand().collect(collect_h) # Using .subs(self.sub.sub_solve_LC) would result in too long expressions
+        self.sol_LC.xO = [xio.subs(self.sub.sub_B).subs(sub_solve).simplify() if xio is not None else None
+                          for xio in self.sol.xO[solve_dof]] 
+        self.sol_LC.x  = self.sol.x[solve_dof].subs(self.sub.sub_B).subs(sub_solve).simplify().expand().collect(collect_h) # Using .subs(self.sub.sub_solve_LC) would result in too long expressions
 
     def solve_LC_xmax(self):
         r"""
@@ -1595,7 +1604,7 @@ class SteadyState:
         eigenvalues, bifurcation_curves, trace_curves : bool
             The quantities to compute for each block, see :meth:`stability_analysis_forced`.
         kwargs_bif : dict
-            Passed to :meth:`bifurcation_curves`.
+            Passed to :meth:`bifurcation_curves` and :meth:`trace_curves`.
 
         Returns
         -------
@@ -1642,8 +1651,8 @@ class SteadyState:
                 self.sol_forced.stab.blocks_bif_a.append(bif_aA)
                 self.sol_forced.stab.blocks_bif_sig.append(bif_sigA)
 
-            if trace_curves:   # computed with bifurcation_curves, not trace_curves (dev/todo.md, 4.11)
-                tr_aA, tr_sigA = self.bifurcation_curves(trA, **kwargs_bif)
+            if trace_curves:
+                tr_aA, tr_sigA = self.trace_curves(trA, **kwargs_bif)
                 self.sol_forced.stab.blocks_tr_a.append(tr_aA)
                 self.sol_forced.stab.blocks_tr_sig.append(tr_sigA)
 
@@ -1827,12 +1836,12 @@ class SteadyState:
 
         # Add curves related to the trace of the Jacobian if it is not a constant
         if var_a and self.coord.a[sol.solve_dof] in trJ.atoms(Symbol):
-            tr_a   += solver(trJ, self.coord.a[sol.solve_dof]**2)
+            tr_a   = solver(trJ, self.coord.a[sol.solve_dof]**2)
         else:
             tr_a = []
         
         if var_sig and self.sigma in list(trJ.atoms(Symbol)):
-            tr_sig += solver(trJ, self.sigma)
+            tr_sig = solver(trJ, self.sigma)
         else:
             tr_sig = []
         
