@@ -41,6 +41,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `compute_EqO`, `apply_MMS`, `system_t0`, `secular_analysis`, `sol_higher_order`) are written once, in
   `MultipleScalesSystem`; the subclasses keep the leading-order solutions and give what depends on their
   form. The names of the results are unchanged (`mms.sol.xO`, `mms.zO`, ...), and so are the results.
+- The long methods `stability_analysis_forced`, `solve_phase`, `secular_analysis` and `solve_BBC` are split
+  into steps (private methods); the results are unchanged.
 - `solve_forced` starts a new forced response (`ss.sol_forced`), replacing the previous one and its stability
   analysis.
 - **Breaking:** classes renamed in PascalCase (acronyms in capitals): `Dynamical_system` -> `DynamicalSystem`,

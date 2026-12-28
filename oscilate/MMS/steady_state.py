@@ -631,42 +631,20 @@ class SteadyState:
         ------
         ValueError
             If the oscillator is not forced.
+
+        Notes
+        -----
+        At steady state, one modulation equation is linear in :math:`\sin(\beta_i)` and the other in
+        :math:`\cos(\beta_i)` (in either order), which gives each of them as a function of :math:`a_i`.
+        Otherwise no analytical solution is implemented, and a warning is issued.
         """
         
         # Evaluate the modulation equations for a single oscillator responding
         fa_dof    = self.sol.fa[self.sol_forced.solve_dof]   .expand().subs(self.sub.sub_solve_forced)
         fbeta_dof = self.sol.fbeta[self.sol_forced.solve_dof].expand().subs(self.sub.sub_solve_forced)
         
-        # Collect sin and cos terms in the modulation equations
-        collect_sin_cos = list(fa_dof.atoms(cos, sin)) + list(fbeta_dof.atoms(cos, sin))
-        collect_sin_cos = [item for item in collect_sin_cos if item.has(self.coord.beta[self.sol_forced.solve_dof])]
-        if not collect_sin_cos:   # no forcing term, so no phase in the modulation equations
-            raise ValueError(f"Oscillator {self.sol_forced.solve_dof} is not forced: there is no forced response "
-                             f"to compute for it.")
-    
-        def sort_key(expr):
-            """
-            Sorting function. Assign a lower value to sine terms and a higher value to cosine terms
-
-            Parameters
-            ----------
-            expr : sympy.Expr
-                A sine, a cosine or another term.
-
-            Returns
-            -------
-            key : int
-                0 for a sine, 1 for a cosine, 2 otherwise.
-            """
-            if expr.func == sin:
-                return 0
-            elif expr.func == cos:
-                return 1
-            else:
-                return 2  
-
-        collect_sin_cos = sorted(collect_sin_cos, key=sort_key) # sin terms first, cos terms then
-
+        # Collect sin and cos terms of the phase in the modulation equations
+        collect_sin_cos = self._phase_terms(fa_dof, fbeta_dof)
         dic_fa    = fa_dof   .collect(collect_sin_cos, evaluate=False)
         dic_fbeta = fbeta_dof.collect(collect_sin_cos, evaluate=False)
     
@@ -680,37 +658,54 @@ class SteadyState:
         # Compute the expression of sin/cos as a function of the amplitude
         logger.info('   Computing the phase response')
         
-        if collect_sin_cos[0] in dic_fa: # sin in fa
-            if 1 in dic_fa.keys():
-                sin_phase = (dic_fa[1] / (-dic_fa[collect_sin_cos[0]])).simplify()
-            else:
-                sin_phase = sympify(0)
-                
-            if 1 in dic_fbeta.keys():
-                cos_phase = (dic_fbeta[1] / (-dic_fbeta[collect_sin_cos[1]])).simplify()
-            else:
-                cos_phase = sympify(0)
-                
-        elif collect_sin_cos[1] in dic_fa: # cos in fa
-            if 1 in dic_fa.keys():
-                cos_phase = (dic_fa[1] / (-dic_fa[collect_sin_cos[1]])).simplify()
-            else:
-                cos_phase = sympify(0)
-            if 1 in dic_fbeta.keys():
-                sin_phase = (dic_fbeta[1] / (-dic_fbeta[collect_sin_cos[0]])).simplify()
-            else:
-                sin_phase = sympify(0)
-        
+        sin_term, cos_term = collect_sin_cos[0], collect_sin_cos[1]
+        if sin_term in dic_fa:   # sin in fa, cos in fbeta
+            dic_sin, dic_cos = dic_fa, dic_fbeta
+        elif cos_term in dic_fa: # cos in fa, sin in fbeta
+            dic_sin, dic_cos = dic_fbeta, dic_fa
         else:
             raise ValueError(f"Oscillator {self.sol_forced.solve_dof} is not forced: there is no forced response "
                              f"to compute for it.")
+        sin_phase = _solve_linear(dic_sin, sin_term)
+        cos_phase = _solve_linear(dic_cos, cos_term)
     
         # Store the solutions
         self.sol_forced.fa    = fa_dof
         self.sol_forced.fbeta = fbeta_dof
-        self.sol_forced.sin_phase = (collect_sin_cos[0], sin_phase)
-        self.sol_forced.cos_phase = (collect_sin_cos[1], cos_phase)
+        self.sol_forced.sin_phase = (sin_term, sin_phase)
+        self.sol_forced.cos_phase = (cos_term, cos_phase)
         self.sub.sub_phase        = [self.sol_forced.sin_phase, self.sol_forced.cos_phase]
+
+    def _phase_terms(self, fa_dof, fbeta_dof):
+        r"""
+        Find the sines and cosines of the phase :math:`\beta_i` in the modulation equations.
+
+        Parameters
+        ----------
+        fa_dof : sympy.Expr
+            Modulation equation of the amplitude :math:`a_i`, the other amplitudes being 0.
+        fbeta_dof : sympy.Expr
+            Modulation equation of the phase :math:`\beta_i`, the other amplitudes being 0.
+
+        Returns
+        -------
+        collect_sin_cos : list of sympy.Expr
+            The sines and cosines depending on :math:`\beta_i`, sines first.
+
+        Raises
+        ------
+        ValueError
+            If there is none: the oscillator is not forced.
+        """
+        
+        collect_sin_cos = list(fa_dof.atoms(cos, sin)) + list(fbeta_dof.atoms(cos, sin))
+        collect_sin_cos = [item for item in collect_sin_cos if item.has(self.coord.beta[self.sol_forced.solve_dof])]
+        if not collect_sin_cos:   # no forcing term, so no phase in the modulation equations
+            raise ValueError(f"Oscillator {self.sol_forced.solve_dof} is not forced: there is no forced response "
+                             f"to compute for it.")
+        
+        # Sines first, cosines then
+        return sorted(collect_sin_cos, key=lambda expr: {sin: 0, cos: 1}.get(expr.func, 2))
     
     def solve_sigma(self):
         r"""
@@ -876,19 +871,7 @@ class SteadyState:
         sub_free = [(self.forcing.F,0), *[(ci, 0) for ci in c]]
             
         # Compute the BBC equation
-        if self.forcing.f_order != 0 and self.ratio_omegaMMS>=1: # using the free response
-            self.sub.sub_solve_BBC += self.sub.sub_B + sub_free
-            Eq_BBC = self.sol.fbeta[solve_dof].subs(self.sub.sub_solve_BBC)
-        else:  # The backbone curve can be affected by the forcing (superharmonic resonance)
-            self.sub.sub_solve_BBC += self.sub.sub_B 
-            Eq_F   = self.sol.fa[solve_dof].subs(self.sub.sub_solve_BBC)
-            sol_F_BBC = solve(Eq_F, self.forcing.F)
-            if sol_F_BBC:
-                F_BBC   = abs(sol_F_BBC[0])
-                self.sub.sub_solve_BBC += [(self.forcing.F, F_BBC)]
-            else:
-                self.sub.sub_solve_BBC += sub_free
-            Eq_BBC = self.sol.fbeta[solve_dof].subs(self.sub.sub_solve_BBC)
+        Eq_BBC = self.BBC_equation(sub_free)
 
         # Compute the backbone curve
         self.sol_BBC.sigma = solve(Eq_BBC, self.sigma)[0].expand().collect(self.coord.a[solve_dof])
@@ -952,6 +935,43 @@ class SteadyState:
 
         tmax = self.sol_BBC.beta * self.ratio_omegaMMS / (self.ratio_omega_osc[self.sol_BBC.solve_dof]*self.omega)
         self.sol_BBC.xmax = self.sol_BBC.x.subs(self.t, tmax)
+
+    def BBC_equation(self, sub_free):
+        r"""
+        Write the equation of the backbone curve, :math:`f_{\beta_i} = 0` on the phase of the backbone curve.
+
+        Parameters
+        ----------
+        sub_free : list of tuple
+            Substitutions setting the forcing amplitude and the damping terms to 0.
+
+        Returns
+        -------
+        Eq_BBC : sympy.Expr
+            The equation of the backbone curve, in terms of :math:`\sigma` and :math:`a_i`.
+            Updates ``sub.sub_solve_BBC``.
+
+        Notes
+        -----
+        If the forcing is weak (:math:`f_{\textrm{order}} \neq 0`) and the response is not superharmonic, the
+        backbone curve is the free response: the forcing and damping are set to 0.
+        Otherwise the backbone curve can be affected by the forcing (superharmonic resonance, or hard forcing):
+        the forcing amplitude is the one given by :math:`f_{a_i} = 0`, if it can be solved for (the forcing
+        and damping are set to 0 otherwise).
+        """
+        solve_dof = self.sol_BBC.solve_dof
+        if self.forcing.f_order != 0 and self.ratio_omegaMMS>=1: # using the free response
+            self.sub.sub_solve_BBC += self.sub.sub_B + sub_free
+        else:  # The backbone curve can be affected by the forcing (superharmonic resonance)
+            self.sub.sub_solve_BBC += self.sub.sub_B 
+            Eq_F   = self.sol.fa[solve_dof].subs(self.sub.sub_solve_BBC)
+            sol_F_BBC = solve(Eq_F, self.forcing.F)
+            if sol_F_BBC:
+                F_BBC   = abs(sol_F_BBC[0])
+                self.sub.sub_solve_BBC += [(self.forcing.F, F_BBC)]
+            else:
+                self.sub.sub_solve_BBC += sub_free
+        return self.sol.fbeta[solve_dof].subs(self.sub.sub_solve_BBC)
 
     def solve_LC(self, solve_dof=None, betai=0):
         r"""
@@ -1349,21 +1369,30 @@ class SteadyState:
         -------
         None
             Stores the stability analysis in ``sol_forced.stab`` (a :class:`Stability`): the Jacobian on the
-            solution,
-            its trace and determinant (``Jsol``, ``tr_Jsol``, ``det_Jsol``, and ``Jsolc``, ``tr_Jsolc``,
-            ``det_Jsolc``
-            in Cartesian coordinates), the coordinates used (``analysis_coord``), and when asked the
-            eigenvalues
-            (``eigvals``), the bifurcation curves (``bif_a``, ``bif_sigma``), the trace curves (``tr_a``,
-            ``tr_sigma``), and these quantities for each diagonal block (``blocks``, ``blocks_det``,
-            ``blocks_tr``,
-            ``blocks_eigvals``, ``blocks_bif_a``, ``blocks_bif_sig``, ``blocks_tr_a``, ``blocks_tr_sig``).
+            solution, its trace and determinant (``Jsol``, ``tr_Jsol``, ``det_Jsol``, and ``Jsolc``,
+            ``tr_Jsolc``, ``det_Jsolc`` in Cartesian coordinates), the coordinates used (``analysis_coord``), and
+            when asked the eigenvalues (``eigvals``), the bifurcation curves (``bif_a``, ``bif_sigma``), the trace
+            curves (``tr_a``, ``tr_sigma``), and these quantities for each diagonal block (``blocks``,
+            ``blocks_det``, ``blocks_tr``, ``blocks_eigvals``, ``blocks_bif_a``, ``blocks_bif_sig``,
+            ``blocks_tr_a``, ``blocks_tr_sig``).
             Updates ``sub.sub_solve_forced``.
 
         Raises
         ------
         ValueError
             If no forced response was computed (:meth:`solve_forced`).
+
+        Notes
+        -----
+        The analysis is done in five steps:
+
+        #. ``_stability_jacobian``: the Jacobian of the modulation equations, in polar or Cartesian coordinates
+           (:meth:`jacobian_polar` or :meth:`jacobian_cartesian`);
+        #. ``_stability_substitutions``: the substitutions of the forced solution;
+        #. ``_jacobian_on_solution``: the Jacobian on the solution, its trace and determinant, rewritten in polar
+           coordinates if asked;
+        #. ``_analyse_jacobian``: its eigenvalues, bifurcation curves and trace curves;
+        #. or, with `analyse_blocks`, ``_analyse_blocks``: the same for each diagonal block.
         """
 
         # Keyword arguments of the bifurcation and trace curves
@@ -1380,6 +1409,41 @@ class SteadyState:
         # Create a Stability instance
         self.sol_forced.stab = Stability()
 
+        # Jacobian of the modulation equations
+        J = self._stability_jacobian(coord)
+
+        # Substitutions of the forced solution
+        self._stability_substitutions(coord)
+
+        # Jacobian on the solution, its trace and determinant
+        Jsol, tr_Jsol, det_Jsol = self._jacobian_on_solution(J, coord, rewrite_polar)
+
+        # Eigenvalues, bifurcation curves and trace curves, of the Jacobian or of its diagonal blocks
+        if not analyse_blocks:
+            self._analyse_jacobian(Jsol, tr_Jsol, det_Jsol, eigenvalues, bifurcation_curves, trace_curves,
+                                   kwargs_bif)
+        else:
+            if coord == "cartesian":
+                Jsol = self.sol_forced.stab.Jsolc
+            self._analyse_blocks(Jsol, coord, eigenvalues, bifurcation_curves, trace_curves, kwargs_bif)
+
+    def _stability_jacobian(self, coord):
+        r"""
+        Compute the Jacobian of the modulation equations, in polar or Cartesian coordinates.
+
+        Parameters
+        ----------
+        coord : str
+            ``"cartesian"`` or ``"polar"``, see :meth:`stability_analysis_forced`.
+
+        Returns
+        -------
+        J : sympy.Matrix
+            The Jacobian.
+            Stores ``sol_forced.stab.analysis_coord``, and in Cartesian coordinates the results of
+            :meth:`cartesian_coordinates` and :meth:`modulation_equations_cartesian`.
+        """
+
         # Introduce the cartesian coordinates and modulation equations
         if coord == "cartesian":
             logger.info("   Rewriting the system in cartesian coordinates")
@@ -1394,9 +1458,29 @@ class SteadyState:
         # Compute the Jacobian
         logger.info("   Computing the Jacobian")
         if coord=="cartesian":
-            J = self.jacobian_cartesian()
-        else:
-            J = self.jacobian_polar()
+            return self.jacobian_cartesian()
+        return self.jacobian_polar()
+
+    def _stability_substitutions(self, coord):
+        r"""
+        Add to ``sub.sub_solve_forced`` the substitutions of the forced solution, to evaluate the Jacobian on it.
+
+        Parameters
+        ----------
+        coord : str
+            ``"cartesian"`` or ``"polar"``, see :meth:`stability_analysis_forced`.
+
+        Returns
+        -------
+        None
+            Updates ``sub.sub_solve_forced``.
+
+        Notes
+        -----
+        The substitutions are those of :math:`F\sin(\beta_i)` and :math:`F\cos(\beta_i)` by their solutions
+        (:meth:`solve_phase`). In Cartesian coordinates, they also set :math:`p_j = q_j = 0` for :math:`j \neq i`,
+        and give :math:`F` from the modulation equation :math:`f_{p_i} = 0` (or :math:`f_{q_i} = 0`).
+        """
         
         # Set every oscillator amplitude to 0 except the one solved for
         if coord=="cartesian":
@@ -1413,7 +1497,32 @@ class SteadyState:
                 self.sub.sub_solve_forced.append( (self.forcing.F, solve(self.sol.fp[self.sol_forced.solve_dof].subs(self.sub.sub_solve_forced), self.forcing.F)[0]) )
             else:
                 self.sub.sub_solve_forced.append( (self.forcing.F, solve(self.sol.fq[self.sol_forced.solve_dof].subs(self.sub.sub_solve_forced), self.forcing.F)[0]) )
-        
+
+    def _jacobian_on_solution(self, J, coord, rewrite_polar):
+        r"""
+        Evaluate the Jacobian on the forced solution, with its trace and determinant.
+
+        Parameters
+        ----------
+        J : sympy.Matrix
+            The Jacobian, see :meth:`_stability_jacobian`.
+        coord : str
+            ``"cartesian"`` or ``"polar"``, see :meth:`stability_analysis_forced`.
+        rewrite_polar : bool
+            Rewrite the results in polar coordinates, if Cartesian ones were used.
+
+        Returns
+        -------
+        Jsol : sympy.Matrix
+            The Jacobian on the solution.
+        tr_Jsol : sympy.Expr
+            Its trace.
+        det_Jsol : sympy.Expr
+            Its determinant.
+            Stores them in ``sol_forced.stab`` (``Jsol``, ``tr_Jsol``, ``det_Jsol``), and in Cartesian coordinates
+            also before their rewriting in polar coordinates (``Jsolc``, ``tr_Jsolc``, ``det_Jsolc``).
+        """
+
         # Evaluate the Jacobian on the solution
         Jsol = simplify(J.subs(self.sub.sub_solve_forced)) 
         
@@ -1440,62 +1549,102 @@ class SteadyState:
         self.sol_forced.stab.tr_Jsol  = tr_Jsol
         self.sol_forced.stab.det_Jsol = det_Jsol
         
-        # Compute eigenvalues and bifurcation curves from the analysis of Jsol
-        if not analyse_blocks:
+        return Jsol, tr_Jsol, det_Jsol
+
+    def _analyse_jacobian(self, Jsol, tr_Jsol, det_Jsol, eigenvalues, bifurcation_curves, trace_curves, kwargs_bif):
+        r"""
+        Compute the eigenvalues, bifurcation curves and trace curves of the Jacobian on the solution.
+
+        Parameters
+        ----------
+        Jsol : sympy.Matrix
+            The Jacobian on the solution.
+        tr_Jsol : sympy.Expr
+            Its trace.
+        det_Jsol : sympy.Expr
+            Its determinant.
+        eigenvalues, bifurcation_curves, trace_curves : bool
+            The quantities to compute, see :meth:`stability_analysis_forced`.
+        kwargs_bif : dict
+            Passed to :meth:`bifurcation_curves` and :meth:`trace_curves`.
+
+        Returns
+        -------
+        None
+            Stores ``sol_forced.stab.eigvals``, ``bif_a``, ``bif_sigma``, ``tr_a`` and ``tr_sigma`` (those
+            asked).
+        """
+        if eigenvalues:
+            self.sol_forced.stab.eigvals = self.eigenvalues(Jsol)
+        if bifurcation_curves:
+            self.sol_forced.stab.bif_a, self.sol_forced.stab.bif_sigma = self.bifurcation_curves(det_Jsol, **kwargs_bif)
+        if trace_curves:
+            self.sol_forced.stab.tr_a, self.sol_forced.stab.tr_sigma = self.trace_curves(tr_Jsol, **kwargs_bif)
+
+    def _analyse_blocks(self, Jsol, coord, eigenvalues, bifurcation_curves, trace_curves, kwargs_bif):
+        r"""
+        Analyse the 2x2 diagonal blocks of the Jacobian on the solution, if it is block-diagonal.
+
+        Parameters
+        ----------
+        Jsol : sympy.Matrix
+            The Jacobian on the solution (in Cartesian coordinates if they were used).
+        coord : str
+            ``"cartesian"`` or ``"polar"``, see :meth:`stability_analysis_forced`.
+        eigenvalues, bifurcation_curves, trace_curves : bool
+            The quantities to compute for each block, see :meth:`stability_analysis_forced`.
+        kwargs_bif : dict
+            Passed to :meth:`bifurcation_curves`.
+
+        Returns
+        -------
+        None
+            Stores in ``sol_forced.stab`` the blocks, their determinants and traces (in polar coordinates)
+            (``blocks``, ``blocks_det``, ``blocks_tr``) and the quantities asked (``blocks_eigvals``,
+            ``blocks_bif_a``, ``blocks_bif_sig``, ``blocks_tr_a``, ``blocks_tr_sig``).
+        """
+        logger.info("   Block analysis")
+
+        if not sfun.is_block_diagonal(Jsol, 2):
+            warnings.warn("The Jacobian is not block-diagonal: the block analysis is not performed.")
+            return
+
+        self.sol_forced.stab.blocks         = []
+        self.sol_forced.stab.blocks_det     = []
+        self.sol_forced.stab.blocks_tr      = []
+        self.sol_forced.stab.blocks_eigvals = []
+        self.sol_forced.stab.blocks_bif_a   = []
+        self.sol_forced.stab.blocks_bif_sig = []
+        self.sol_forced.stab.blocks_tr_a    = []
+        self.sol_forced.stab.blocks_tr_sig  = []
+
+        for idx in range(0, Jsol.rows, 2):
+            A = Jsol[idx:idx+2, idx:idx+2] 
+            self.sol_forced.stab.blocks.append(A)
+            detA = det(A)
+            trA  = trace(A) 
+            if coord=="cartesian":
+                detA = cartesian_to_polar(detA, self.sub.sub_polar, sub_phase=self.sub.sub_phase).factor()
+                trA  = cartesian_to_polar(trA, self.sub.sub_polar, sub_phase=self.sub.sub_phase).factor()
+            
+            self.sol_forced.stab.blocks_det.append(detA)
+            self.sol_forced.stab.blocks_tr.append(trA)
+
             if eigenvalues:
-                self.sol_forced.stab.eigvals = self.eigenvalues(Jsol)
+                eigvalsA = self.eigenvalues(A, detA=detA, trA=trA)
+                if coord=="cartesian":
+                    eigvalsA = [cartesian_to_polar(eigval, self.sub.sub_polar, sub_phase=self.sub.sub_phase) for eigval in eigvalsA]
+                self.sol_forced.stab.blocks_eigvals.append(eigvalsA)
+
             if bifurcation_curves:
-                self.sol_forced.stab.bif_a, self.sol_forced.stab.bif_sigma = self.bifurcation_curves(det_Jsol, **kwargs_bif)
-            if trace_curves:
-                self.sol_forced.stab.tr_a, self.sol_forced.stab.tr_sigma = self.trace_curves(tr_Jsol, **kwargs_bif)
+                bif_aA, bif_sigA = self.bifurcation_curves(detA, **kwargs_bif)
+                self.sol_forced.stab.blocks_bif_a.append(bif_aA)
+                self.sol_forced.stab.blocks_bif_sig.append(bif_sigA)
 
-        # Analyse the blocks of Jsol
-        if analyse_blocks:
-            logger.info("   Block analysis")
-
-            if coord == "cartesian":
-                Jsol = self.sol_forced.stab.Jsolc
-
-            if sfun.is_block_diagonal(Jsol, 2):
-                self.sol_forced.stab.blocks         = []
-                self.sol_forced.stab.blocks_det     = []
-                self.sol_forced.stab.blocks_tr      = []
-                self.sol_forced.stab.blocks_eigvals = []
-                self.sol_forced.stab.blocks_bif_a   = []
-                self.sol_forced.stab.blocks_bif_sig = []
-                self.sol_forced.stab.blocks_tr_a    = []
-                self.sol_forced.stab.blocks_tr_sig  = []
-
-                for idx in range(0, Jsol.rows, 2):
-                    A = Jsol[idx:idx+2, idx:idx+2] 
-                    self.sol_forced.stab.blocks.append(A)
-                    detA = det(A)
-                    trA  = trace(A) 
-                    if coord=="cartesian":
-                        detA = cartesian_to_polar(detA, self.sub.sub_polar, sub_phase=self.sub.sub_phase).factor()
-                        trA  = cartesian_to_polar(trA, self.sub.sub_polar, sub_phase=self.sub.sub_phase).factor()
-                    
-                    self.sol_forced.stab.blocks_det.append(detA)
-                    self.sol_forced.stab.blocks_tr.append(trA)
-
-                    if eigenvalues:
-                        eigvalsA = self.eigenvalues(A, detA=detA, trA=trA)
-                        if coord=="cartesian":
-                            eigvalsA = [cartesian_to_polar(eigval, self.sub.sub_polar, sub_phase=self.sub.sub_phase) for eigval in eigvalsA]
-                        self.sol_forced.stab.blocks_eigvals.append(eigvalsA)
-
-                    if bifurcation_curves:
-                        bif_aA, bif_sigA = self.bifurcation_curves(detA, **kwargs_bif)
-                        self.sol_forced.stab.blocks_bif_a.append(bif_aA)
-                        self.sol_forced.stab.blocks_bif_sig.append(bif_sigA)
-
-                    if trace_curves:
-                        tr_aA, tr_sigA = self.bifurcation_curves(trA, **kwargs_bif)
-                        self.sol_forced.stab.blocks_tr_a.append(tr_aA)
-                        self.sol_forced.stab.blocks_tr_sig.append(tr_sigA)
-
-            else:
-                warnings.warn("The Jacobian is not block-diagonal: the block analysis is not performed.")
+            if trace_curves:   # computed with bifurcation_curves, not trace_curves (dev/todo.md, 4.11)
+                tr_aA, tr_sigA = self.bifurcation_curves(trA, **kwargs_bif)
+                self.sol_forced.stab.blocks_tr_a.append(tr_aA)
+                self.sol_forced.stab.blocks_tr_sig.append(tr_sigA)
 
     def eigenvalues(self, A, detA=None, trA=None):
         r"""
@@ -1688,3 +1837,26 @@ class SteadyState:
         
         # Return
         return tr_a, tr_sig
+
+
+#%% Helpers
+def _solve_linear(coeffs, term):
+    r"""
+    Solve an equation :math:`c_0 + c_1 u = 0` for the term :math:`u`.
+
+    Parameters
+    ----------
+    coeffs : dict
+        Coefficients of the equation, as given by ``collect(..., evaluate=False)``: :math:`c_0` under the key 1
+        (missing if it is 0), :math:`c_1` under the key `term`.
+    term : sympy.Expr
+        The term :math:`u` to solve for.
+
+    Returns
+    -------
+    sol : sympy.Expr
+        :math:`-c_0/c_1`, simplified.
+    """
+    if 1 in coeffs.keys():
+        return (coeffs[1] / (-coeffs[term])).simplify()
+    return sympify(0)

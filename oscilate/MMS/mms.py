@@ -984,6 +984,10 @@ class MultipleScalesSystem:
 
         Notes
         -----
+        At each order :math:`j`, ``secular_equations`` writes the equations containing the secular terms,
+        ``secular_term`` extracts them, the :math:`\textrm{D}_j A_i` cancelling them are solved for, and
+        :meth:`sol_higher_order` solves the nonsecular equations.
+
         Oscillator form: the secular term is the coefficient of :math:`e^{\mathrm{j}\omega_i t_0}`, unknowns ``xO``.
         Complex form: it is :math:`\mathrm{j}` times this coefficient, so that its real and imaginary parts are
         those of the oscillator form, unknowns ``zO``.
@@ -1002,42 +1006,19 @@ class MultipleScalesSystem:
             sub_DA_sol.append([ (self.coord.A[ix].diff(self.tS[0]), 0) ] )
             sec       .append([ 0 ])
         
-        E = symbols('E') # Symbol to substitue exponentials and use collect() in the following
-        
-        # Computation of the secular terms, DA solutions, equations with the secular terms cancelled and x solutions in terms of A
+        # Computation of the secular terms, DA solutions, equations with the secular terms cancelled and u solutions in terms of A
         for io in range(1,self.Ne+1):
             
             logger.info('   Analysing the secular terms at order {}'.format(io))
             
-            # Substitutions from u(t0, t1, ...) to u(t0) at order io to use sy.dsolve() in the following (u: x or z)
-            sub_uO_t0 = [ (self._uO[ix][io], self._uO_t0[ix][io]) for ix in range(self.ndof) ]
-            
-            # Substitute the solutions at previous orders in the MMS equations and make it t0-dependent. Contains the secular terms.
-            EqO_t0_sec = [ self.EqO[ix][io].subs(self._sub_uO).subs(sub_uO_t0).doit() for ix in range(self.ndof) ] 
+            # Equations at order io, containing the secular terms
+            EqO_t0_sec = self.secular_equations(io, sub_DA_sol)
             
             # Find the secular terms and deduce the D(A) that cancel them
-            dicE = [] 
             for ix in range(self.ndof):
-                
-                # Define the exponential corresponding to secular terms
-                sub_exp = [(exp(I*self.omegas_O0[ix]*self.tS[0]), E)] # Substitute exp(I*omegas_O0*t0) by E to use sy.collect() in the following
-                
-                # Substitute the low order DA to get rid of all A derivatives except the current one
-                EqO_t0_sec[ix] = sfun.sub_deep(EqO_t0_sec[ix], sub_DA_sol[ix])
-                
-                # Identify the secular term
-                dicE_ix = EqO_t0_sec[ix].expand().subs(sub_exp).doit().expand().collect(E, evaluate=False)
-                if E in dicE_ix.keys():
-                    sec_ix  = dicE_ix[E] * self._SECULAR_FACTOR # 1, or I in complex form (real/imag parts as in the oscillator form)
-                else:
-                    sec_ix = sympify(0)
-                dicE.append(dicE_ix)
-                
-                # Solve D(A) such that the secular term is cancelled
+                sec_ix = self.secular_term(EqO_t0_sec[ix], ix)
                 DA_sol[ix].append( solve(sec_ix, self.coord.A[ix].diff(self.tS[io]))[0] ) # Solution for the current D(A) cancelling the secular terms
                 sub_DA_sol[ix].append( (self.coord.A[ix].diff(self.tS[io]), DA_sol[ix][io].expand()) )
-            
-                # Store the current secular term
                 sec[ix].append(sec_ix)
                 
             # Substitute the expression of the just computed DA in EqO_t0_sec to obtain nonsecular equations governing uO_t0 at the current order
@@ -1052,6 +1033,65 @@ class MultipleScalesSystem:
         # Store the solutions
         self.sol.sec = sec      # Secular terms
         self.sol.DA  = DA_sol   # Solutions that cancel the secular terms
+
+    def secular_equations(self, io, sub_DA_sol):
+        r"""
+        Write the MMS equations at an order :math:`j` in terms of :math:`t_0` only, with the lower-order solutions
+        substituted: they contain the secular terms of this order.
+
+        Parameters
+        ----------
+        io : int
+            The order :math:`j` of :math:`\epsilon`.
+        sub_DA_sol : list of list of tuple
+            For each oscillator, the substitutions from the :math:`\textrm{D}_k A_i`, :math:`k<j`, to their
+            solutions.
+
+        Returns
+        -------
+        EqO_t0_sec : list of sympy.Expr
+            The equation of each oscillator at order :math:`j`, whose only derivative of :math:`A_i` with respect
+            to the slow times is :math:`\textrm{D}_j A_i`.
+        """
+        
+        # Substitutions from u(t0, t1, ...) to u(t0) at order io to use sy.dsolve() in the following (u: x or z)
+        sub_uO_t0 = [ (self._uO[ix][io], self._uO_t0[ix][io]) for ix in range(self.ndof) ]
+        
+        # Substitute the solutions at previous orders in the MMS equations and make it t0-dependent
+        EqO_t0_sec = [ self.EqO[ix][io].subs(self._sub_uO).subs(sub_uO_t0).doit() for ix in range(self.ndof) ] 
+        
+        # Substitute the low order DA to get rid of all A derivatives except the current one
+        EqO_t0_sec = [ sfun.sub_deep(EqO_t0_sec[ix], sub_DA_sol[ix]) for ix in range(self.ndof) ]
+        
+        return EqO_t0_sec
+
+    def secular_term(self, EqO_t0_sec_ix, ix):
+        r"""
+        Extract the secular term of an equation: the coefficient of :math:`e^{\mathrm{j}\omega_i t_0}`.
+
+        Parameters
+        ----------
+        EqO_t0_sec_ix : sympy.Expr
+            The equation of oscillator :math:`i` at an order :math:`j`, see :meth:`secular_equations`.
+        ix : int
+            The dof number :math:`i`.
+
+        Returns
+        -------
+        sec_ix : sympy.Expr
+            The secular term, 0 if there is none. It is multiplied by ``_SECULAR_FACTOR`` (1, or
+            :math:`\mathrm{j}` in complex form, so that its real and imaginary parts are those of the oscillator
+            form).
+        """
+        
+        # Substitute exp(I*omegas_O0*t0) by a symbol E to use collect()
+        E       = symbols('E')
+        sub_exp = [(exp(I*self.omegas_O0[ix]*self.tS[0]), E)]
+        dicE_ix = EqO_t0_sec_ix.expand().subs(sub_exp).doit().expand().collect(E, evaluate=False)
+        
+        if E in dicE_ix.keys():
+            return dicE_ix[E] * self._SECULAR_FACTOR
+        return sympify(0)
     
     def sol_higher_order(self, EqO_t0, uO_t0, io, ix):
         r"""
