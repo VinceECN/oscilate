@@ -43,8 +43,6 @@ from sympy import (Add, Expr, Function, I, Mod, Mul, Rational, Symbol, atan, cos
                    sin, solve, sqrt, symbols, sympify, tan)
 from sympy.simplify.fu import TR5, TR8, TR10
 
-from .. import sympy_functions as sfun
-
 logger = logging.getLogger(__name__)   # progress messages (see oscilate.messages)
 
 #%% Scaling of the parameters
@@ -406,21 +404,19 @@ class MultipleScalesSystem:
 
     Notes
     -----
-    The steps of the MMS common to the oscillator and complex forms are written here once, in terms of generic
-    unknowns :math:`u`: :math:`x` in oscillator form, :math:`z` in complex form. The subclasses give what depends
-    on the form through the following hooks. The Notes of each of these methods say where the two forms differ.
+    The steps of the MMS that do not depend on the form are written here once: the initialisation (time scales,
+    frequencies), :meth:`forcing_MMS`, :meth:`compute_EqO`, :meth:`secular_analysis`, :meth:`secular_term`, and
+    all the steps after the secular analysis (modulation equations, reconstitution, polar form, transient). The
+    steps made of the unknowns of the form are written in each subclass, with :math:`x` in
+    :class:`~oscilate.MMS.mms_oscillator.MultipleScalesOscillator` and :math:`z` in
+    :class:`~oscilate.MMS.mms_complex.MultipleScalesComplex`: ``asymptotic_series``, ``system_t0``,
+    ``sol_order_0``, ``secular_equations`` and ``sol_higher_order``.
 
-    * Class attributes: ``form`` (``"oscillator"`` or ``"complex"``), ``_ASSUMPTION`` (real or complex
-      unknowns), ``_DERIVATIVE_ORDER`` (order of the time derivatives in the equations: 2 or 1),
-      ``_SECULAR_FACTOR`` (factor of the secular terms: 1 or :math:`\textrm{j}`) and ``_HARMONICS`` (harmonics
-      extracted by :meth:`apply_MMS`).
-    * The unknowns and substitutions are stored under the names of the form (``xO``, ``sol.xO``, ``sub.sub_xO``,
-      ... in oscillator form, ``zO``, ``sol.zO``, ``sub.sub_zO``, ... in complex form): the methods written
-      here choose them with ``if self.form == "oscillator"``, ``elif self.form == "complex"``, each form
-      named explicitly (another form of the MMS adds its own ``elif``).
-    * Methods: ``_variables``, ``_equations`` and ``_forcing_coeffs`` (coordinates, equations and forcing
-      coefficients of the dynamical system in the form), ``_operator_O0`` (operator of the leading-order
-      equation, without forcing) and ``_sol_x_from_form`` (solutions in :math:`x` from those of the form).
+    In the methods written here, the few lines depending on the form are written for each form, with
+    ``if self.form == "oscillator"``, ``elif self.form == "complex"`` (another form of the MMS adds its own
+    ``elif``). The subclasses also give the class attributes ``form`` (``"oscillator"`` or ``"complex"``) and
+    ``_SECULAR_FACTOR`` (factor of the secular terms: 1 or :math:`\textrm{j}`), and the method
+    ``_sol_x_from_form`` (solutions in :math:`x` from those of the form).
     """
 
     # Class-level annotations for pyreverse
@@ -586,18 +582,18 @@ class MultipleScalesSystem:
         Returns
         -------
         None
-            Stores the results of :meth:`system_t0`, :meth:`sol_order_0`, :meth:`secular_analysis`,
-            :meth:`apply_MMS_shared` and :meth:`sol_x_polar`, and in complex form those of
-            :meth:`~oscilate.MMS.mms_complex.MultipleScalesComplex.sol_xO`,
-            :meth:`~oscilate.MMS.mms_complex.MultipleScalesComplex.sol_z_complex`,
-            :meth:`~oscilate.MMS.mms_complex.MultipleScalesComplex.sol_z_polar` and :meth:`sol_x_harmonics`.
+            Stores the results of ``system_t0``, ``sol_order_0``, :meth:`secular_analysis`,
+            :meth:`apply_MMS_shared`, :meth:`sol_x_polar` and :meth:`sol_x_harmonics`, and in complex form
+            those of :meth:`~oscilate.MMS.mms_complex.MultipleScalesComplex.sol_xO`,
+            :meth:`~oscilate.MMS.mms_complex.MultipleScalesComplex.sol_z_complex` and
+            :meth:`~oscilate.MMS.mms_complex.MultipleScalesComplex.sol_z_polar`.
 
         Notes
         -----
         The application of the MMS is operated by successively calling the following methods.
         In complex form, the unknowns are the complex coordinates :math:`z_{i,j}` in place of the oscilators' coordinates :math:`x_{i,j}`.
 
-        #. :meth:`~oscilate.MMS.mms.MultipleScalesSystem.system_t0`: An equivalent system is written in terms of the fast time scale :math:`t_0`. 
+        #. ``system_t0`` (:meth:`~oscilate.MMS.mms_oscillator.MultipleScalesOscillator.system_t0` or :meth:`~oscilate.MMS.mms_complex.MultipleScalesComplex.system_t0`): An equivalent system is written in terms of the fast time scale :math:`t_0`. 
            This introduces the temporary unknowns :math:`\tilde{x}_{i,j}(t_0)` and allows the use of :func:`~sympy.solvers.ode.dsolve`.
 
         #. ``sol_order_0`` (:meth:`~oscilate.MMS.mms_oscillator.MultipleScalesOscillator.sol_order_0` or :meth:`~oscilate.MMS.mms_complex.MultipleScalesComplex.sol_order_0`): Leading order solutions :math:`x_{i,0}(\boldsymbol{t})` are defined.
@@ -640,7 +636,7 @@ class MultipleScalesSystem:
 
         #. :meth:`~oscilate.MMS.mms.MultipleScalesSystem.sol_x_polar`: The leading and higher order solutions are rewritten in terms of polar coordinates using :math:`\cos` and :math:`\sin` functions.
 
-        #. In complex form only, :meth:`~oscilate.MMS.mms.MultipleScalesSystem.sol_x_harmonics`: The harmonics are extracted from the solutions.
+        #. :meth:`~oscilate.MMS.mms.MultipleScalesSystem.sol_x_harmonics`: The harmonics are extracted from the solutions.
         """
         
         # Write a temporary equivalent system depending only on t0
@@ -661,99 +657,10 @@ class MultipleScalesSystem:
         # Write the x solutions in terms of polar coordinates
         self.sol_x_polar(orders_polar=orders_polar)
         
-        # Extract the harmonics from the oscillators' response (complex form)
-        if self._HARMONICS:
-            self.sol_x_harmonics()
+        # Extract the harmonics from the oscillators' response
+        self.sol_x_harmonics()
 
 
-    def asymptotic_series(self, dynamical_system, amplitude_scaling=0):
-        r"""
-        Define the asymptotic series on the oscillators' coordinates x (on the complex coordinates z in complex
-        form, written below with the same notations).
-
-        Parameters
-        ----------
-        dynamical_system : DynamicalSystem
-            The dynamical system.
-        amplitude_scaling : int, optional
-            Order :math:`\lambda_0` of the leading term of the series.
-            Default is 0.
-
-        Returns
-        -------
-        xO : list of list of sympy.Function
-            Terms :math:`x_{i,n}` of the series, functions of the time scales, for each oscillator :math:`i`
-            and order
-            :math:`n`.
-        sub_xO_t : list of tuple
-            Substitutions from the terms :math:`x_{i,n}(t)` and their time derivatives to the terms
-            :math:`x_{i,n}(\boldsymbol{t})` and their derivatives with respect to the time scales (first and second
-            derivatives in oscillator form, first ones in complex form).
-        sub_x : list of tuple
-            Substitutions from each :math:`x_i(t)` to its series of terms :math:`x_{i,n}(t)`.
-
-        Notes
-        -----
-        The series expansion for oscillator :math:`i` (and for a leading order term :math:`\epsilon^0 = 1`) takes the form (see :ref:`mms`)
-
-        .. math::
-            x_i(t) = x_{i,0}(t) + \epsilon x_{i,1}(t) + \epsilon^2 x_{i,2}(t) + \cdots + \epsilon^{N_e} x_{i,N_e}(t) + \mathcal{O}(\epsilon^{N_e+1}).
-
-        On top of introducing the terms of the asymptotic series, this function prepares substitutions from
-
-        1. dof :math:`x_i(t)` to temporary :math:`t`-dependent asymptotic terms :math:`x_{i,j}(t)`, such that
-
-           .. math::
-            x_i(t) = x_{i,0}(t) + \epsilon x_{i,1}(t) + \epsilon^2 x_{i,2}(t) + \cdots + \epsilon^{N_e} x_{i,N_e}(t), 
-
-        2. Temporary :math:`x_{i,j}(t)` to the time scales-dependent terms :math:`x_{i,j}(\boldsymbol{t})`, such that
-         
-           .. math::
-            x_i(\boldsymbol{t}) = x_{i,0}(\boldsymbol{t}) + \epsilon x_{i,1}(\boldsymbol{t}) + \epsilon^2 x_{i,2}(\boldsymbol{t}) + \cdots + \epsilon^{N_e} x_{i,N_e}(\boldsymbol{t}). 
-
-        Oscillator form: real terms :math:`x_{i,j}` replacing ``dynamical_system.x``, and chain rule on the first
-        and second time derivatives. Complex form: complex terms :math:`z_{i,j}` replacing ``dynamical_system.z``,
-        and first derivatives only.
-        """
-        
-        # Initialisation (unknowns u: x in oscillator form, z in complex form)
-        if self.form == "oscillator":
-            name = "x"
-        elif self.form == "complex":
-            name = "z"
-        
-        uO         = [] # Terms u00, u01, ..., u10, u11, ... of the asymptotic series of the ui
-        sub_uO_t   = [] # Substitutions from uO(t) to uO(*tS)
-        u_expanded = [] # u in terms of uO(t)
-        sub_u      = [] # Substitutions from u to uO(t)
-        
-        for ix in range(self.ndof):
-            
-            # Initialisations 
-            uO.append([])        # A list that will contain the different expansion orders of the current u
-            uO_t = []            # Temporary uO(t) -> depend on the physical time t
-            u_expanded.append(0) # Initialise the current u to 0
-            
-            for io in range(self.Ne+1):
-            
-                # Define time-dependent asymptotic terms
-                uO_t.append(Function(name + r'_{{{},{}}}'.format(ix,io), **self._ASSUMPTION)(self.t))
-                u_expanded[ix] += self.eps**(io+amplitude_scaling) * uO_t[io]
-                
-                # Define time scales-dependent asymptotic terms
-                uO[ix].append(Function(uO_t[io].name, **self._ASSUMPTION)(*self.tS))
-                
-                # Substitutions from uO(t) and its time derivatives to uO(*tS) and its time scales derivatives
-                if self._DERIVATIVE_ORDER == 2:
-                    sub_uO_t.append( (uO_t[io].diff(self.t,2), chain_rule_d2fdt2(uO[ix][io], self.tS, self.eps)) )
-                sub_uO_t.extend( [(uO_t[io].diff(self.t,1), chain_rule_dfdt  (uO[ix][io], self.tS, self.eps)), 
-                                  (uO_t[io]               , uO[ix][io])] )
-            
-            # Substitutions from u to uO(t)
-            sub_u.append((self._variables(dynamical_system)[ix], u_expanded[ix]))
-        
-        return uO, sub_uO_t, sub_u
-        
     def forcing_MMS(self, dynamical_system):
         r"""
         Rewrite the forcing terms.
@@ -791,8 +698,8 @@ class MultipleScalesSystem:
            .. math::
             \cos(\omega t) = \frac{1}{2} e^{\mathrm{j}(\omega_{\textrm{MMS}} + \epsilon \sigma)t} + cc = \frac{1}{2} e^{\mathrm{j}(\omega_{\textrm{MMS}}t_0 + \sigma t_1)} + cc.
 
-        Oscillator form: coefficients ``forcing.fF``, series of :math:`x`. Complex form: coefficients
-        ``forcing.fFz``, series of :math:`z`.
+        Oscillator form: coefficients ``dynamical_system.forcing.fF``, series of :math:`x`. Complex form:
+        coefficients ``dynamical_system.forcing.fFz``, series of :math:`z`.
         """
         
         # Get the expression of the forcing frequency
@@ -823,14 +730,16 @@ class MultipleScalesSystem:
         forcing_term = []
         fF           = []
         sub_t        = self.sub.sub_t
-        if self.form == "oscillator":
-            sub_u, sub_uO_t = self.sub.sub_x, self.sub.sub_xO_t
-        elif self.form == "complex":
-            sub_u, sub_uO_t = self.sub.sub_z, self.sub.sub_zO_t
 
         for ix in range(self.ndof):
-            fF.append( (self._forcing_coeffs(dynamical_system)[ix].subs(self.sub.sub_scaling)
-                        .subs(sub_u).doit().subs(sub_uO_t).expand().subs(sub_t).doit())
+            # Forcing coefficients written with the series of the coordinates
+            if self.form == "oscillator":
+                fF_ix = (dynamical_system.forcing.fF[ix].subs(self.sub.sub_scaling)
+                         .subs(self.sub.sub_x).doit().subs(self.sub.sub_xO_t))
+            elif self.form == "complex":
+                fF_ix = (dynamical_system.forcing.fFz[ix].subs(self.sub.sub_scaling)
+                         .subs(self.sub.sub_z).doit().subs(self.sub.sub_zO_t))
+            fF.append( (fF_ix.expand().subs(sub_t).doit())
                         .series(self.eps, n=self.amplitude_scaling+self.Ne+1).removeO())
             
             forcing_term.append( (fF[ix] * Rational(1,2)*F*self.eps**f_order)
@@ -872,15 +781,17 @@ class MultipleScalesSystem:
     
         # Equations with every epsilon appearing
         sub_t, sub_scaling, sub_omegas = list(map(self.sub.__dict__.get,["sub_t", "sub_scaling", "sub_omegas"]))
-        if self.form == "oscillator":
-            sub_u, sub_uO_t = self.sub.sub_x, self.sub.sub_xO_t
-        elif self.form == "complex":
-            sub_u, sub_uO_t = self.sub.sub_z, self.sub.sub_zO_t
     
         Eq_eps = []
         for ix in range(self.ndof):
-            Eq_eps.append( ((self._equations(dynamical_system)[ix].expand().subs(sub_omegas).doit().subs(sub_scaling).doit()
-                             .subs(sub_u).doit().subs(sub_uO_t).doit().expand().subs(sub_t).doit())
+            # Equations written with the series of the coordinates
+            if self.form == "oscillator":
+                Eq_ix = (dynamical_system.Eq[ix].expand().subs(sub_omegas).doit().subs(sub_scaling).doit()
+                         .subs(self.sub.sub_x).doit().subs(self.sub.sub_xO_t))
+            elif self.form == "complex":
+                Eq_ix = (dynamical_system.Eqz[ix].expand().subs(sub_omegas).doit().subs(sub_scaling).doit()
+                         .subs(self.sub.sub_z).doit().subs(self.sub.sub_zO_t))
+            Eq_eps.append( ((Eq_ix.doit().expand().subs(sub_t).doit())
                           .series(self.eps, n=self.amplitude_scaling+self.Ne+1).removeO() 
                           - self.forcing.forcing_term[ix]).expand())
             
@@ -908,45 +819,6 @@ class MultipleScalesSystem:
             
         self.EqO = EqO
         
-    def system_t0(self):
-        r"""
-        Rewrite the system with the fast time scale as the only independent variable.
-
-        Returns
-        -------
-        None
-            Stores ``EqO_t0`` and ``xO_t0`` (``zO_t0`` in complex form).
-
-        Notes
-        -----
-        This is a trick to use :func:`~sympy.solvers.ode.dsolve`, which only accepts functions of 1 variable, to solve higher order equations. 
-        The higher order equations are rewritten in terms of temporary coordinates :math:`\tilde{x}_{i,j}(t_0)` in place of :math:`x_{i,j}(\boldsymbol{t})`, with :math:`i,j` denoting the oscillator number and :math:`\epsilon` order, respectively (:math:`\tilde{z}_{i,j}(t_0)` in complex form). 
-        This is equivalent to temporary considering that :math:`\boldsymbol{A}(\boldsymbol{t}_s)` does not depend on the slow times, which is of no consequence as there are no slow time derivatives appearing in the higher order equations at this stage. 
-        Indeed, they were either substituted using the complex modulation equations, or they disappeared when eliminating the secular terms. 
-
-        Oscillator form: real :math:`\tilde{x}_{i,j}(t_0)`, stored in ``xO_t0``. Complex form: complex
-        :math:`\tilde{z}_{i,j}(t_0)`, stored in ``zO_t0``.
-        """
-        
-        uO_t0  = [] # t0-dependent variables uij(t0) (u: x or z). Higher time scales dependency is ignored.
-        EqO_t0 = [] # Equations at each order with only t0 as an explicit variable. Leads to a harmonic oscillator at each order with a t0-periodic forcing coming from lower order solutions.
-        
-        if self.form == "oscillator":
-            name, uO = "x", self.xO
-        elif self.form == "complex":
-            name, uO = "z", self.zO
-        
-        for ix in range(self.ndof):
-            uO_t0 .append([ Function(r'\tilde{'+name+'_'+'{{{},{}}}'.format(ix,io)+'}', **self._ASSUMPTION)(self.tS[0]) for io in range(0, 1+self.Ne) ]) 
-            EqO_t0.append([ self.EqO[ix][0].subs(uO[ix][0], uO_t0[ix][0]).doit() ])
-            
-        self.EqO_t0 = EqO_t0
-        if self.form == "oscillator":
-            self.xO_t0 = uO_t0
-        elif self.form == "complex":
-            self.zO_t0 = uO_t0
-        
-        
     def secular_analysis(self):
         r"""
         Identify the secular terms in the MMS equations. 
@@ -961,17 +833,18 @@ class MultipleScalesSystem:
         Returns
         -------
         None
-            Stores ``sol.sec``, ``sol.DA`` and ``EqO_t0``, and the results of :meth:`sol_higher_order`.
+            Stores ``sol.sec``, ``sol.DA`` and ``EqO_t0``, and the results of ``sol_higher_order``.
 
         Notes
         -----
         At each order :math:`j`, ``secular_equations`` writes the equations containing the secular terms,
-        ``secular_term`` extracts them, the :math:`\textrm{D}_j A_i` cancelling them are solved for, and
-        :meth:`sol_higher_order` solves the nonsecular equations.
+        :meth:`secular_term` extracts them, the :math:`\textrm{D}_j A_i` cancelling them are solved for, and
+        ``sol_higher_order`` solves the nonsecular equations. ``secular_equations`` and ``sol_higher_order`` are
+        methods of the subclasses (in :math:`x` or :math:`z`).
 
-        Oscillator form: the secular term is the coefficient of :math:`e^{\mathrm{j}\omega_i t_0}`, unknowns ``xO``.
-        Complex form: it is :math:`\mathrm{j}` times this coefficient, so that its real and imaginary parts are
-        those of the oscillator form, unknowns ``zO``.
+        Oscillator form: the secular term is the coefficient of :math:`e^{\mathrm{j}\omega_i t_0}`. Complex form:
+        it is :math:`\mathrm{j}` times this coefficient, so that its real and imaginary parts are those of the
+        oscillator form.
         """
         
         # Information
@@ -982,17 +855,12 @@ class MultipleScalesSystem:
         sub_DA_sol = [] # Substitutions from DiAj to its solution 
         sec        = [] # The ith secular term in the equations of the jth oscillator is written only in terms of Di(Aj) and Aj (i.e. Dk(Aj) with k<i are substituted for their solution)
         
-        if self.form == "oscillator":
-            uO_t0 = self.xO_t0
-        elif self.form == "complex":
-            uO_t0 = self.zO_t0
-        
         for ix in range(self.ndof):
             DA_sol    .append([ 0 ]) # dAi/dt0 = 0 
             sub_DA_sol.append([ (self.coord.A[ix].diff(self.tS[0]), 0) ] )
             sec       .append([ 0 ])
         
-        # Computation of the secular terms, DA solutions, equations with the secular terms cancelled and u solutions in terms of A
+        # Computation of the secular terms, DA solutions, equations with the secular terms cancelled and solutions in terms of A
         for io in range(1,self.Ne+1):
             
             logger.info('   Analysing the secular terms at order {}'.format(io))
@@ -1007,54 +875,18 @@ class MultipleScalesSystem:
                 sub_DA_sol[ix].append( (self.coord.A[ix].diff(self.tS[io]), DA_sol[ix][io].expand()) )
                 sec[ix].append(sec_ix)
                 
-            # Substitute the expression of the just computed DA in EqO_t0_sec to obtain nonsecular equations governing uO_t0 at the current order
+            # Substitute the expression of the just computed DA in EqO_t0_sec to obtain nonsecular equations governing xO_t0 (zO_t0) at the current order
             for ix in range(self.ndof):
                 self.EqO_t0[ix].append(EqO_t0_sec[ix].subs(sub_DA_sol[ix]).doit().simplify())
             
-            # Compute the u solution at order io in terms of the amplitudes A
+            # Compute the solution at order io in terms of the amplitudes A
             logger.info('   Computing the higher order solutions at order {}'.format(io))
             for ix in range(self.ndof): 
-                self.sol_higher_order(self.EqO_t0, uO_t0, io, ix)
+                self.sol_higher_order(io, ix)
             
         # Store the solutions
         self.sol.sec = sec      # Secular terms
         self.sol.DA  = DA_sol   # Solutions that cancel the secular terms
-
-    def secular_equations(self, io, sub_DA_sol):
-        r"""
-        Write the MMS equations at an order :math:`j` in terms of :math:`t_0` only, with the lower-order solutions
-        substituted: they contain the secular terms of this order.
-
-        Parameters
-        ----------
-        io : int
-            The order :math:`j` of :math:`\epsilon`.
-        sub_DA_sol : list of list of tuple
-            For each oscillator, the substitutions from the :math:`\textrm{D}_k A_i`, :math:`k<j`, to their
-            solutions.
-
-        Returns
-        -------
-        EqO_t0_sec : list of sympy.Expr
-            The equation of each oscillator at order :math:`j`, whose only derivative of :math:`A_i` with respect
-            to the slow times is :math:`\textrm{D}_j A_i`.
-        """
-        
-        if self.form == "oscillator":
-            uO, uO_t0, sub_uO = self.xO, self.xO_t0, self.sub.sub_xO
-        elif self.form == "complex":
-            uO, uO_t0, sub_uO = self.zO, self.zO_t0, self.sub.sub_zO
-        
-        # Substitutions from u(t0, t1, ...) to u(t0) at order io to use sy.dsolve() in the following (u: x or z)
-        sub_uO_t0 = [ (uO[ix][io], uO_t0[ix][io]) for ix in range(self.ndof) ]
-        
-        # Substitute the solutions at previous orders in the MMS equations and make it t0-dependent
-        EqO_t0_sec = [ self.EqO[ix][io].subs(sub_uO).subs(sub_uO_t0).doit() for ix in range(self.ndof) ] 
-        
-        # Substitute the low order DA to get rid of all A derivatives except the current one
-        EqO_t0_sec = [ sfun.sub_deep(EqO_t0_sec[ix], sub_DA_sol[ix]) for ix in range(self.ndof) ]
-        
-        return EqO_t0_sec
 
     def secular_term(self, EqO_t0_sec_ix, ix):
         r"""
@@ -1063,7 +895,7 @@ class MultipleScalesSystem:
         Parameters
         ----------
         EqO_t0_sec_ix : sympy.Expr
-            The equation of oscillator :math:`i` at an order :math:`j`, see :meth:`secular_equations`.
+            The equation of oscillator :math:`i` at an order :math:`j`, see ``secular_equations`` (subclasses).
         ix : int
             The dof number :math:`i`.
 
@@ -1084,56 +916,6 @@ class MultipleScalesSystem:
             return dicE_ix[E] * self._SECULAR_FACTOR
         return sympify(0)
     
-    def sol_higher_order(self, EqO_t0, uO_t0, io, ix):
-        r"""
-        Compute the higher order solutions :math:`x_{i,j}(\boldsymbol{t}_s),\; j>0` (:math:`z_{i,j}` in complex form).
-
-        Parameters
-        ----------
-        EqO_t0 : list of list of sympy.Expr
-            The MMS equations at each order and for each oscillator written with :math:`t_0` as the only independent variable. 
-        uO_t0 : list of list of sympy.Function
-            Oscillators' response at each order written in terms of :math:`t_0` only, :math:`\tilde{x}_{i,j}(t_0)`
-            (:math:`\tilde{z}_{i,j}(t_0)` in complex form).
-        io : int
-            The order of :math:`\epsilon`.
-        ix : int
-            The dof number.
-
-        Returns
-        -------
-        None
-            Stores ``sol.xO`` and ``sub.sub_xO`` (``sol.zO`` and ``sub.sub_zO`` in complex form).
-
-        Notes
-        -----
-        The leading-order operator, used to choose the hint of :func:`~sympy.solvers.ode.dsolve`, is
-        :math:`\textrm{D}_0^2 + \omega_i^2` in oscillator form and :math:`\textrm{D}_0 - \mathrm{j}\omega_i` in
-        complex form.
-        """
-        
-        # Hint for dsolve()
-        if not EqO_t0[ix][io] == self._operator_O0(uO_t0[ix][io], ix):
-            hint="nth_linear_constant_coeff_undetermined_coefficients"
-        else:
-            hint="default"
-        
-        # General solution, containing both homogeneous and particular solutions
-        uO_sol_general = ( dsolve(EqO_t0[ix][io], uO_t0[ix][io], hint=hint) ).rhs
-        
-        # Cancel the homogeneous solutions to prevent initial-conditions leakage to higher orders
-        C      = list(uO_sol_general.atoms(Symbol).difference(EqO_t0[ix][-1].atoms(Symbol)))
-        sub_IC = [(Ci, 0) for Ci in C]
-        
-        # Append the solution for dof ix at order io, and the substitution from u to it (objects of the form,
-        # modified in place)
-        if self.form == "oscillator":
-            uO, sol_uO, sub_uO = self.xO, self.sol.xO, self.sub.sub_xO
-        elif self.form == "complex":
-            uO, sol_uO, sub_uO = self.zO, self.sol.zO, self.sub.sub_zO
-        sol_uO[ix].append(uO_sol_general.subs(sub_IC).doit())
-        sub_uO.append( (uO[ix][io], sol_uO[ix][io]) )
-
     def apply_MMS_shared(self):
         r"""
         Apply the MMS. 

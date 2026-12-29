@@ -412,6 +412,17 @@ def test_find_harmonics(duffing, Ne, harmonics):
     assert duffing("oscillator", Ne).mms.find_harmonics() == harmonics
 
 
+@pytest.mark.parametrize("form", FORMS)
+def test_harmonics_of_the_solution_in_both_forms(duffing, form):
+    """
+    apply_MMS extracts the harmonics of the solution in both forms, not only in complex form: the leading order
+    of the Duffing oscillator oscillates at omega.
+    """
+    mms = duffing(form, NE_FIRST_ORDER).mms
+    assert len(mms.sol.x_harmonics) == mms.ndof
+    assert sorted(mms.sol.x_harmonics[0].harmonics) == [1]
+
+
 def test_harmonics_of_a_signal(duffing_symbols):
     """
     x = 2 cos(omega t) + 3 sin(3 omega t) - 4 cos(3 omega t): harmonics 1 and 3, of amplitudes 2 and 5.

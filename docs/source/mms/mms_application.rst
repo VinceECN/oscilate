@@ -24,7 +24,7 @@ while :math:`t_1, \; t_2,\; \cdots,\; t_{N_e}` are slow times, associated to amp
     \dfrac{\textrm{d}^2(\bullet)}{\textrm{d}t^2} & = \sum_{j=0}^{N_e}\sum_{i=0}^{N_e} \epsilon^{i+j} \dfrac{\partial}{\partial t_j}\dfrac{\partial(\bullet)}{\partial t_i} + \mathcal{O}(\epsilon^{N_e+1}).
     \end{aligned}
 
-The introduction of asymptotic series and time scales are performed using :meth:`~oscilate.MMS.mms.MultipleScalesSystem.asymptotic_series` and :meth:`~oscilate.MMS.mms.MultipleScalesSystem.time_scales`.
+The introduction of asymptotic series and time scales are performed using :meth:`~oscilate.MMS.mms_oscillator.MultipleScalesOscillator.asymptotic_series` and :meth:`~oscilate.MMS.mms.MultipleScalesSystem.time_scales`.
 
 Scaling
 ~~~~~~~
@@ -201,9 +201,9 @@ This process is repeated successively at each order, i.e. the computed solutions
 secular terms are cancelled and the next higher order solutions are computed. 
 
 
-The secular terms are identified in :meth:`~oscilate.MMS.mms.MultipleScalesSystem.secular_analysis` and the leading order solutions are computed in :meth:`~oscilate.MMS.mms.MultipleScalesSystem.sol_higher_order`. 
-Note that :meth:`~oscilate.MMS.mms.MultipleScalesSystem.sol_higher_order` is applied on equations with only :math:`t_0` as the independent variable so as to allow the use of :func:`~sympy.solvers.ode.dsolve`. 
-This is enforced using :meth:`~oscilate.MMS.mms.MultipleScalesSystem.system_t0`, which temporarily ignores the dependency of :math:`\boldsymbol{A}(\boldsymbol{t}_s)` on the slow time scales.
+The secular terms are identified in :meth:`~oscilate.MMS.mms.MultipleScalesSystem.secular_analysis` and the leading order solutions are computed in :meth:`~oscilate.MMS.mms_oscillator.MultipleScalesOscillator.sol_higher_order`. 
+Note that :meth:`~oscilate.MMS.mms_oscillator.MultipleScalesOscillator.sol_higher_order` is applied on equations with only :math:`t_0` as the independent variable so as to allow the use of :func:`~sympy.solvers.ode.dsolve`. 
+This is enforced using :meth:`~oscilate.MMS.mms_oscillator.MultipleScalesOscillator.system_t0`, which temporarily ignores the dependency of :math:`\boldsymbol{A}(\boldsymbol{t}_s)` on the slow time scales.
 
 Secular analysis
 ^^^^^^^^^^^^^^^^
@@ -550,7 +550,7 @@ There is a choice left for the higher order homogeneous solutions. With the pres
 As with the oscillator form, the process described above is repeated successively at each order, i.e. the computed solutions are introduced in the next higher order system of equations, 
 secular terms are cancelled and the next higher order solutions are computed. 
 
-The secular terms are identified in :meth:`~oscilate.MMS.mms.MultipleScalesSystem.secular_analysis` and the leading order solutions are computed in :meth:`~oscilate.MMS.mms.MultipleScalesSystem.sol_higher_order`. 
+The secular terms are identified in :meth:`~oscilate.MMS.mms.MultipleScalesSystem.secular_analysis` and the leading order solutions are computed in :meth:`~oscilate.MMS.mms_complex.MultipleScalesComplex.sol_higher_order`. 
 
 Secular analysis and modulation equations
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^

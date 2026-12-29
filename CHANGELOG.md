@@ -37,11 +37,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The solution is rewritten in polar form without `simplify` (new method `polar_form`): 10 to 60 times
   faster (e.g. 25 s -> 0.6 s for the Duffing oscillator in complex form at `Ne=5`), and the result is a sum
   of harmonics (a term in `sin(omega t)**2` could appear before).
-- The steps of the MMS shared by the oscillator and complex forms (`asymptotic_series`, `forcing_MMS`,
-  `compute_EqO`, `apply_MMS`, `system_t0`, `secular_analysis`, `sol_higher_order`) are written once, in
-  `MultipleScalesSystem`; the subclasses keep the leading-order solutions and give what depends on their
-  form. The names of the results are unchanged (`mms.sol.xO`, `mms.zO`, ...), and so are the results. The
-  form is given by the new class attribute `form` (`"oscillator"` or `"complex"`).
+- The steps of the MMS that do not depend on the form (`apply_MMS`, `forcing_MMS`, `compute_EqO`,
+  `secular_analysis`) are written once, in `MultipleScalesSystem`, the few lines depending on the form being
+  written for each form; the steps made of the unknowns (`asymptotic_series`, `system_t0`, `sol_order_0`,
+  `secular_equations`, `sol_higher_order`) are written in each subclass, with `x` or `z`. The names of the
+  results are unchanged (`mms.sol.xO`, `mms.zO`, ...), and so are the results. The form is given by the new
+  class attribute `form` (`"oscillator"` or `"complex"`).
+- `apply_MMS` extracts the harmonics of the solution (`mms.sol.x_harmonics`) in oscillator form too, not only
+  in complex form.
+- **Breaking:** `sol_higher_order(io, ix)` reads the equations and unknowns in t0 from the object
+  (`mms.EqO_t0`, `mms.xO_t0` or `mms.zO_t0`) instead of taking them as arguments.
 - The long methods `stability_analysis_forced`, `solve_phase`, `secular_analysis` and `solve_BBC` are split
   into steps (`secular_equations`, `secular_term`, `BBC_equation`, and private methods); the results are
   unchanged.

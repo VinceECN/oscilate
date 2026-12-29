@@ -7,18 +7,19 @@ The coordinates are expanded as :math:`x_i = \sum_{n} \epsilon^{\lambda_0 + n} x
 the chain rule over the time scales. See :ref:`mms`.
 
 The steps shared with the complex form are methods of :class:`~oscilate.MMS.mms.MultipleScalesSystem`; this module
-gives the leading-order solutions and the hooks of the oscillator form (see the Notes of
-:class:`~oscilate.MMS.mms.MultipleScalesSystem`).
+gives the steps written with the unknowns :math:`x` (asymptotic series, system in :math:`t_0`, leading-order and
+higher-order solutions, equations of the secular analysis), see the Notes of
+:class:`~oscilate.MMS.mms.MultipleScalesSystem`.
 
 Workflow of :meth:`~oscilate.MMS.mms.MultipleScalesSystem.apply_MMS`
 --------------------------------------------------------------------
-1. :meth:`~oscilate.MMS.mms.MultipleScalesSystem.system_t0`: equations at each order, written with :math:`t_0`
-   only.
+1. :meth:`~MultipleScalesOscillator.system_t0`: equations at each order, written with :math:`t_0` only.
 2. :meth:`~MultipleScalesOscillator.sol_order_0`: leading-order solutions.
 3. :meth:`~oscilate.MMS.mms.MultipleScalesSystem.secular_analysis`: secular conditions and higher-order solutions.
 4. :meth:`~oscilate.MMS.mms.MultipleScalesSystem.apply_MMS_shared`: polar coordinates, modulation equations,
    reconstitution.
-5. :meth:`~oscilate.MMS.mms.MultipleScalesSystem.sol_x_polar`: solution in polar form.
+5. :meth:`~oscilate.MMS.mms.MultipleScalesSystem.sol_x_polar` and
+   :meth:`~oscilate.MMS.mms.MultipleScalesSystem.sol_x_harmonics`: solution in polar form, and its harmonics.
 
 Typical use::
 
@@ -33,7 +34,8 @@ from typing import TYPE_CHECKING
 
 from sympy import Expr, Function, I, Symbol, conjugate, dsolve, exp, symbols, sympify
 
-from .mms import ForcingMMS, MultipleScalesSystem
+from .. import sympy_functions as sfun
+from .mms import ForcingMMS, MultipleScalesSystem, chain_rule_d2fdt2, chain_rule_dfdt
 
 logger = logging.getLogger(__name__)   # progress messages (see oscilate.messages)
 
@@ -133,27 +135,115 @@ class MultipleScalesOscillator(MultipleScalesSystem):
         # Compute the MMS equations
         self.compute_EqO(dynamical_system)
         
-    # Hooks of the oscillator form, used by the methods of MultipleScalesSystem (unknowns u = x)
-    form              = "oscillator"       # form of the equations
-    _ASSUMPTION       = {"real": True}     # assumption on the unknowns
-    _DERIVATIVE_ORDER = 2                  # order of the time derivatives in the equations
-    _SECULAR_FACTOR   = 1                  # factor of the secular terms
-    _HARMONICS        = False              # harmonics extracted by apply_MMS
-
-    def _variables(self, dynamical_system):
-        return dynamical_system.x
-
-    def _equations(self, dynamical_system):
-        return dynamical_system.Eq
-
-    def _forcing_coeffs(self, dynamical_system):
-        return dynamical_system.forcing.fF
-
-    def _operator_O0(self, u, ix):
-        return u.diff(self.tS[0], 2) + self.omegas_O0[ix]**2 * u
+    # Hooks of the oscillator form, used by the methods of MultipleScalesSystem
+    form            = "oscillator"   # form of the equations
+    _SECULAR_FACTOR = 1              # factor of the secular terms
 
     def _sol_x_from_form(self):
         pass   # the MMS gives the solutions in x directly
+
+    def asymptotic_series(self, dynamical_system, amplitude_scaling=0):
+        r"""
+        Define the asymptotic series on the oscillators' coordinates :math:`x_i`.
+
+        Parameters
+        ----------
+        dynamical_system : DynamicalSystem
+            The dynamical system.
+        amplitude_scaling : int, optional
+            Order :math:`\lambda_0` of the leading term of the series.
+            Default is 0.
+
+        Returns
+        -------
+        xO : list of list of sympy.Function
+            Terms :math:`x_{i,n}` of the series, functions of the time scales, for each oscillator :math:`i`
+            and order :math:`n`.
+        sub_xO_t : list of tuple
+            Substitutions from the terms :math:`x_{i,n}(t)` and their first and second time derivatives to the
+            terms :math:`x_{i,n}(\boldsymbol{t})` and their derivatives with respect to the time scales (chain
+            rule).
+        sub_x : list of tuple
+            Substitutions from each :math:`x_i(t)` to its series of terms :math:`x_{i,n}(t)`.
+
+        Notes
+        -----
+        The series expansion for oscillator :math:`i` (and for a leading order term :math:`\epsilon^0 = 1`) takes the form (see :ref:`mms`)
+
+        .. math::
+            x_i(t) = x_{i,0}(t) + \epsilon x_{i,1}(t) + \epsilon^2 x_{i,2}(t) + \cdots + \epsilon^{N_e} x_{i,N_e}(t) + \mathcal{O}(\epsilon^{N_e+1}).
+
+        On top of introducing the terms of the asymptotic series, this function prepares substitutions from
+
+        1. dof :math:`x_i(t)` to temporary :math:`t`-dependent asymptotic terms :math:`x_{i,j}(t)`, such that
+
+           .. math::
+            x_i(t) = x_{i,0}(t) + \epsilon x_{i,1}(t) + \epsilon^2 x_{i,2}(t) + \cdots + \epsilon^{N_e} x_{i,N_e}(t), 
+
+        2. Temporary :math:`x_{i,j}(t)` to the time scales-dependent terms :math:`x_{i,j}(\boldsymbol{t})`, such that
+         
+           .. math::
+            x_i(\boldsymbol{t}) = x_{i,0}(\boldsymbol{t}) + \epsilon x_{i,1}(\boldsymbol{t}) + \epsilon^2 x_{i,2}(\boldsymbol{t}) + \cdots + \epsilon^{N_e} x_{i,N_e}(\boldsymbol{t}). 
+        """
+        
+        # Initialisation
+        xO         = [] # Terms x00, x01, ..., x10, x11, ... of the asymptotic series of the xi
+        sub_xO_t   = [] # Substitutions from xO(t) to xO(*tS)
+        x_expanded = [] # x in terms of xO(t)
+        sub_x      = [] # Substitutions from x to xO(t)
+        
+        for ix in range(self.ndof):
+            
+            # Initialisations 
+            xO.append([])        # A list that will contain the different expansion orders of the current x
+            xO_t = []            # Temporary xO(t) -> depend on the physical time t
+            x_expanded.append(0) # Initialise the current x to 0
+            
+            for io in range(self.Ne+1):
+            
+                # Define time-dependent asymptotic terms
+                xO_t.append(Function(r'x_{{{},{}}}'.format(ix,io), real=True)(self.t))
+                x_expanded[ix] += self.eps**(io+amplitude_scaling) * xO_t[io]
+                
+                # Define time scales-dependent asymptotic terms
+                xO[ix].append(Function(xO_t[io].name, real=True)(*self.tS))
+                
+                # Substitutions from xO(t) and its time derivatives to xO(*tS) and its time scales derivatives
+                sub_xO_t.extend( [(xO_t[io].diff(self.t,2), chain_rule_d2fdt2(xO[ix][io], self.tS, self.eps)),
+                                  (xO_t[io].diff(self.t,1), chain_rule_dfdt  (xO[ix][io], self.tS, self.eps)), 
+                                  (xO_t[io]               , xO[ix][io])] )
+            
+            # Substitutions from x to xO(t)
+            sub_x.append((dynamical_system.x[ix], x_expanded[ix]))
+        
+        return xO, sub_xO_t, sub_x
+
+    def system_t0(self):
+        r"""
+        Rewrite the system with the fast time scale as the only independent variable.
+
+        Returns
+        -------
+        None
+            Stores ``EqO_t0`` and ``xO_t0``.
+
+        Notes
+        -----
+        This is a trick to use :func:`~sympy.solvers.ode.dsolve`, which only accepts functions of 1 variable, to solve higher order equations. 
+        The higher order equations are rewritten in terms of temporary coordinates :math:`\tilde{x}_{i,j}(t_0)` in place of :math:`x_{i,j}(\boldsymbol{t})`, with :math:`i,j` denoting the oscillator number and :math:`\epsilon` order, respectively. 
+        This is equivalent to temporary considering that :math:`\boldsymbol{A}(\boldsymbol{t}_s)` does not depend on the slow times, which is of no consequence as there are no slow time derivatives appearing in the higher order equations at this stage. 
+        Indeed, they were either substituted using the complex modulation equations, or they disappeared when eliminating the secular terms. 
+        """
+        
+        xO_t0  = [] # t0-dependent variables xij(t0). Higher time scales dependency is ignored.
+        EqO_t0 = [] # Equations at each order with only t0 as an explicit variable. Leads to a harmonic oscillator at each order with a t0-periodic forcing coming from lower order solutions.
+        
+        for ix in range(self.ndof):
+            xO_t0 .append([ Function(r'\tilde{x_'+'{{{},{}}}'.format(ix,io)+'}', real=True)(self.tS[0]) for io in range(0, 1+self.Ne) ]) 
+            EqO_t0.append([ self.EqO[ix][0].subs(self.xO[ix][0], xO_t0[ix][0]).doit() ])
+            
+        self.EqO_t0 = EqO_t0
+        self.xO_t0  = xO_t0
 
     def sol_order_0(self):
         r"""
@@ -230,4 +320,74 @@ class MultipleScalesOscillator(MultipleScalesSystem):
         self.sol.xO = [[xO0_dof] for xO0_dof in xO0]
         self.sub.sub_xO = sub_xO
         self.sub.sub_B  = sub_B
+
+    def secular_equations(self, io, sub_DA_sol):
+        r"""
+        Write the MMS equations at an order :math:`j` in terms of :math:`t_0` only, with the lower-order solutions
+        substituted: they contain the secular terms of this order.
+
+        Parameters
+        ----------
+        io : int
+            The order :math:`j` of :math:`\epsilon`.
+        sub_DA_sol : list of list of tuple
+            For each oscillator, the substitutions from the :math:`\textrm{D}_k A_i`, :math:`k<j`, to their
+            solutions.
+
+        Returns
+        -------
+        EqO_t0_sec : list of sympy.Expr
+            The equation of each oscillator at order :math:`j`, whose only derivative of :math:`A_i` with respect
+            to the slow times is :math:`\textrm{D}_j A_i`.
+        """
         
+        # Substitutions from x(t0, t1, ...) to x(t0) at order io to use sy.dsolve() in the following
+        sub_xO_t0 = [ (self.xO[ix][io], self.xO_t0[ix][io]) for ix in range(self.ndof) ]
+        
+        # Substitute the solutions at previous orders in the MMS equations and make it t0-dependent
+        EqO_t0_sec = [ self.EqO[ix][io].subs(self.sub.sub_xO).subs(sub_xO_t0).doit() for ix in range(self.ndof) ] 
+        
+        # Substitute the low order DA to get rid of all A derivatives except the current one
+        EqO_t0_sec = [ sfun.sub_deep(EqO_t0_sec[ix], sub_DA_sol[ix]) for ix in range(self.ndof) ]
+        
+        return EqO_t0_sec
+
+    def sol_higher_order(self, io, ix):
+        r"""
+        Compute the higher order solutions :math:`x_{i,j}(\boldsymbol{t}_s),\; j>0`, from the equations
+        ``EqO_t0`` written with the terms :math:`\tilde{x}_{i,j}(t_0)` (``xO_t0``) of :meth:`system_t0`.
+
+        Parameters
+        ----------
+        io : int
+            The order of :math:`\epsilon`.
+        ix : int
+            The dof number.
+
+        Returns
+        -------
+        None
+            Stores ``sol.xO`` and ``sub.sub_xO``.
+
+        Notes
+        -----
+        The leading-order operator :math:`\textrm{D}_0^2 + \omega_i^2` is used to choose the hint of
+        :func:`~sympy.solvers.ode.dsolve`.
+        """
+        
+        # Hint for dsolve()
+        if not self.EqO_t0[ix][io] == self.xO_t0[ix][io].diff(self.tS[0], 2) + self.omegas_O0[ix]**2 * self.xO_t0[ix][io]:
+            hint="nth_linear_constant_coeff_undetermined_coefficients"
+        else:
+            hint="default"
+        
+        # General solution, containing both homogeneous and particular solutions
+        xO_sol_general = ( dsolve(self.EqO_t0[ix][io], self.xO_t0[ix][io], hint=hint) ).rhs
+        
+        # Cancel the homogeneous solutions to prevent initial-conditions leakage to higher orders
+        C      = list(xO_sol_general.atoms(Symbol).difference(self.EqO_t0[ix][-1].atoms(Symbol)))
+        sub_IC = [(Ci, 0) for Ci in C]
+        
+        # Append the solution for dof ix at order io, and the substitution from x to it
+        self.sol.xO[ix].append(xO_sol_general.subs(sub_IC).doit())
+        self.sub.sub_xO.append( (self.xO[ix][io], self.sol.xO[ix][io]) )
