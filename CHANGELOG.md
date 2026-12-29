@@ -87,8 +87,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `trace_curves` failed (`UnboundLocalError`) when the trace depends on `sigma` (or on `a` with `var_a=True`).
 - The block analysis of `stability_analysis_forced` computed the trace curves with `bifurcation_curves`
   instead of `trace_curves`.
-- The phases as functions of the time (`mms.coord.betat`) were assumed positive; they are only real, as the
-  other phases.
+- The phases as functions of the time (`mms.coord.betat`) and the absolute phase of the transient
+  (`mms.coord.psi`) were assumed positive; they are only real, as the other phases.
+- `bifurcation_curves` with `var_a=True` solved for the amplitude of the oscillator of the forced response
+  instead of that of the solution given by `sol_type`.
 - On the backbone curve and the limit cycle of an oscillator, the solution (`x`, `xO`) kept the amplitudes and
   phases of the other oscillators (in the higher orders, through the couplings); they are now set to 0, as in
   the equations of the backbone curve and the limit cycle.

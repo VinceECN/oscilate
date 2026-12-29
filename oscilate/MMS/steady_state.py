@@ -1760,7 +1760,7 @@ class SteadyState:
 
         # Compute the bifurcation curves from the determinant of the Jacobian
         if var_a and sfun.check_solvability(detJ, self.coord.a[sol.solve_dof]**2):
-            bif_a = solver(detJ, self.coord.a[self.sol_forced.solve_dof]**2)
+            bif_a = solver(detJ, self.coord.a[sol.solve_dof]**2)
         else:
             bif_a = []
 

@@ -59,6 +59,7 @@ from sympy import Abs, Function, Matrix, Symbol, cos, expand, series, simplify, 
 
 from oscilate import MMS
 from oscilate.MMS.mms import cartesian_to_polar
+from oscilate.MMS.steady_state import SolForced
 
 #%% Parameters of the tests
 FORMS           = ("oscillator", "complex")   # forms of the MMS, see the fixture `duffing` of conftest.py
@@ -357,6 +358,24 @@ def test_bifurcation_curves(duffing, duffing_stability, coord):
     assert len(curves) == 2
     assert _is_zero(curves[0] + curves[1] - 3*gamma*a**2/(2*omega0))
     assert _is_zero(expand(curves[0]*curves[1]) - (27*gamma**2*a**4/(64*omega0**2) + system.c**2/4))
+
+
+def test_bifurcation_curves_in_amplitude_of_the_backbone_curve(duffing, duffing_stability):
+    """
+    With var_a, the bifurcation curves are solved for the amplitude of the oscillator of the solution studied,
+    not that of the forced response (dev/todo.md, 4.17). The stability analysis of the forced response is moved
+    to the backbone curve, and the forced response is reset: its oscillator is unknown. The determinant of
+    Nayfeh is quadratic in a^2.
+    """
+    system = duffing("oscillator", NE_FIRST_ORDER)
+    ss = copy.deepcopy(duffing_stability("oscillator", NE_FIRST_ORDER, "polar"))
+    ss.sol_BBC.solve_dof = 0
+    ss.sol_BBC.stab = ss.sol_forced.stab
+    ss.sol_forced = SolForced()
+    bif_a, bif_sigma = ss.bifurcation_curves(ss.sol_BBC.stab.det_Jsol, sol_type="BBC", var_a=True)
+    assert len(bif_a) == 2
+    for a2 in bif_a:
+        assert _is_zero(ss.sol_BBC.stab.det_Jsol.subs(system.a**2, a2))
 
 
 def test_no_trace_curve_for_a_constant_trace(duffing_stability):

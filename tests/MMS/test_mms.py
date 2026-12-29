@@ -47,7 +47,7 @@ import copy
 import inspect
 
 import pytest
-from sympy import Function, I, Pow, Rational, cos, exp, expand, simplify, sin, sqrt, symbols
+from sympy import Function, I, Pow, Rational, Symbol, cos, exp, expand, simplify, sin, sqrt, symbols
 
 from oscilate import MMS
 from oscilate.MMS.mms import (chain_rule_d2fdt2, chain_rule_dfdt, SolHarmonics, cartesian_to_polar,
@@ -273,6 +273,20 @@ def test_phase_of_time_can_be_negative(duffing):
     assert coord.betat[0].is_real
     assert coord.betat[0].is_positive is None
     assert coord.beta[0].is_positive is None
+
+
+def test_absolute_phase_can_be_negative(duffing):
+    """
+    The absolute phase psi = omega t - beta is real but not assumed positive: it is -beta at t = 0
+    (dev/todo.md, 4.19).
+    """
+    mms = copy.deepcopy(duffing("oscillator", NE_FIRST_ORDER).mms)
+    mms.sol_transient.solve_dof = 0
+    mms.sol_transient.beta = Symbol(r"\beta_i", real=True)
+    mms.sub.sub_solve = []
+    mms.absolute_phase()
+    assert mms.coord.psi.is_real
+    assert mms.coord.psi.is_positive is None
 
 
 #%% Solution in polar form

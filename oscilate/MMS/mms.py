@@ -1627,7 +1627,7 @@ class MultipleScalesSystem:
         solve_dof = self.sol_transient.solve_dof
 
         # Introduce psi and its relation with beta and omega
-        psi = Function(r"\psi", real=True, positive=True)(self.t) # Absolute phase
+        psi = Function(r"\psi", real=True)(self.t) # Absolute phase
         sub_psi = [(Rational(self.ratio_omega_osc[solve_dof], self.ratio_omegaMMS)*self.omega*self.t, psi+self.coord.betat[solve_dof])]                    # Substitution from the relative phase beta to the absolute one psi
         psi_sol = (Rational(self.ratio_omega_osc[solve_dof], self.ratio_omegaMMS)*self.omega*self.t - self.sol_transient.beta).subs([self.sub.sub_omega]).expand().simplify() # From the beta solution to the psi one
 
