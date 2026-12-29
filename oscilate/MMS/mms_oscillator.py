@@ -134,7 +134,7 @@ class MultipleScalesOscillator(MultipleScalesSystem):
         self.compute_EqO(dynamical_system)
         
     # Hooks of the oscillator form, used by the methods of MultipleScalesSystem (unknowns u = x)
-    _NAME             = "x"                # name of the unknowns
+    form              = "oscillator"       # form of the equations
     _ASSUMPTION       = {"real": True}     # assumption on the unknowns
     _DERIVATIVE_ORDER = 2                  # order of the time derivatives in the equations
     _SECULAR_FACTOR   = 1                  # factor of the secular terms

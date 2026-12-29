@@ -158,7 +158,7 @@ class MultipleScalesComplex(MultipleScalesSystem):
         self.compute_EqO(dynamical_system)
         
     # Hooks of the complex form, used by the methods of MultipleScalesSystem (unknowns u = z)
-    _NAME             = "z"                # name of the unknowns
+    form              = "complex"          # form of the equations
     _ASSUMPTION       = {"complex": True}  # assumption on the unknowns
     _DERIVATIVE_ORDER = 1                  # order of the time derivatives in the equations
     _SECULAR_FACTOR   = I                  # factor of the secular terms (real/imag parts as in the oscillator form)

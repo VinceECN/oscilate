@@ -40,7 +40,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The steps of the MMS shared by the oscillator and complex forms (`asymptotic_series`, `forcing_MMS`,
   `compute_EqO`, `apply_MMS`, `system_t0`, `secular_analysis`, `sol_higher_order`) are written once, in
   `MultipleScalesSystem`; the subclasses keep the leading-order solutions and give what depends on their
-  form. The names of the results are unchanged (`mms.sol.xO`, `mms.zO`, ...), and so are the results.
+  form. The names of the results are unchanged (`mms.sol.xO`, `mms.zO`, ...), and so are the results. The
+  form is given by the new class attribute `form` (`"oscillator"` or `"complex"`).
 - The long methods `stability_analysis_forced`, `solve_phase`, `secular_analysis` and `solve_BBC` are split
   into steps (`secular_equations`, `secular_term`, `BBC_equation`, and private methods); the results are
   unchanged.
