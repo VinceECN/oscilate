@@ -36,7 +36,7 @@ scaling        = (0, 1,    2,    1,   1,   1,      0,      0)
 param_scaled, sub_scaling = MMS.scale_parameters(param_to_scale, scaling, eps)
 
 kwargs_mms = dict(ratio_omegaMMS=ratio_omegaMMS, ratio_omega_osc=ratio_omega_osc, 
-                  detunings=detunings, eps_pow_0=1)
+                  detunings=detunings, amplitude_scaling=1)
 mms = MMS.MultipleScalesOscillator(dyn, eps, Ne, omega_ref, sub_scaling, **kwargs_mms)
 
 # Application of the MMS

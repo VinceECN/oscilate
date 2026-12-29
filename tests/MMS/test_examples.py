@@ -399,7 +399,7 @@ def build_quadratic_12():
     dyn = MMS.DynamicalSystem(t, [x0, x1], [Eq0, Eq1], [omega0, omega1], fF=[eta0, eta1], F=F)
     param_scaled, mms = _scaled_mms(dyn, eps, 1, omega0, (F, eta0, eta1, mu0, ma0, sigma1, alpha0, alpha1),
                                     (0, 1, 2, 1, 1, 1, 0, 0), orders_polar="all", ratio_omegaMMS=2,
-                                    ratio_omega_osc=[1, 2], detunings=[0, sigma1], eps_pow_0=1)
+                                    ratio_omega_osc=[1, 2], detunings=[0, sigma1], amplitude_scaling=1)
     ss = MMS.SteadyState(mms)
     ss.solve_BBC(solve_dof=0, c=param_scaled[3:5])
     results = _collect_ss(ss)

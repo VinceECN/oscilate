@@ -102,7 +102,7 @@ class MultipleScalesComplex(MultipleScalesSystem):
 
     Parameters
     ----------
-    dynamical_system, eps, Ne, omega_ref, sub_scaling, ratio_omegaMMS, eps_pow_0, ratio_omega_osc, detunings
+    dynamical_system, eps, Ne, omega_ref, sub_scaling, ratio_omegaMMS, amplitude_scaling, ratio_omega_osc, detunings
         See :class:`~oscilate.MMS.mms.MultipleScalesSystem`.
 
     Raises
@@ -125,14 +125,14 @@ class MultipleScalesComplex(MultipleScalesSystem):
 
     def __init__(self,
              dynamical_system, eps, Ne, omega_ref, sub_scaling,
-             ratio_omegaMMS = 1, eps_pow_0 = 0, ratio_omega_osc = None, detunings = 0
+             ratio_omegaMMS = 1, amplitude_scaling = 0, ratio_omega_osc = None, detunings = 0
              ):
         """
         Transform the dynamical system introducing asymptotic series of the oscillators' complex coordinates. 
         """
 
         # Initialise the parent class
-        super().__init__(dynamical_system, eps, Ne, omega_ref, sub_scaling, ratio_omegaMMS=ratio_omegaMMS, eps_pow_0=eps_pow_0, ratio_omega_osc=ratio_omega_osc, detunings=detunings)
+        super().__init__(dynamical_system, eps, Ne, omega_ref, sub_scaling, ratio_omegaMMS=ratio_omegaMMS, amplitude_scaling=amplitude_scaling, ratio_omega_osc=ratio_omega_osc, detunings=detunings)
         
         # Information
         logger.info('   Complex form (1st order complex differential equations)')
@@ -147,7 +147,7 @@ class MultipleScalesComplex(MultipleScalesSystem):
         self.polar_coordinates()
         
         # Asymptotic series of z
-        self.zO, sub_zO_t, sub_z = self.asymptotic_series(dynamical_system, eps_pow_0=self.eps_pow_0)
+        self.zO, sub_zO_t, sub_z = self.asymptotic_series(dynamical_system, amplitude_scaling=self.amplitude_scaling)
         self.sub.sub_zO_t = sub_zO_t
         self.sub.sub_z    = sub_z
 
@@ -286,7 +286,7 @@ class MultipleScalesComplex(MultipleScalesSystem):
 
         self.sol.z_complex = []
         for ix in range(self.ndof):
-            z_ix = sum([self.eps**(io+self.eps_pow_0) * self.sol.zO[ix][io] for io in range(self.Ne+1)])
+            z_ix = sum([self.eps**(io+self.amplitude_scaling) * self.sol.zO[ix][io] for io in range(self.Ne+1)])
             self.sol.z_complex.append( z_ix.collect(exp(I*self.omegas_O0[ix]*self.tS[0])) )
 
     def sol_z_polar(self):
@@ -306,7 +306,7 @@ class MultipleScalesComplex(MultipleScalesSystem):
         # Compute the solutions in polar form
         self.sol.z = []
         for ix in range(self.ndof):
-            z_ix = (sum([self.eps**(io+self.eps_pow_0) * self.sol.zO[ix][io] for io in range(self.Ne+1)])
+            z_ix = (sum([self.eps**(io+self.amplitude_scaling) * self.sol.zO[ix][io] for io in range(self.Ne+1)])
                     .subs(self.sub.sub_A).doit().expand()
                     .subs(self.sub.sub_phi).doit()
                     .subs(self.sub.sub_tS_to_t_func)

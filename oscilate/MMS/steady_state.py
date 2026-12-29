@@ -158,9 +158,11 @@ class SolSS:
 
     Attributes
     ----------
-    xO, x : list of list of sympy.Expr, list of sympy.Expr
-        Solutions at each order and solutions, in polar form, at steady state (None for the orders not
-        rewritten in polar form, see :meth:`~oscilate.MMS.mms.MultipleScalesSystem.sol_x_polar`).
+    xO : list of list of sympy.Expr
+        Solutions at each order, in polar form, at steady state (None for the orders not rewritten in polar
+        form, see :meth:`~oscilate.MMS.mms.MultipleScalesSystem.sol_x_polar`).
+    x : list of sympy.Expr
+        Solutions, in polar form, at steady state (sum of the orders rewritten in polar form).
     x_harmonics : list of SolHarmonics
         Harmonics of the solutions.
     orders_polar : list of int

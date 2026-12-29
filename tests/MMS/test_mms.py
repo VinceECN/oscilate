@@ -345,7 +345,7 @@ def test_polar_solution_keeps_the_harmonics(request):
     _, sub_scaling = MMS.scale_parameters((F, eta0, eta1, mu0, mu1, sigma1, alpha0, alpha1),
                                           (0, 1, 2, 1, 1, 1, 0, 0), eps)
     mms = MMS.MultipleScalesOscillator(dyn, eps, 1, omega0, sub_scaling, ratio_omegaMMS=2,
-                                       ratio_omega_osc=[1, 2], detunings=[0, sigma1], eps_pow_0=1)
+                                       ratio_omega_osc=[1, 2], detunings=[0, sigma1], amplitude_scaling=1)
     mms.apply_MMS(orders_polar="all")
     
     for x in mms.sol.x:
@@ -365,13 +365,14 @@ def test_orders_polar(duffing, orders_polar, expected):
         assert (mms.sol.xO_polar[0][order] is not None) == (order in expected)
 
 
-def test_orders_polar_true_means_all(duffing):
+@pytest.mark.parametrize("orders_polar", (True, False, [0, True]))
+def test_orders_polar_boolean(duffing, orders_polar):
     """
-    orders_polar=True rewrites all the orders, as "all" (dev/todo.md, 4.1).
+    A boolean is not an order (True == 1 for python): ValueError (dev/todo.md, 4.1).
     """
     mms = copy.deepcopy(duffing("oscillator", NE_FIRST_ORDER).mms)
-    mms.sol_x_polar(orders_polar=True)
-    assert mms.sol.orders_polar == [0, 1]
+    with pytest.raises(ValueError, match="boolean"):
+        mms.sol_x_polar(orders_polar=orders_polar)
 
 
 def test_all_orders_polar_by_default(duffing):

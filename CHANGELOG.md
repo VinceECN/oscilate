@@ -67,6 +67,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Breaking:** functions renamed: `Chain_rule_dfdt` -> `chain_rule_dfdt`, `Chain_rule_d2fdt2` ->
   `chain_rule_d2fdt2`, `Jacobian_polar` -> `jacobian_polar`, `Jacobian_cartesian` -> `jacobian_cartesian`,
   `numpise_*` -> `evaluate_*` (in `visualisation`).
+- **Breaking:** the argument and attribute `eps_pow_0` of `MultipleScalesOscillator` and
+  `MultipleScalesComplex` (order of the leading term of the series) is renamed `amplitude_scaling`, like the
+  scalings of `scale_parameters`.
 
 ### Fixed
 - `solve_transient` without initial conditions: the default dict of initial conditions was shared by all the
@@ -80,7 +83,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `solve_BBC` and `solve_LC` failed when called a second time (`TypeError`).
 - With hard forcing, the solution at each order on the backbone curve (`sol_BBC.xO`) kept the coefficients
   `B` of the particular solution instead of their expressions.
-- `orders_polar=True` rewrote the order 1 only (`True == 1`); it now means `"all"`.
+- `orders_polar=True` rewrote the order 1 only (`True == 1`); a boolean now raises a `ValueError`.
 - `mms.sol.xO_polar` had one list too many (empty).
 - `solve_a` did not solve an equation linear in `a**2` (e.g. the linear oscillator: `sol_forced.a2` was
   `None`).

@@ -3,8 +3,8 @@ r"""
 Method of Multiple Scales (MMS) applied to the oscillator form of the equations (second-order, real).
 
 The coordinates are expanded as :math:`x_i = \sum_{n} \epsilon^{\lambda_0 + n} x_{i,n}(t_0, t_1, \dots)`, with
-:math:`\lambda_0` the order of the leading term (`eps_pow_0`), and the time derivatives are expanded with the
-chain rule over the time scales. See :ref:`mms`.
+:math:`\lambda_0` the order of the leading term (`amplitude_scaling`), and the time derivatives are expanded with
+the chain rule over the time scales. See :ref:`mms`.
 
 The steps shared with the complex form are methods of :class:`~oscilate.MMS.mms.MultipleScalesSystem`; this module
 gives the leading-order solutions and the hooks of the oscillator form (see the Notes of
@@ -91,7 +91,7 @@ class MultipleScalesOscillator(MultipleScalesSystem):
 
     Parameters
     ----------
-    dynamical_system, eps, Ne, omega_ref, sub_scaling, ratio_omegaMMS, eps_pow_0, ratio_omega_osc, detunings
+    dynamical_system, eps, Ne, omega_ref, sub_scaling, ratio_omegaMMS, amplitude_scaling, ratio_omega_osc, detunings
         See :class:`~oscilate.MMS.mms.MultipleScalesSystem`.
     """
 
@@ -106,14 +106,14 @@ class MultipleScalesOscillator(MultipleScalesSystem):
 
     def __init__(self,
              dynamical_system, eps, Ne, omega_ref, sub_scaling,
-             ratio_omegaMMS = 1, eps_pow_0 = 0, ratio_omega_osc = None, detunings = 0
+             ratio_omegaMMS = 1, amplitude_scaling = 0, ratio_omega_osc = None, detunings = 0
              ):
         """
         Transform the dynamical system introducing asymptotic series of the oscillators' coordinates. 
         """
 
         # Initialise the parent class
-        super().__init__(dynamical_system, eps, Ne, omega_ref, sub_scaling, ratio_omegaMMS=ratio_omegaMMS, eps_pow_0=eps_pow_0, ratio_omega_osc=ratio_omega_osc, detunings=detunings)
+        super().__init__(dynamical_system, eps, Ne, omega_ref, sub_scaling, ratio_omegaMMS=ratio_omegaMMS, amplitude_scaling=amplitude_scaling, ratio_omega_osc=ratio_omega_osc, detunings=detunings)
         
         # Information
         logger.info('   Oscillator form (2nd order differential equations)')
@@ -123,7 +123,7 @@ class MultipleScalesOscillator(MultipleScalesSystem):
         self.polar_coordinates()
         
         # Asymptotic series of x
-        self.xO, sub_xO_t, sub_x = self.asymptotic_series(dynamical_system, eps_pow_0=self.eps_pow_0)
+        self.xO, sub_xO_t, sub_x = self.asymptotic_series(dynamical_system, amplitude_scaling=self.amplitude_scaling)
         self.sub.sub_xO_t = sub_xO_t
         self.sub.sub_x    = sub_x
 

@@ -64,7 +64,7 @@ The parameters are then scaled to indicate how weak they are:
 - :math:`\alpha_i = \epsilon \tilde{\alpha}_i` indicates that nonlinearities are weak.
 
 In addition, the solutions are sought with leading order terms at order :math:`\epsilon` rather than :math:`\epsilon^0=1` which was used in previous examples.
-This is controled through ``eps_pow_0=1``.
+This is controled through ``amplitude_scaling=1``.
 
 Code description
 ^^^^^^^^^^^^^^^^

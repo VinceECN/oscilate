@@ -370,9 +370,10 @@ class MultipleScalesSystem:
         to get better-looking results than the float :math:`p/q`.
         Default is 1.
 
-    eps_pow_0 : int, optional
-        Order of the leading order term in the asymptotic series of each oscillators' response.
-        For the :math:`i^{\textrm{th}}` oscillator and denoting `eps_pow_0` as :math:`\lambda_0`, this means that
+    amplitude_scaling : int, optional
+        Scaling of the response: order :math:`\lambda_0` of the leading term of the asymptotic series of each
+        oscillator's response (a power of :math:`\epsilon`, as the scalings of :func:`scale_parameters`). For the
+        :math:`i^{\textrm{th}}` oscillator,
 
         .. math::
             x_i = \epsilon^{\lambda_0} x_{i,0} + \epsilon^{\lambda_0+1} x_{i,1} + \cdots.
@@ -423,28 +424,28 @@ class MultipleScalesSystem:
 
     # Class-level annotations for pyreverse
     if TYPE_CHECKING:
-        Ne:              int
-        detunings:       list
-        eps:             Symbol
-        eps_pow_0:       int
-        ndof:            int
-        omega:           Symbol
-        omegaMMS:        Expr
-        omega_ref:       Symbol
-        omegas:          list[Symbol]
-        omegas_O0:       list[Expr]
-        ratio_omegaMMS:  Union[int, Rational]
-        ratio_omega_osc: list[Union[int, Rational]]
-        sigma:           Symbol
-        sol:             SolMMS
-        sol_transient:   SolTransient
-        sub:             SubstitutionsMMS
-        t:               Symbol
-        tS:              list[Symbol]
+        Ne:                int
+        amplitude_scaling: int
+        detunings:         list
+        eps:               Symbol
+        ndof:              int
+        omega:             Symbol
+        omega_ref:         Symbol
+        omegaMMS:          Expr
+        omegas:            list[Symbol]
+        omegas_O0:         list[Expr]
+        ratio_omega_osc:   list[Union[int, Rational]]
+        ratio_omegaMMS:    Union[int, Rational]
+        sigma:             Symbol
+        sol:               SolMMS
+        sol_transient:     SolTransient
+        sub:               SubstitutionsMMS
+        t:                 Symbol
+        tS:                list[Symbol]
     
     def __init__(self,
              dynamical_system, eps, Ne, omega_ref, sub_scaling,
-             ratio_omegaMMS = 1, eps_pow_0 = 0, ratio_omega_osc = None,
+             ratio_omegaMMS = 1, amplitude_scaling = 0, ratio_omega_osc = None,
              detunings = 0
              ):
         """
@@ -458,7 +459,7 @@ class MultipleScalesSystem:
         # Order of the method
         self.eps = eps
         self.Ne  = Ne
-        self.eps_pow_0 = eps_pow_0
+        self.amplitude_scaling = amplitude_scaling
         
         # MMS reference frequency
         self.omega_ref = omega_ref
@@ -616,10 +617,9 @@ class MultipleScalesSystem:
 
         Parameters
         ----------
-        orders_polar : str, bool, int or list of int, optional
-            The orders at which the solutions will be rewritten in polar form.
-            See :meth:`~oscilate.MMS.mms.MultipleScalesSystem.sol_x_polar`.
-            Default is ``"all"``, i.e. all the orders.
+        orders_polar : str, int or list of int, optional
+            Passed to :meth:`~oscilate.MMS.mms.MultipleScalesSystem.sol_x_polar`, see its description there.
+            Default is ``"all"``.
         
         Returns
         -------
@@ -704,7 +704,7 @@ class MultipleScalesSystem:
             self.sol_x_harmonics()
 
 
-    def asymptotic_series(self, dynamical_system, eps_pow_0=0):
+    def asymptotic_series(self, dynamical_system, amplitude_scaling=0):
         r"""
         Define the asymptotic series on the oscillators' coordinates x (on the complex coordinates z in complex
         form, written below with the same notations).
@@ -713,7 +713,7 @@ class MultipleScalesSystem:
         ----------
         dynamical_system : DynamicalSystem
             The dynamical system.
-        eps_pow_0 : int, optional
+        amplitude_scaling : int, optional
             Order :math:`\lambda_0` of the leading term of the series.
             Default is 0.
 
@@ -771,7 +771,7 @@ class MultipleScalesSystem:
             
                 # Define time-dependent asymptotic terms
                 uO_t.append(Function(self._NAME + r'_{{{},{}}}'.format(ix,io), **self._ASSUMPTION)(self.t))
-                u_expanded[ix] += self.eps**(io+eps_pow_0) * uO_t[io]
+                u_expanded[ix] += self.eps**(io+amplitude_scaling) * uO_t[io]
                 
                 # Define time scales-dependent asymptotic terms
                 uO[ix].append(Function(uO_t[io].name, **self._ASSUMPTION)(*self.tS))
@@ -850,7 +850,7 @@ class MultipleScalesSystem:
                 
         if not forcing:
             F       = 0
-            f_order = self.eps_pow_0+self.Ne
+            f_order = self.amplitude_scaling+self.Ne
             
         # Get the forcing term for each oscillator
         forcing_term = []
@@ -861,10 +861,10 @@ class MultipleScalesSystem:
         for ix in range(self.ndof):
             fF.append( (self._forcing_coeffs(dynamical_system)[ix].subs(self.sub.sub_scaling)
                         .subs(sub_u).doit().subs(sub_uO_t).expand().subs(sub_t).doit())
-                        .series(self.eps, n=self.eps_pow_0+self.Ne+1).removeO())
+                        .series(self.eps, n=self.amplitude_scaling+self.Ne+1).removeO())
             
             forcing_term.append( (fF[ix] * Rational(1,2)*F*self.eps**f_order)
-                                .series(self.eps, n=self.eps_pow_0+self.Ne+1).removeO() * 
+                                .series(self.eps, n=self.amplitude_scaling+self.Ne+1).removeO() * 
                                 (exp( I*((omega*self.t).expand().subs(sub_t).doit())) + 
                                  exp(-I*((omega*self.t).expand().subs(sub_t).doit())) ) 
                                 )
@@ -908,11 +908,11 @@ class MultipleScalesSystem:
         for ix in range(self.ndof):
             Eq_eps.append( ((self._equations(dynamical_system)[ix].expand().subs(sub_omegas).doit().subs(sub_scaling).doit()
                              .subs(sub_u).doit().subs(sub_uO_t).doit().expand().subs(sub_t).doit())
-                          .series(self.eps, n=self.eps_pow_0+self.Ne+1).removeO() 
+                          .series(self.eps, n=self.amplitude_scaling+self.Ne+1).removeO() 
                           - self.forcing.forcing_term[ix]).expand())
             
-            if self.eps_pow_0 != 0: # Set the leading order to eps**0 = 1
-                Eq_eps[-1] = (Eq_eps[-1] / self.eps**(self.eps_pow_0)).expand()
+            if self.amplitude_scaling != 0: # Set the leading order to eps**0 = 1
+                Eq_eps[-1] = (Eq_eps[-1] / self.eps**(self.amplitude_scaling)).expand()
                 
         # MMS equations system
         EqO = []
@@ -1343,9 +1343,9 @@ class MultipleScalesSystem:
 
         Parameters
         ----------
-        orders_polar : str, bool, int or list of int, optional
+        orders_polar : str, int or list of int, optional
             The orders at which the solutions will be rewritten in polar form.
-            If ``"all"`` or `True`, then all solution orders will be rewritten.
+            If ``"all"``, then all solution orders will be rewritten.
             If `int`, then only a single order will be rewritten.
             If `list` of `int`, then the listed orders will be rewritten.
             Default is ``"all"``.
@@ -1359,17 +1359,20 @@ class MultipleScalesSystem:
         Raises
         ------
         ValueError
-            If an order to rewrite exceeds the truncation order ``Ne``.
+            If an order to rewrite is a boolean or exceeds the truncation order ``Ne``.
         """
         
         # Information
         logger.info("Rewriting the solutions in polar form")
         
         # Orders to rewrite
-        if orders_polar is True or orders_polar=="all":   # True is not the order 1
+        if orders_polar=="all":
             orders_polar = list(range(self.Ne+1))
         elif not isinstance(orders_polar, list):
             orders_polar = [orders_polar]
+        if any(isinstance(order, bool) for order in orders_polar):   # True == 1: not an order
+            raise ValueError(f"The orders to rewrite in polar form, {orders_polar}, must be \"all\", an int or a "
+                             "list of int, not a boolean.")
         if max(orders_polar)>self.Ne:
             raise ValueError(f"The orders to rewrite in polar form, {orders_polar}, exceed the truncation order "
                              f"Ne = {self.Ne}.")
@@ -1389,7 +1392,7 @@ class MultipleScalesSystem:
             for io in orders_polar:
                 xO_polar[ix][io] = self.polar_form(self.sol.xO[ix][io]).collect(collect_h)
                                       
-            x[ix] = sum([self.eps**(io+self.eps_pow_0) * xO_polar[ix][io] for io in orders_polar])
+            x[ix] = sum([self.eps**(io+self.amplitude_scaling) * xO_polar[ix][io] for io in orders_polar])
             x[ix] = x[ix].expand().collect(collect_h) # Factor by the cos and sin terms
             
         # Store
